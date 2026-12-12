@@ -320,8 +320,9 @@ pub enum MenuItem {
 }
 
 /// Show a native popup menu at (x, y); returns the chosen command id.
-/// Blocks in a modal loop until the menu closes.
-pub fn popup_menu(items: &[MenuItem], x: i32, y: i32, default_id: u32) -> Option<u32> {
+/// Blocks in a modal loop until the menu closes. `rtl` lays it out right to
+/// left, for Arabic and Urdu.
+pub fn popup_menu(items: &[MenuItem], x: i32, y: i32, default_id: u32, rtl: bool) -> Option<u32> {
     unsafe {
         let menu = CreatePopupMenu().ok()?;
         for item in items {
@@ -346,9 +347,13 @@ pub fn popup_menu(items: &[MenuItem], x: i32, y: i32, default_id: u32) -> Option
         let _ = SetMenuDefaultItem(menu, default_id, 0);
         // Without this the menu won't close when the user clicks elsewhere.
         let _ = SetForegroundWindow(host());
+        let mut flags = TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON | TPM_BOTTOMALIGN;
+        if rtl {
+            flags |= TPM_LAYOUTRTL;
+        }
         let chosen = TrackPopupMenuEx(
             menu,
-            (TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON | TPM_BOTTOMALIGN).0,
+            flags.0,
             x,
             y,
             host(),

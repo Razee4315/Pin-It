@@ -1,7 +1,13 @@
 use std::path::{Path, PathBuf};
 
 fn main() {
-    slint_build::compile("ui/app.slint").expect("Slint UI failed to compile");
+    // The translations in lang/<language>/LC_MESSAGES/pinit.po are built into
+    // the exe. Strings carry no context except where one English word needs
+    // two translations (e.g. @tr("badge" => "Pinned")).
+    let config = slint_build::CompilerConfiguration::new()
+        .with_bundled_translations("lang")
+        .with_default_translation_context(slint_build::DefaultTranslationContext::None);
+    slint_build::compile_with_config("ui/app.slint", config).expect("Slint UI failed to compile");
 
     // app.rc carries @PLACEHOLDERS@ for the version, so Cargo.toml stays the
     // only place it is written down. The filled-in copy lives in OUT_DIR,

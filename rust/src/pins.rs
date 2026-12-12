@@ -29,21 +29,6 @@ pub enum PinError {
     NotPinned,
 }
 
-impl PinError {
-    pub fn message(&self) -> String {
-        match self {
-            PinError::NoWindow => "No window to pin. Click a window first.".into(),
-            PinError::Gone => "That window no longer exists.".into(),
-            PinError::NotPinnable => "That window can't be pinned.".into(),
-            PinError::Blocked(app) => {
-                let app = if app.is_empty() { "this window" } else { app };
-                format!("Can't pin {app}. It may be running as administrator.")
-            }
-            PinError::NotPinned => "Pin this window first to change its opacity.".into(),
-        }
-    }
-}
-
 #[derive(Default)]
 pub struct Reenforced {
     pub list_changed: bool,

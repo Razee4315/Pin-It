@@ -47,7 +47,25 @@ See the README for packaging with Inno Setup.
   the UI in `ui/*.slint`. `rust/README.md` lists what each file does.
 - Match the surrounding code's naming and style.
 
-## Pull requests
+## Translations
+
+PinIt's text is in `rust/lang/<code>/LC_MESSAGES/pinit.po`, one gettext file
+per language, built into the exe by `rust/build.rs`.
+
+- To fix a translation, edit its `.po` file. Keep `{}`, `{n}` and key names
+  like `Win`, `Ctrl` and `Alt` exactly as they are.
+- To add a language, copy `rust/lang/pinit.pot` to
+  `rust/lang/<code>/LC_MESSAGES/pinit.po`, fill in the `msgstr` lines and the
+  `Plural-Forms` header, and add the code to `LANGUAGES` in `rust/src/lang.rs`
+  (with `rtl: true` for a right-to-left script).
+- After changing text in `rust/ui/*.slint`, regenerate the template with
+  `slint-tr-extractor` (`cargo install slint-tr-extractor`) and merge it into
+  each `.po` file with `msgmerge`.
+- To see PinIt in a language without changing Windows, start it with the
+  `PINIT_LANG` environment variable set, for example `PINIT_LANG=ar`.
+  `PINIT_LANG=en` forces English.
+- The installer's own two strings are in `installer/lang/<Language>.isl`.
+
 
 1. Branch off `main`.
 2. Keep PRs focused; write a clear description of the change and why.

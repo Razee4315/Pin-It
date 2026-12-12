@@ -1,0 +1,271 @@
+# PinIt Chinese (Simplified) translation.
+# Based on the Simplified Chinese translation by darksetyaer (PR #20).
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: ui/app.slint:99
+msgid "Waiting for {}"
+msgstr "等待窗口：{}"
+
+#: ui/app.slint:114
+msgid "Opacity of {}"
+msgstr "窗口透明度：{}"
+
+#: ui/app.slint:135
+msgid "Clicks pass through (on)"
+msgstr "已开启鼠标穿透"
+
+#: ui/app.slint:135
+msgid "Clicks pass through (off)"
+msgstr "已关闭鼠标穿透"
+
+#: ui/app.slint:147
+msgid "Forget {}"
+msgstr "移除等待：{}"
+
+#: ui/app.slint:147 ui/app.slint:160
+msgid "Unpin {}"
+msgstr "取消置顶：{}"
+
+#: ui/app.slint:160
+msgid "Pin {}"
+msgstr "设为置顶：{}"
+
+#: ui/app.slint:221
+msgctxt "badge"
+msgid "Pinned"
+msgstr "已置顶"
+
+#: ui/app.slint:365 ui/app.slint:557 ui/controls.slint:374
+msgid "Shortcuts"
+msgstr "快捷键"
+
+#: ui/app.slint:374 ui/app.slint:651
+msgid "Settings"
+msgstr "设置"
+
+#: ui/app.slint:382 ui/strings.slint:32
+msgid "Pin a window…"
+msgstr "选择窗口并置顶…"
+
+#: ui/app.slint:394
+msgid "PINNED"
+msgstr "已置顶窗口"
+
+#: ui/app.slint:394
+msgid "PINNED · {}"
+msgstr "已置顶窗口 · {}"
+
+#: ui/app.slint:402 ui/strings.slint:33
+msgid "Unpin all"
+msgstr "全部取消置顶"
+
+#: ui/app.slint:444
+msgid "Nothing pinned yet"
+msgstr "还没有置顶窗口"
+
+#: ui/app.slint:469
+msgid "Pin the window you're in:"
+msgstr "置顶当前窗口："
+
+#: ui/app.slint:513
+msgid "Pin a window"
+msgstr "选择要置顶的窗口"
+
+#: ui/app.slint:518
+msgid "Search windows"
+msgstr "搜索窗口"
+
+#: ui/app.slint:534
+msgid "No windows to pin. Open an app and try again."
+msgstr "没有可置顶的窗口，请先打开一个程序。"
+
+#: ui/app.slint:534
+msgid "No window matches “{}”."
+msgstr "没有找到匹配“{}”的窗口。"
+
+#: ui/app.slint:569
+msgid "Each needs Win, Ctrl or Alt."
+msgstr "每个快捷键都必须包含 Win、Ctrl 或 Alt。"
+
+#: ui/app.slint:588
+msgid "· in use by another app"
+msgstr "· 已被其他程序占用"
+
+#: ui/app.slint:630
+msgid "Defaults"
+msgstr "恢复默认"
+
+#: ui/app.slint:636
+msgid "Cancel"
+msgstr "取消"
+
+#: ui/app.slint:642
+msgid "Save"
+msgstr "保存"
+
+#: ui/app.slint:658
+msgid "Play a sound when pinning"
+msgstr "置顶时播放提示音"
+
+#: ui/app.slint:663
+msgid "Show a notification when pinning"
+msgstr "置顶时显示通知"
+
+#: ui/app.slint:668
+msgid "Start PinIt with Windows"
+msgstr "开机时启动 PinIt"
+
+#: ui/app.slint:680
+msgid "About PinIt"
+msgstr "关于 PinIt"
+
+#: ui/app.slint:692
+msgid "About"
+msgstr "关于"
+
+#: ui/app.slint:716
+msgid "by {} · Apache-2.0"
+msgstr "作者：{} · Apache-2.0"
+
+#: ui/app.slint:728
+msgid "Website"
+msgstr "官方网站"
+
+#: ui/app.slint:733
+msgid "Source code"
+msgstr "源代码"
+
+#: ui/controls.slint:374
+msgid "Shortcut"
+msgstr "快捷键"
+
+#: ui/controls.slint:517
+msgid "Close"
+msgstr "关闭"
+
+#: ui/strings.slint:16
+msgid "Pin / unpin window"
+msgstr "置顶/取消置顶窗口"
+
+#: ui/strings.slint:17
+msgid "Increase opacity"
+msgstr "提高不透明度"
+
+#: ui/strings.slint:18
+msgid "Decrease opacity"
+msgstr "降低不透明度"
+
+#: ui/strings.slint:19
+msgid "Show / hide PinIt"
+msgstr "显示/隐藏 PinIt"
+
+#: ui/strings.slint:23
+msgctxt "list separator"
+msgid ", "
+msgstr "、"
+
+#: ui/strings.slint:26
+msgid "PinIt is still running"
+msgstr "PinIt 仍在运行"
+
+#: ui/strings.slint:28
+msgid "Your pins stay active. Find PinIt in the tray to open it again."
+msgstr "已置顶的窗口仍然有效。点击系统托盘中的 PinIt 图标可重新打开。"
+
+#: ui/strings.slint:31
+msgid "Show PinIt"
+msgstr "打开 PinIt"
+
+#: ui/strings.slint:34
+msgid "Quit PinIt"
+msgstr "退出 PinIt"
+
+#: ui/strings.slint:36
+msgid "PinIt: {n} window pinned"
+msgid_plural "PinIt: {n} windows pinned"
+msgstr[0] "PinIt：已置顶 {n} 个窗口"
+
+#: ui/strings.slint:40
+msgctxt "toast"
+msgid "Pinned"
+msgstr "已置顶"
+
+#: ui/strings.slint:40
+msgid "Pinned: {}"
+msgstr "已置顶：{}"
+
+#: ui/strings.slint:43
+msgctxt "toast"
+msgid "Unpinned"
+msgstr "已取消置顶"
+
+#: ui/strings.slint:43
+msgid "Unpinned: {}"
+msgstr "已取消置顶：{}"
+
+#: ui/strings.slint:46
+msgid "Nothing to unpin."
+msgstr "没有窗口需要取消置顶。"
+
+#: ui/strings.slint:46
+msgid "Unpinned {n} window."
+msgid_plural "Unpinned {n} windows."
+msgstr[0] "已取消 {n} 个窗口的置顶。"
+
+#: ui/strings.slint:49
+msgid "Clicks now pass through this window."
+msgstr "鼠标点击将穿透此窗口。"
+
+#: ui/strings.slint:49
+msgid "Clicks reach this window again."
+msgstr "鼠标点击将作用于此窗口。"
+
+#: ui/strings.slint:51
+msgid "Couldn't change the startup setting."
+msgstr "无法更改开机启动设置。"
+
+#: ui/strings.slint:54
+msgid "No window to pin. Click a window first."
+msgstr "没有可置顶的窗口，请先点击一个窗口。"
+
+#: ui/strings.slint:55
+msgid "That window no longer exists."
+msgstr "该窗口已不存在。"
+
+#: ui/strings.slint:56
+msgid "That window can't be pinned."
+msgstr "无法置顶该窗口。"
+
+#: ui/strings.slint:58
+msgid "Can't pin this window. It may be running as administrator."
+msgstr "无法置顶此窗口。它可能正以管理员身份运行。"
+
+#: ui/strings.slint:59
+msgid "Can't pin {}. It may be running as administrator."
+msgstr "无法置顶 {}。它可能正以管理员身份运行。"
+
+#: ui/strings.slint:61
+msgid "Pin this window first to change its opacity."
+msgstr "请先置顶此窗口，再调整透明度。"
+
+#: ui/strings.slint:64
+msgid "“{}” needs Win, Ctrl or Alt."
+msgstr "“{}”必须包含 Win、Ctrl 或 Alt。"
+
+#: ui/strings.slint:65
+msgid "Two actions can't share the same keys."
+msgstr "两个操作不能使用相同的快捷键。"
+
+#: ui/strings.slint:67
+msgid "Another app already uses the keys for: {}. Pick different ones."
+msgstr "以下快捷键已被其他程序占用：{}。请选择其他按键。"
+
+#: ui/strings.slint:69
+msgid "Shortcuts saved."
+msgstr "快捷键已保存。"

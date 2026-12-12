@@ -1,0 +1,267 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: ui/app.slint:99
+msgid "Waiting for {}"
+msgstr ""
+
+#: ui/app.slint:114
+msgid "Opacity of {}"
+msgstr ""
+
+#: ui/app.slint:135
+msgid "Clicks pass through (on)"
+msgstr ""
+
+#: ui/app.slint:135
+msgid "Clicks pass through (off)"
+msgstr ""
+
+#: ui/app.slint:147
+msgid "Forget {}"
+msgstr ""
+
+#: ui/app.slint:147 ui/app.slint:160
+msgid "Unpin {}"
+msgstr ""
+
+#: ui/app.slint:160
+msgid "Pin {}"
+msgstr ""
+
+#: ui/app.slint:221
+msgctxt "badge"
+msgid "Pinned"
+msgstr ""
+
+#: ui/app.slint:365 ui/app.slint:557 ui/controls.slint:374
+msgid "Shortcuts"
+msgstr ""
+
+#: ui/app.slint:374 ui/app.slint:651
+msgid "Settings"
+msgstr ""
+
+#: ui/app.slint:382 ui/strings.slint:32
+msgid "Pin a window…"
+msgstr ""
+
+#: ui/app.slint:394
+msgid "PINNED"
+msgstr ""
+
+#: ui/app.slint:394
+msgid "PINNED · {}"
+msgstr ""
+
+#: ui/app.slint:402 ui/strings.slint:33
+msgid "Unpin all"
+msgstr ""
+
+#: ui/app.slint:444
+msgid "Nothing pinned yet"
+msgstr ""
+
+#: ui/app.slint:469
+msgid "Pin the window you're in:"
+msgstr ""
+
+#: ui/app.slint:513
+msgid "Pin a window"
+msgstr ""
+
+#: ui/app.slint:518
+msgid "Search windows"
+msgstr ""
+
+#: ui/app.slint:534
+msgid "No windows to pin. Open an app and try again."
+msgstr ""
+
+#: ui/app.slint:534
+msgid "No window matches “{}”."
+msgstr ""
+
+#: ui/app.slint:569
+msgid "Each needs Win, Ctrl or Alt."
+msgstr ""
+
+#: ui/app.slint:588
+msgid "· in use by another app"
+msgstr ""
+
+#: ui/app.slint:630
+msgid "Defaults"
+msgstr ""
+
+#: ui/app.slint:636
+msgid "Cancel"
+msgstr ""
+
+#: ui/app.slint:642
+msgid "Save"
+msgstr ""
+
+#: ui/app.slint:658
+msgid "Play a sound when pinning"
+msgstr ""
+
+#: ui/app.slint:663
+msgid "Show a notification when pinning"
+msgstr ""
+
+#: ui/app.slint:668
+msgid "Start PinIt with Windows"
+msgstr ""
+
+#: ui/app.slint:680
+msgid "About PinIt"
+msgstr ""
+
+#: ui/app.slint:692
+msgid "About"
+msgstr ""
+
+#: ui/app.slint:716
+msgid "by {} · Apache-2.0"
+msgstr ""
+
+#: ui/app.slint:728
+msgid "Website"
+msgstr ""
+
+#: ui/app.slint:733
+msgid "Source code"
+msgstr ""
+
+#: ui/controls.slint:374
+msgid "Shortcut"
+msgstr ""
+
+#: ui/controls.slint:517
+msgid "Close"
+msgstr ""
+
+#: ui/strings.slint:16
+msgid "Pin / unpin window"
+msgstr ""
+
+#: ui/strings.slint:17
+msgid "Increase opacity"
+msgstr ""
+
+#: ui/strings.slint:18
+msgid "Decrease opacity"
+msgstr ""
+
+#: ui/strings.slint:19
+msgid "Show / hide PinIt"
+msgstr ""
+
+#: ui/strings.slint:23
+msgctxt "list separator"
+msgid ", "
+msgstr ""
+
+#: ui/strings.slint:26
+msgid "PinIt is still running"
+msgstr ""
+
+#: ui/strings.slint:28
+msgid "Your pins stay active. Find PinIt in the tray to open it again."
+msgstr ""
+
+#: ui/strings.slint:31
+msgid "Show PinIt"
+msgstr ""
+
+#: ui/strings.slint:34
+msgid "Quit PinIt"
+msgstr ""
+
+#: ui/strings.slint:36
+msgid "PinIt: {n} window pinned"
+msgid_plural "PinIt: {n} windows pinned"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/strings.slint:40
+msgctxt "toast"
+msgid "Pinned"
+msgstr ""
+
+#: ui/strings.slint:40
+msgid "Pinned: {}"
+msgstr ""
+
+#: ui/strings.slint:43
+msgctxt "toast"
+msgid "Unpinned"
+msgstr ""
+
+#: ui/strings.slint:43
+msgid "Unpinned: {}"
+msgstr ""
+
+#: ui/strings.slint:46
+msgid "Nothing to unpin."
+msgstr ""
+
+#: ui/strings.slint:46
+msgid "Unpinned {n} window."
+msgid_plural "Unpinned {n} windows."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/strings.slint:49
+msgid "Clicks now pass through this window."
+msgstr ""
+
+#: ui/strings.slint:49
+msgid "Clicks reach this window again."
+msgstr ""
+
+#: ui/strings.slint:51
+msgid "Couldn't change the startup setting."
+msgstr ""
+
+#: ui/strings.slint:54
+msgid "No window to pin. Click a window first."
+msgstr ""
+
+#: ui/strings.slint:55
+msgid "That window no longer exists."
+msgstr ""
+
+#: ui/strings.slint:56
+msgid "That window can't be pinned."
+msgstr ""
+
+#: ui/strings.slint:58
+msgid "Can't pin this window. It may be running as administrator."
+msgstr ""
+
+#: ui/strings.slint:59
+msgid "Can't pin {}. It may be running as administrator."
+msgstr ""
+
+#: ui/strings.slint:61
+msgid "Pin this window first to change its opacity."
+msgstr ""
+
+#: ui/strings.slint:64
+msgid "“{}” needs Win, Ctrl or Alt."
+msgstr ""
+
+#: ui/strings.slint:65
+msgid "Two actions can't share the same keys."
+msgstr ""
+
+#: ui/strings.slint:67
+msgid "Another app already uses the keys for: {}. Pick different ones."
+msgstr ""
+
+#: ui/strings.slint:69
+msgid "Shortcuts saved."
+msgstr ""

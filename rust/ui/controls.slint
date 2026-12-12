@@ -3,6 +3,7 @@
 // shows a focus ring, and tells screen readers what it is.
 
 import { Theme, Icons } from "theme.slint";
+import { Locale } from "strings.slint";
 
 export component Glyph inherits Path {
     in property <string> icon;
@@ -64,6 +65,7 @@ export component Button {
             alignment: center;
 
             if icon != "": Glyph {
+                layout-order: Locale.rtl ? 1 : 0;
                 y: (parent.height - self.height) / 2;
                 icon: root.icon;
                 size: root.icon-size;
@@ -73,6 +75,7 @@ export component Button {
                     : kind == ButtonKind.ghost ? Theme.text-muted : Theme.text;
             }
             if text != "": Text {
+                layout-order: Locale.rtl ? 0 : 1;
                 text: root.text;
                 vertical-alignment: center;
                 font-family: Theme.font;
@@ -143,9 +146,10 @@ export component CheckBox {
 
     HorizontalLayout {
         spacing: 8px;
-        alignment: start;
+        alignment: Locale.pack-start;
 
         box := Rectangle {
+            layout-order: Locale.rtl ? 1 : 0;
             y: (parent.height - self.height) / 2;
             width: 15px;
             height: 15px;
@@ -175,6 +179,7 @@ export component CheckBox {
         }
 
         Text {
+            layout-order: Locale.rtl ? 0 : 1;
             text: root.text;
             vertical-alignment: center;
             font-family: Theme.font;
@@ -222,6 +227,8 @@ export component Slider {
     forward-focus: focus;
 
     property <float> ratio: (value - minimum) / max(1, maximum - minimum);
+    // In right-to-left languages the slider runs from right to left.
+    property <float> pos: Locale.rtl ? 1 - ratio : ratio;
     property <length> thumb: 13px;
     property <bool> active: touch.pressed || touch.has-hover || focus.has-focus;
 
@@ -240,7 +247,7 @@ export component Slider {
 
     // Fill
     Rectangle {
-        x: thumb / 2;
+        x: Locale.rtl ? thumb / 2 + (parent.width - thumb) * pos : thumb / 2;
         width: (parent.width - thumb) * ratio;
         height: 3px;
         border-radius: 1.5px;
@@ -249,7 +256,7 @@ export component Slider {
 
     // Thumb
     Rectangle {
-        x: (parent.width - thumb) * ratio;
+        x: (parent.width - thumb) * pos;
         width: thumb;
         height: thumb;
         border-radius: thumb / 2;
@@ -281,11 +288,13 @@ export component Slider {
 
     focus := FocusScope {
         key-pressed(event) => {
-            if (event.text == Key.RightArrow || event.text == Key.UpArrow) {
+            // Up always raises the value; Right raises it when the slider
+            // runs left to right, Left when it runs right to left.
+            if (event.text == Key.UpArrow || event.text == (Locale.rtl ? Key.LeftArrow : Key.RightArrow)) {
                 root.request(value + step);
                 return accept;
             }
-            if (event.text == Key.LeftArrow || event.text == Key.DownArrow) {
+            if (event.text == Key.DownArrow || event.text == (Locale.rtl ? Key.RightArrow : Key.LeftArrow)) {
                 root.request(value - step);
                 return accept;
             }
@@ -304,7 +313,8 @@ export component Slider {
     touch := TouchArea {
         mouse-cursor: pointer;
         function apply(px: length) {
-            root.request(minimum + round((maximum - minimum) * max(0, min(1, (px - thumb / 2) / (root.width - thumb)))));
+            let r = max(0, min(1, (px - thumb / 2) / (root.width - thumb)));
+            root.request(minimum + round((maximum - minimum) * (Locale.rtl ? 1 - r : r)));
         }
         pointer-event(event) => {
             if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
@@ -361,7 +371,7 @@ export component KeyCombo {
     in property <[string]> keys;
     in property <string> alt-key;   // shown as " / [key]" after the last key
     accessible-role: text;
-    accessible-label: alt-key == "" ? "Shortcut" : "Shortcuts";
+    accessible-label: alt-key == "" ? @tr("Shortcut") : @tr("Shortcuts");
 
     HorizontalLayout {
         spacing: 3px;
@@ -491,7 +501,9 @@ export component Sheet {
 
                 HorizontalLayout {
                     Text {
+                        layout-order: Locale.rtl ? 1 : 0;
                         text: root.title;
+                        horizontal-alignment: Locale.start;
                         vertical-alignment: center;
                         font-family: Theme.display-font;
                         font-size: 14px;
@@ -500,8 +512,9 @@ export component Sheet {
                         accessible-role: text;
                     }
                     IconButton {
+                        layout-order: Locale.rtl ? 0 : 1;
                         icon: Icons.close;
-                        tooltip: "Close";
+                        tooltip: @tr("Close");
                         clicked => { root.close(); }
                     }
                 }

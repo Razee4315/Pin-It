@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- PinIt is translated into Simplified Chinese, Spanish, French, Brazilian
+  Portuguese, Russian, Hindi, Bengali, Arabic and Urdu. It follows your
+  Windows display language and falls back to English. The Simplified Chinese
+  text builds on @darksetyaer's translation in #20.
+- Arabic and Urdu show the window right to left, including the tray menu.
+- The installer speaks Chinese, Spanish, Brazilian Portuguese, Russian, French
+  and Arabic too, where Inno Setup ships that language.
+
 ### Fixed
 - Swapping keys between two shortcuts, or pressing **Defaults** after changing
   one, no longer says another app already uses the keys.

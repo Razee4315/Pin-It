@@ -1,0 +1,280 @@
+# PinIt Arabic translation.
+msgid ""
+msgstr ""
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+#: ui/app.slint:99
+msgid "Waiting for {}"
+msgstr "بانتظار {}"
+
+#: ui/app.slint:114
+msgid "Opacity of {}"
+msgstr "عتامة {}"
+
+#: ui/app.slint:135
+msgid "Clicks pass through (on)"
+msgstr "تمرير النقرات (مشغّل)"
+
+#: ui/app.slint:135
+msgid "Clicks pass through (off)"
+msgstr "تمرير النقرات (متوقف)"
+
+#: ui/app.slint:147
+msgid "Forget {}"
+msgstr "إزالة {}"
+
+#: ui/app.slint:147 ui/app.slint:160
+msgid "Unpin {}"
+msgstr "إلغاء تثبيت {}"
+
+#: ui/app.slint:160
+msgid "Pin {}"
+msgstr "تثبيت {}"
+
+#: ui/app.slint:221
+msgctxt "badge"
+msgid "Pinned"
+msgstr "مثبّتة"
+
+#: ui/app.slint:365 ui/app.slint:557 ui/controls.slint:374
+msgid "Shortcuts"
+msgstr "اختصارات لوحة المفاتيح"
+
+#: ui/app.slint:374 ui/app.slint:651
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: ui/app.slint:382 ui/strings.slint:32
+msgid "Pin a window…"
+msgstr "تثبيت نافذة…"
+
+#: ui/app.slint:394
+msgid "PINNED"
+msgstr "النوافذ المثبّتة"
+
+#: ui/app.slint:394
+msgid "PINNED · {}"
+msgstr "النوافذ المثبّتة · {}"
+
+#: ui/app.slint:402 ui/strings.slint:33
+msgid "Unpin all"
+msgstr "إلغاء تثبيت الكل"
+
+#: ui/app.slint:444
+msgid "Nothing pinned yet"
+msgstr "لا توجد نوافذ مثبّتة بعد"
+
+#: ui/app.slint:469
+msgid "Pin the window you're in:"
+msgstr "تثبيت النافذة الحالية:"
+
+#: ui/app.slint:513
+msgid "Pin a window"
+msgstr "تثبيت نافذة"
+
+#: ui/app.slint:518
+msgid "Search windows"
+msgstr "البحث عن نوافذ"
+
+#: ui/app.slint:534
+msgid "No windows to pin. Open an app and try again."
+msgstr "لا توجد نوافذ لتثبيتها. افتح تطبيقًا وحاول مرة أخرى."
+
+#: ui/app.slint:534
+msgid "No window matches “{}”."
+msgstr "لا توجد نافذة تطابق «{}»."
+
+#: ui/app.slint:569
+msgid "Each needs Win, Ctrl or Alt."
+msgstr "يجب أن يتضمن كل اختصار Win أو Ctrl أو Alt."
+
+#: ui/app.slint:588
+msgid "· in use by another app"
+msgstr "· مستخدَم في تطبيق آخر"
+
+#: ui/app.slint:630
+msgid "Defaults"
+msgstr "الافتراضيات"
+
+#: ui/app.slint:636
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: ui/app.slint:642
+msgid "Save"
+msgstr "حفظ"
+
+#: ui/app.slint:658
+msgid "Play a sound when pinning"
+msgstr "تشغيل صوت عند التثبيت"
+
+#: ui/app.slint:663
+msgid "Show a notification when pinning"
+msgstr "إظهار إشعار عند التثبيت"
+
+#: ui/app.slint:668
+msgid "Start PinIt with Windows"
+msgstr "تشغيل PinIt مع بدء Windows"
+
+#: ui/app.slint:680
+msgid "About PinIt"
+msgstr "حول PinIt"
+
+#: ui/app.slint:692
+msgid "About"
+msgstr "حول"
+
+#: ui/app.slint:716
+msgid "by {} · Apache-2.0"
+msgstr "بواسطة {} · Apache-2.0"
+
+#: ui/app.slint:728
+msgid "Website"
+msgstr "الموقع الإلكتروني"
+
+#: ui/app.slint:733
+msgid "Source code"
+msgstr "الشفرة المصدرية"
+
+#: ui/controls.slint:374
+msgid "Shortcut"
+msgstr "اختصار لوحة المفاتيح"
+
+#: ui/controls.slint:517
+msgid "Close"
+msgstr "إغلاق"
+
+#: ui/strings.slint:16
+msgid "Pin / unpin window"
+msgstr "تثبيت النافذة أو إلغاء تثبيتها"
+
+#: ui/strings.slint:17
+msgid "Increase opacity"
+msgstr "زيادة العتامة"
+
+#: ui/strings.slint:18
+msgid "Decrease opacity"
+msgstr "تقليل العتامة"
+
+#: ui/strings.slint:19
+msgid "Show / hide PinIt"
+msgstr "إظهار PinIt أو إخفاؤه"
+
+#: ui/strings.slint:23
+msgctxt "list separator"
+msgid ", "
+msgstr "، "
+
+#: ui/strings.slint:26
+msgid "PinIt is still running"
+msgstr "لا يزال PinIt قيد التشغيل"
+
+#: ui/strings.slint:28
+msgid "Your pins stay active. Find PinIt in the tray to open it again."
+msgstr "تبقى نوافذك مثبّتة. لفتح PinIt مرة أخرى، ابحث عنه في علبة النظام."
+
+#: ui/strings.slint:31
+msgid "Show PinIt"
+msgstr "إظهار PinIt"
+
+#: ui/strings.slint:34
+msgid "Quit PinIt"
+msgstr "إنهاء PinIt"
+
+#: ui/strings.slint:36
+msgid "PinIt: {n} window pinned"
+msgid_plural "PinIt: {n} windows pinned"
+msgstr[0] "PinIt: لا توجد نوافذ مثبّتة"
+msgstr[1] "PinIt: نافذة واحدة مثبّتة"
+msgstr[2] "PinIt: نافذتان مثبّتتان"
+msgstr[3] "PinIt: {n} نوافذ مثبّتة"
+msgstr[4] "PinIt: {n} نافذة مثبّتة"
+msgstr[5] "PinIt: {n} نافذة مثبّتة"
+
+#: ui/strings.slint:40
+msgctxt "toast"
+msgid "Pinned"
+msgstr "تم التثبيت"
+
+#: ui/strings.slint:40
+msgid "Pinned: {}"
+msgstr "تم التثبيت: {}"
+
+#: ui/strings.slint:43
+msgctxt "toast"
+msgid "Unpinned"
+msgstr "تم إلغاء التثبيت"
+
+#: ui/strings.slint:43
+msgid "Unpinned: {}"
+msgstr "تم إلغاء التثبيت: {}"
+
+#: ui/strings.slint:46
+msgid "Nothing to unpin."
+msgstr "لا توجد نوافذ لإلغاء تثبيتها."
+
+#: ui/strings.slint:46
+msgid "Unpinned {n} window."
+msgid_plural "Unpinned {n} windows."
+msgstr[0] "لم يُلغَ تثبيت أي نافذة."
+msgstr[1] "تم إلغاء تثبيت نافذة واحدة."
+msgstr[2] "تم إلغاء تثبيت نافذتين."
+msgstr[3] "تم إلغاء تثبيت {n} نوافذ."
+msgstr[4] "تم إلغاء تثبيت {n} نافذة."
+msgstr[5] "تم إلغاء تثبيت {n} نافذة."
+
+#: ui/strings.slint:49
+msgid "Clicks now pass through this window."
+msgstr "أصبحت النقرات تمر عبر هذه النافذة."
+
+#: ui/strings.slint:49
+msgid "Clicks reach this window again."
+msgstr "عادت النقرات تصل إلى هذه النافذة."
+
+#: ui/strings.slint:51
+msgid "Couldn't change the startup setting."
+msgstr "تعذّر تغيير إعداد بدء التشغيل."
+
+#: ui/strings.slint:54
+msgid "No window to pin. Click a window first."
+msgstr "لا توجد نافذة لتثبيتها. انقر على نافذة أولًا."
+
+#: ui/strings.slint:55
+msgid "That window no longer exists."
+msgstr "لم تعد هذه النافذة موجودة."
+
+#: ui/strings.slint:56
+msgid "That window can't be pinned."
+msgstr "لا يمكن تثبيت هذه النافذة."
+
+#: ui/strings.slint:58
+msgid "Can't pin this window. It may be running as administrator."
+msgstr "تعذّر تثبيت هذه النافذة. ربما تعمل بصلاحيات المسؤول."
+
+#: ui/strings.slint:59
+msgid "Can't pin {}. It may be running as administrator."
+msgstr "تعذّر تثبيت {}. ربما يعمل التطبيق بصلاحيات المسؤول."
+
+#: ui/strings.slint:61
+msgid "Pin this window first to change its opacity."
+msgstr "ثبّت هذه النافذة أولًا لتغيير عتامتها."
+
+#: ui/strings.slint:64
+msgid "“{}” needs Win, Ctrl or Alt."
+msgstr "يجب أن يتضمن «{}» المفتاح Win أو Ctrl أو Alt."
+
+#: ui/strings.slint:65
+msgid "Two actions can't share the same keys."
+msgstr "لا يمكن أن يستخدم إجراءان المفاتيح نفسها."
+
+#: ui/strings.slint:67
+msgid "Another app already uses the keys for: {}. Pick different ones."
+msgstr "يستخدم تطبيق آخر مفاتيح هذه الإجراءات: {}. اختر مفاتيح أخرى."
+
+#: ui/strings.slint:69
+msgid "Shortcuts saved."
+msgstr "تم حفظ الاختصارات."

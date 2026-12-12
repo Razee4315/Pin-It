@@ -45,6 +45,7 @@ Press `Win+Ctrl+T` and the focused window stays on top of everything else. Slide
 - **Click-through** — let mouse clicks pass through a faded window to whatever is behind it.
 - **System tray app** — closes to the tray and stays out of your way; the tray menu lists your pinned windows. Optional start-with-Windows.
 - **Light and dark** — follows your Windows colour mode.
+- **Speaks your language**: English, 简体中文, Español, Français, Português (Brasil), Русский, हिन्दी, বাংলা, العربية and اردو, picked from your Windows display language. Arabic and Urdu are laid out right to left.
 - **Tiny and fast** — a single 9.5 MB exe in Rust, talking directly to the Windows API. About 6 MB of private memory, instant response.
 
 ## Keyboard Shortcuts

@@ -1,0 +1,155 @@
+//! The UI language: the first of the user's Windows display languages that
+//! PinIt has a translation for (rust/lang/), else English. PINIT_LANG
+//! (e.g. "ar" or "zh-CN") overrides it, for testing a translation.
+
+/// Bundled translations: the folder name under rust/lang/ and whether the
+/// language is written right to left.
+const LANGUAGES: [(&str, bool); 9] = [
+    ("ar", true),
+    ("bn", false),
+    ("es", false),
+    ("fr", false),
+    ("hi", false),
+    ("pt_BR", false),
+    ("ru", false),
+    ("ur", true),
+    ("zh_CN", false),
+];
+
+pub struct Language {
+    /// "" for English, the language PinIt is written in.
+    pub code: &'static str,
+    pub rtl: bool,
+}
+
+impl Language {
+    /// The font to show this language in, or "" for PinIt's usual Segoe UI
+    /// Variable. Segoe UI Variable has no Chinese, and on Windows set to
+    /// another language the fallback can be a Japanese font, which lacks
+    /// simplified characters such as 顶 and 选.
+    pub fn font(&self) -> &'static str {
+        match self.code {
+            "zh_CN" => "Microsoft YaHei UI",
+            _ => "",
+        }
+    }
+}
+
+pub fn choose() -> Language {
+    let wanted: Vec<String> = match std::env::var("PINIT_LANG") {
+        Ok(v) if !v.trim().is_empty() => vec![v],
+        _ => preferred_ui_languages(),
+    };
+    pick(&wanted)
+}
+
+/// The first tag in `wanted` that PinIt can show; English stops the search,
+/// so someone who prefers English over, say, French gets English.
+fn pick(wanted: &[String]) -> Language {
+    for tag in wanted {
+        let tag = tag.trim().replace('_', "-").to_ascii_lowercase();
+        let base = tag.split('-').next().unwrap_or("");
+        if base == "en" {
+            break;
+        }
+        let code = match base {
+            // Only Simplified Chinese is translated. Traditional Chinese
+            // (Taiwan, Hong Kong, Macao) moves on to the next language.
+            "zh" if tag.contains("hant") || ["tw", "hk", "mo"].iter().any(|r| tag.ends_with(&format!("-{r}"))) => continue,
+            "zh" => "zh_CN",
+            // Brazilian Portuguese is also the closest match for Portugal.
+            "pt" => "pt_BR",
+            _ => base,
+        };
+        if let Some(&(code, rtl)) = LANGUAGES.iter().find(|l| l.0 == code) {
+            return Language { code, rtl };
+        }
+    }
+    Language { code: "", rtl: false }
+}
+
+/// The user's Windows display languages, most preferred first, as
+/// BCP-47 tags like "ur-PK". (Not the regional format: someone with an
+/// English Windows and Urdu number formats gets English.)
+#[cfg(windows)]
+fn preferred_ui_languages() -> Vec<String> {
+    use windows::Win32::Globalization::{GetUserPreferredUILanguages, MUI_LANGUAGE_NAME};
+    use windows::core::PWSTR;
+    let mut count = 0u32;
+    let mut len = 0u32;
+    unsafe {
+        if GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, None, &mut len).is_err() || len == 0 {
+            return Vec::new();
+        }
+        let mut buf = vec![0u16; len as usize];
+        if GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, Some(PWSTR(buf.as_mut_ptr())), &mut len).is_err() {
+            return Vec::new();
+        }
+        // A list of NUL-terminated names, ended by an empty one.
+        buf.split(|&c| c == 0).filter(|s| !s.is_empty()).map(String::from_utf16_lossy).collect()
+    }
+}
+
+#[cfg(not(windows))]
+fn preferred_ui_languages() -> Vec<String> {
+    Vec::new()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn code(tags: &[&str]) -> &'static str {
+        pick(&tags.iter().map(|t| t.to_string()).collect::<Vec<_>>()).code
+    }
+
+    #[test]
+    fn picks_the_first_translated_language() {
+        assert_eq!(code(&["ur-PK"]), "ur");
+        assert_eq!(code(&["de-DE", "ar-SA", "fr-FR"]), "ar");
+        assert_eq!(code(&["es-419"]), "es");
+        assert_eq!(code(&["ru_RU"]), "ru");
+        assert_eq!(code(&["bn-BD"]), "bn");
+        assert_eq!(code(&["hi-IN"]), "hi");
+        assert_eq!(code(&["fr-CA"]), "fr");
+    }
+
+    #[test]
+    fn english_and_unknown_languages_fall_back_to_english() {
+        assert_eq!(code(&[]), "");
+        assert_eq!(code(&["en-US", "ur-PK"]), "");
+        assert_eq!(code(&["de-DE", "ja-JP"]), "");
+    }
+
+    #[test]
+    fn chinese_and_portuguese_variants() {
+        assert_eq!(code(&["zh-CN"]), "zh_CN");
+        assert_eq!(code(&["zh-Hans-SG"]), "zh_CN");
+        assert_eq!(code(&["zh-TW", "fr-FR"]), "fr");
+        assert_eq!(code(&["zh-Hant-HK"]), "");
+        assert_eq!(code(&["pt-BR"]), "pt_BR");
+        assert_eq!(code(&["pt-PT"]), "pt_BR");
+    }
+
+    #[test]
+    fn right_to_left() {
+        let rtl = |t: &str| pick(&[t.to_string()]).rtl;
+        assert!(rtl("ar-EG") && rtl("ur-IN"));
+        assert!(!rtl("ru-RU") && !rtl("en-US"));
+    }
+
+    #[test]
+    fn every_language_has_a_translation() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("lang");
+        for (code, _) in LANGUAGES {
+            assert!(dir.join(code).join("LC_MESSAGES").join("pinit.po").exists(), "{code}");
+        }
+    }
+
+    #[test]
+    fn chinese_gets_a_chinese_font() {
+        assert_eq!(pick(&["zh-CN".into()]).font(), "Microsoft YaHei UI");
+        assert_eq!(pick(&["ar".into()]).font(), "");
+        assert_eq!(pick(&["en-US".into()]).font(), "");
+    }
+}

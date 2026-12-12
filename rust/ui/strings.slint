@@ -1,0 +1,74 @@
+// Text that Rust shows (tray, notifications, toasts, shortcut editor errors),
+// kept here so it is translated together with the rest of the UI. Rust calls
+// these through the `Tr` global. The translations live in rust/lang/.
+
+// The UI language's direction, set from Rust together with the language.
+export global Locale {
+    in property <bool> rtl: false;
+    // A font for the language when the Segoe UI Variable fonts lack its script
+    // and Windows' fallback would pick a wrong one (Japanese glyphs for
+    // Chinese). Empty keeps Segoe UI Variable.
+    in property <string> font;
+    // Use for text that should hug the start of the line.
+    out property <TextHorizontalAlignment> start: rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+    out property <LayoutAlignment> pack-start: rtl ? LayoutAlignment.end : LayoutAlignment.start;
+}
+
+export global Tr {
+    // Shortcut actions, by index: 0 pin, 1 opacity up, 2 opacity down, 3 window.
+    public pure function action(index: int) -> string {
+        if (index == 0) { return @tr("Pin / unpin window"); }
+        if (index == 1) { return @tr("Increase opacity"); }
+        if (index == 2) { return @tr("Decrease opacity"); }
+        @tr("Show / hide PinIt")
+    }
+    // Joins the items of a short list, like the actions Windows refused.
+    public pure function list-separator() -> string {
+        @tr("list separator" => ", ")
+    }
+
+    public pure function still-running-title() -> string { @tr("PinIt is still running") }
+    public pure function still-running-body() -> string {
+        @tr("Your pins stay active. Find PinIt in the tray to open it again.")
+    }
+
+    public pure function tray-show() -> string { @tr("Show PinIt") }
+    public pure function tray-pick() -> string { @tr("Pin a window…") }
+    public pure function tray-unpin-all() -> string { @tr("Unpin all") }
+    public pure function tray-quit() -> string { @tr("Quit PinIt") }
+    public pure function tray-tip(count: int) -> string {
+        count == 0 ? "PinIt" : @tr("PinIt: {n} window pinned" | "PinIt: {n} windows pinned" % count)
+    }
+
+    public pure function pinned(title: string) -> string {
+        title == "" ? @tr("toast" => "Pinned") : @tr("Pinned: {}", title)
+    }
+    public pure function unpinned(title: string) -> string {
+        title == "" ? @tr("toast" => "Unpinned") : @tr("Unpinned: {}", title)
+    }
+    public pure function unpinned-count(count: int) -> string {
+        count == 0 ? @tr("Nothing to unpin.") : @tr("Unpinned {n} window." | "Unpinned {n} windows." % count)
+    }
+    public pure function clicks(pass-through: bool) -> string {
+        pass-through ? @tr("Clicks now pass through this window.") : @tr("Clicks reach this window again.")
+    }
+    public pure function autostart-failed() -> string { @tr("Couldn't change the startup setting.") }
+
+    // Why pinning failed.
+    public pure function no-window() -> string { @tr("No window to pin. Click a window first.") }
+    public pure function window-gone() -> string { @tr("That window no longer exists.") }
+    public pure function not-pinnable() -> string { @tr("That window can't be pinned.") }
+    public pure function blocked(app: string) -> string {
+        app == "" ? @tr("Can't pin this window. It may be running as administrator.")
+            : @tr("Can't pin {}. It may be running as administrator.", app)
+    }
+    public pure function not-pinned() -> string { @tr("Pin this window first to change its opacity.") }
+
+    // Shortcut editor
+    public pure function needs-modifier(action: string) -> string { @tr("“{}” needs Win, Ctrl or Alt.", action) }
+    public pure function same-keys() -> string { @tr("Two actions can't share the same keys.") }
+    public pure function keys-taken(actions: string) -> string {
+        @tr("Another app already uses the keys for: {}. Pick different ones.", actions)
+    }
+    public pure function shortcuts-saved() -> string { @tr("Shortcuts saved.") }
+}
