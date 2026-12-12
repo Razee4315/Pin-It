@@ -1,6 +1,6 @@
-# PinIt in Rust (Slint) — work in progress
+# PinIt in Rust (Slint)
 
-A pure-Rust port of PinIt: no Qt, no webview, no JavaScript. The UI is
+This is the PinIt app that CI builds and releases (3.0.0 and later): no Qt, no webview, no JavaScript. The UI is
 [Slint](https://slint.dev) and every Windows call goes through the
 [`windows`](https://crates.io/crates/windows) crate. It reads and writes the
 same `pinned.json` as the Qt build, so pins and settings carry over.

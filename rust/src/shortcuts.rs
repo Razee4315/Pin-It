@@ -51,15 +51,15 @@ fn single_char(s: &str) -> Option<char> {
 }
 
 fn key_from_token(token: &str) -> Option<u32> {
-    if let Some(c) = token.strip_prefix("Key").and_then(single_char) {
-        if c.is_ascii_alphabetic() {
-            return Some(c.to_ascii_uppercase() as u32);
-        }
+    if let Some(c) = token.strip_prefix("Key").and_then(single_char)
+        && c.is_ascii_alphabetic()
+    {
+        return Some(c.to_ascii_uppercase() as u32);
     }
-    if let Some(c) = token.strip_prefix("Digit").and_then(single_char) {
-        if c.is_ascii_digit() {
-            return Some(c as u32);
-        }
+    if let Some(c) = token.strip_prefix("Digit").and_then(single_char)
+        && c.is_ascii_digit()
+    {
+        return Some(c as u32);
     }
     if let Some(n) = function_key(token) {
         return Some(VK_F1 + n - 1);

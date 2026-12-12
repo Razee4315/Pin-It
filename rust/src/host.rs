@@ -44,8 +44,10 @@ const WM_TRAY: u32 = WM_APP + 1;
 const WM_SHOW_REQUEST: u32 = WM_APP + 2;
 const TRAY_ID: u32 = 1;
 
+type Handler = Box<dyn Fn(Event)>;
+
 thread_local! {
-    static HANDLER: RefCell<Option<Box<dyn Fn(Event)>>> = const { RefCell::new(None) };
+    static HANDLER: RefCell<Option<Handler>> = const { RefCell::new(None) };
     static HOST: RefCell<HWND> = const { RefCell::new(HWND(std::ptr::null_mut())) };
     static TASKBAR_CREATED: RefCell<u32> = const { RefCell::new(0) };
     static TRAY: RefCell<Option<TrayState>> = const { RefCell::new(None) };
@@ -64,10 +66,10 @@ struct TrayState {
 fn emit(event: Event, now: bool) {
     if now {
         HANDLER.with(|h| {
-            if let Ok(h) = h.try_borrow() {
-                if let Some(h) = h.as_ref() {
-                    h(event);
-                }
+            if let Ok(h) = h.try_borrow()
+                && let Some(h) = h.as_ref()
+            {
+                h(event);
             }
         });
     } else {

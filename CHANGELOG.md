@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Swapping keys between two shortcuts, or pressing **Defaults** after changing
+  one, no longer says another app already uses the keys.
+- PinIt could close itself when Windows began shutting down or signing out
+  while PinIt was busy with another app's window.
+- Two pinned windows of one app with the same title (two "Untitled - Notepad"
+  windows) are both pinned again after a restart, not just the first.
+
 ## [3.0.0]
 
 PinIt is rewritten in Rust with a [Slint](https://slint.dev) interface. It no

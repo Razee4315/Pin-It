@@ -188,11 +188,11 @@ fn connect_ui(ui: &AppWindow, app: &Shared) {
     let a = app.clone();
     ui.on_set_opacity(move |i, v| {
         let mut app = a.borrow_mut();
-        if let Some(RowKey::Live(hwnd)) = app.rows.get(i as usize).copied() {
-            if app.pins.set_opacity(hwnd, v).is_ok() {
-                app.update_rows_in_place();
-                app.save_soon();
-            }
+        if let Some(RowKey::Live(hwnd)) = app.rows.get(i as usize).copied()
+            && app.pins.set_opacity(hwnd, v).is_ok()
+        {
+            app.update_rows_in_place();
+            app.save_soon();
         }
     });
 
@@ -338,6 +338,15 @@ fn on_host_event(app: &Shared, event: host::Event) {
         TrayMenu { x, y } => tray_menu(app, x, y),
         ShowRequested => app.borrow_mut().show_window(),
         ForegroundChanged => app.borrow_mut().reenforce(),
+        // Session-end messages are delivered at once, and Windows can deliver
+        // them while PinIt is itself waiting on another app's window (a
+        // SetWindowPos or WM_GETICON call pumps sent messages). The app is
+        // borrowed then, and borrowing it again would abort PinIt; handle the
+        // message as soon as that call returns instead.
+        SessionEnding | SessionEndCancelled | SessionEnded if app.try_borrow_mut().is_err() => {
+            let app = app.clone();
+            slint::Timer::single_shot(Duration::ZERO, move || on_host_event(&app, event));
+        }
         SessionEnding => {
             let mut a = app.borrow_mut();
             a.pins.set_session_ending(true);
@@ -346,6 +355,9 @@ fn on_host_event(app: &Shared, event: host::Event) {
         SessionEndCancelled => app.borrow_mut().pins.set_session_ending(false),
         SessionEnded => {
             let mut a = app.borrow_mut();
+            // Normally set by SessionEnding already; set it again in case that
+            // one had to wait, so release_all keeps the pins for next login.
+            a.pins.set_session_ending(true);
             logfile::info!("Session ending: restored {} window(s), keeping pins for next login", a.pins.pinned().len());
             a.pins.release_all();
             a.save_now();
@@ -415,19 +427,24 @@ fn tray_menu(app: &Shared, x: i32, y: i32) {
 /// Make a shortcut set live. Returns the names of the actions Windows
 /// refused (another app owns the keys) or that aren't valid.
 fn apply_shortcuts(s: &store::Shortcuts) -> Vec<String> {
-    let mut failed = Vec::new();
-    for (id, keys, name) in [
+    let set = [
         (HOTKEY_PIN, &s.toggle_pin, "Pin / unpin window"),
         (HOTKEY_OPACITY_UP, &s.opacity_up, "Increase opacity"),
         (HOTKEY_OPACITY_DOWN, &s.opacity_down, "Decrease opacity"),
         (HOTKEY_WINDOW, &s.toggle_window, "Show / hide PinIt"),
-    ] {
+    ];
+    // Let go of every key first. Registering one action at a time fails when
+    // two actions swap keys (or Defaults puts back keys another action now
+    // uses): its new keys are still held by the other action, and Windows
+    // reports them as taken by "another app".
+    for (id, _, _) in set {
+        host::unregister_hotkey(id);
+    }
+    let mut failed = Vec::new();
+    for (id, keys, name) in set {
         let ok = match shortcuts::parse(keys) {
             Some((mods, vk)) if shortcuts::has_safe_modifier(mods) => host::register_hotkey(id, mods, vk),
-            _ => {
-                host::unregister_hotkey(id);
-                false
-            }
+            _ => false,
         };
         if !ok {
             failed.push(name.to_string());
