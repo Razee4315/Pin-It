@@ -3,6 +3,7 @@
 // once, by role. Text/background pairs keep at least 4.5:1 contrast.
 
 import { Palette } from "std-widgets.slint";
+import { Locale } from "strings.slint";
 
 export global Theme {
     out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
@@ -41,8 +42,8 @@ export global Theme {
     out property <color> shadow: dark ? #00000066 : #3a2a1a1c;
 
     // Type
-    out property <string> font: "Segoe UI Variable Text";
-    out property <string> display-font: "Segoe UI Variable Display";
+    out property <string> font: Locale.font != "" ? Locale.font : "Segoe UI Variable Text";
+    out property <string> display-font: Locale.font != "" ? Locale.font : "Segoe UI Variable Display";
     out property <length> body: 12px;
     out property <length> small: 11px;
     out property <length> tiny: 10px;

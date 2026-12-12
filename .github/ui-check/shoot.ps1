@@ -8,8 +8,14 @@ foreach ($tag in 'en-US','zh-CN','es-ES','fr-FR','pt-BR','ru-RU','hi-IN','bn-BD'
   $env:PINIT_LANG = $tag
   $p = Start-Process $Exe -PassThru
   Start-Sleep 5
+  # Same place every time, so the screenshots line up: (100, 100), size kept.
+  $p.Refresh()
+  [W]::SetWindowPos($p.MainWindowHandle, [IntPtr]::Zero, 100, 100, 0, 0, 0x5) | Out-Null
+  [W]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+  Start-Sleep 1
   Shot "app-$tag-window"
-  $hostWnd = [W]::FindWindow("PinItHost", $null)
+  # PowerShell turns $null into "" for a string argument, so give the title.
+  $hostWnd = [W]::FindWindow("PinItHost", "PinIt")
   if ($hostWnd -ne [IntPtr]::Zero) {
     # What a right-click on the tray icon sends: WM_APP+1, anchor in wParam,
     # WM_CONTEXTMENU in lParam.

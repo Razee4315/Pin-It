@@ -5,6 +5,10 @@
 // The UI language's direction, set from Rust together with the language.
 export global Locale {
     in property <bool> rtl: false;
+    // A font for the language when the Segoe UI Variable fonts lack its script
+    // and Windows' fallback would pick a wrong one (Japanese glyphs for
+    // Chinese). Empty keeps Segoe UI Variable.
+    in property <string> font;
     // Use for text that should hug the start of the line.
     out property <TextHorizontalAlignment> start: rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
     out property <LayoutAlignment> pack-start: rtl ? LayoutAlignment.end : LayoutAlignment.start;

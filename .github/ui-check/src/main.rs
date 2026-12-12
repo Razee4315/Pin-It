@@ -35,6 +35,7 @@ fn main() {
         let rtl = lang == "ar" || lang == "ur";
         slint::select_bundled_translation(if lang == "en" { "" } else { lang }).unwrap();
         ui.global::<Locale>().set_rtl(rtl);
+        ui.global::<Locale>().set_font(if lang == "zh_CN" { "Microsoft YaHei UI" } else { "" }.into());
         ui.set_animations(false);
         let tr = ui.global::<Tr>();
         let row = |title: &str, process: &str, waiting: bool, ct: bool| PinRow {

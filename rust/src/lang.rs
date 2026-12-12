@@ -22,6 +22,19 @@ pub struct Language {
     pub rtl: bool,
 }
 
+impl Language {
+    /// The font to show this language in, or "" for PinIt's usual Segoe UI
+    /// Variable. Segoe UI Variable has no Chinese, and on Windows set to
+    /// another language the fallback can be a Japanese font, which lacks
+    /// simplified characters such as 顶 and 选.
+    pub fn font(&self) -> &'static str {
+        match self.code {
+            "zh_CN" => "Microsoft YaHei UI",
+            _ => "",
+        }
+    }
+}
+
 pub fn choose() -> Language {
     let wanted: Vec<String> = match std::env::var("PINIT_LANG") {
         Ok(v) if !v.trim().is_empty() => vec![v],
@@ -131,5 +144,12 @@ mod tests {
         for (code, _) in LANGUAGES {
             assert!(dir.join(code).join("LC_MESSAGES").join("pinit.po").exists(), "{code}");
         }
+    }
+
+    #[test]
+    fn chinese_gets_a_chinese_font() {
+        assert_eq!(pick(&["zh-CN".into()]).font(), "Microsoft YaHei UI");
+        assert_eq!(pick(&["ar".into()]).font(), "");
+        assert_eq!(pick(&["en-US".into()]).font(), "");
     }
 }

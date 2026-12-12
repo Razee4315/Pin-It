@@ -95,7 +95,10 @@ fn main() {
     // Windows display language (English when it has no translation for it).
     let language = lang::choose();
     match slint::select_bundled_translation(language.code) {
-        Ok(()) => ui.global::<Locale>().set_rtl(language.rtl),
+        Ok(()) => {
+            ui.global::<Locale>().set_rtl(language.rtl);
+            ui.global::<Locale>().set_font(language.font().into());
+        }
         Err(e) => logfile::warning!("Couldn't switch to language {:?}: {e}", language.code),
     }
     let state = store::load();
