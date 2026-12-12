@@ -7,7 +7,7 @@ on:
     branches: [feature/languages]
 
 permissions:
-  contents: read
+  contents: write   # only to push the screenshots to a temporary branch
 
 jobs:
   shots:
@@ -74,3 +74,16 @@ jobs:
         with:
           name: shots
           path: shots
+
+      # The screenshots also go to a throwaway branch, ui-check-shots, so they
+      # can be fetched with git. Deleted along with this workflow.
+      - name: Push the screenshots to a temporary branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ui-check-shots
+          git rm -rf --cached . | Out-Null
+          git add -f shots
+          git commit -q -m "Temporary screenshots for PR #22"
+          git push -f origin ui-check-shots
