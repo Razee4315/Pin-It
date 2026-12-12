@@ -65,12 +65,43 @@ RestartApplications=no
 ; and ask to close it, instead of failing to replace or delete PinIt.exe.
 AppMutex=PinIt_SingleInstance_v2
 
+; Ask for a language only when none matches the Windows display language.
+ShowLanguageDialog=auto
+
 [Languages]
+; Setup picks the language that matches Windows and falls back to English.
+; Each language is used only if this Inno Setup install ships its messages
+; file, so a missing one never breaks the build. PinIt's own two installer
+; strings live in lang\<Language>.isl.
 Name: "english"; MessagesFile: "compiler:Default.isl"
+#if FileExists(CompilerPath + "Languages\ChineseSimplified.isl")
+Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl,lang\ChineseSimplified.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\Spanish.isl")
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl,lang\Spanish.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\BrazilianPortuguese.isl")
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl,lang\BrazilianPortuguese.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\Russian.isl")
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl,lang\Russian.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\French.isl")
+Name: "french"; MessagesFile: "compiler:Languages\French.isl,lang\French.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\Arabic.isl")
+Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl,lang\Arabic.isl"
+#endif
+
+[CustomMessages]
+; English. Other languages get theirs from lang\<Language>.isl (prefixed so
+; these don't override the translations).
+english.StartupTask=Start %1 automatically when Windows starts
+english.StartupGroup=Startup:
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "startupicon"; Description: "Start {#MyAppName} automatically when Windows starts"; GroupDescription: "Startup:"; Flags: unchecked
+Name: "startupicon"; Description: "{cm:StartupTask,{#MyAppName}}"; GroupDescription: "{cm:StartupGroup}"; Flags: unchecked
 
 [InstallDelete]
 ; Up to 2.2.0 PinIt was a Qt app shipped with its runtime next to the exe.
@@ -91,7 +122,7 @@ Source: "..\rust\target\release\pinit.exe"; DestDir: "{app}"; DestName: "{#MyApp
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
+Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Registry]

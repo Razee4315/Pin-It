@@ -1,0 +1,272 @@
+# PinIt Urdu translation.
+msgid ""
+msgstr ""
+"Language: ur\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ui/app.slint:99
+msgid "Waiting for {}"
+msgstr "{} کا انتظار ہے"
+
+#: ui/app.slint:114
+msgid "Opacity of {}"
+msgstr "{} کی غیر شفافیت"
+
+#: ui/app.slint:135
+msgid "Clicks pass through (on)"
+msgstr "کلکس آر پار جائیں (آن)"
+
+#: ui/app.slint:135
+msgid "Clicks pass through (off)"
+msgstr "کلکس آر پار جائیں (آف)"
+
+#: ui/app.slint:147
+msgid "Forget {}"
+msgstr "{} ہٹائیں"
+
+#: ui/app.slint:147 ui/app.slint:160
+msgid "Unpin {}"
+msgstr "{} ان پن کریں"
+
+#: ui/app.slint:160
+msgid "Pin {}"
+msgstr "{} پن کریں"
+
+#: ui/app.slint:221
+msgctxt "badge"
+msgid "Pinned"
+msgstr "پن شدہ"
+
+#: ui/app.slint:365 ui/app.slint:557 ui/controls.slint:374
+msgid "Shortcuts"
+msgstr "شارٹ کٹس"
+
+#: ui/app.slint:374 ui/app.slint:651
+msgid "Settings"
+msgstr "ترتیبات"
+
+#: ui/app.slint:382 ui/strings.slint:32
+msgid "Pin a window…"
+msgstr "ونڈو پن کریں…"
+
+#: ui/app.slint:394
+msgid "PINNED"
+msgstr "پن شدہ ونڈوز"
+
+#: ui/app.slint:394
+msgid "PINNED · {}"
+msgstr "پن شدہ ونڈوز · {}"
+
+#: ui/app.slint:402 ui/strings.slint:33
+msgid "Unpin all"
+msgstr "سب ان پن کریں"
+
+#: ui/app.slint:444
+msgid "Nothing pinned yet"
+msgstr "ابھی کچھ بھی پن نہیں ہے"
+
+#: ui/app.slint:469
+msgid "Pin the window you're in:"
+msgstr "موجودہ ونڈو پن کریں:"
+
+#: ui/app.slint:513
+msgid "Pin a window"
+msgstr "ونڈو پن کریں"
+
+#: ui/app.slint:518
+msgid "Search windows"
+msgstr "ونڈوز تلاش کریں"
+
+#: ui/app.slint:534
+msgid "No windows to pin. Open an app and try again."
+msgstr "پن کرنے کے لیے کوئی ونڈو نہیں ہے۔ کوئی ایپ کھولیں اور دوبارہ کوشش کریں۔"
+
+#: ui/app.slint:534
+msgid "No window matches “{}”."
+msgstr "«{}» سے ملتی کوئی ونڈو نہیں ملی۔"
+
+#: ui/app.slint:569
+msgid "Each needs Win, Ctrl or Alt."
+msgstr "ہر شارٹ کٹ میں Win، Ctrl یا Alt ہونا ضروری ہے۔"
+
+#: ui/app.slint:588
+msgid "· in use by another app"
+msgstr "· کوئی اور ایپ استعمال کر رہی ہے"
+
+#: ui/app.slint:630
+msgid "Defaults"
+msgstr "ڈیفالٹ"
+
+#: ui/app.slint:636
+msgid "Cancel"
+msgstr "منسوخ کریں"
+
+#: ui/app.slint:642
+msgid "Save"
+msgstr "محفوظ کریں"
+
+#: ui/app.slint:658
+msgid "Play a sound when pinning"
+msgstr "پن کرتے وقت آواز چلائیں"
+
+#: ui/app.slint:663
+msgid "Show a notification when pinning"
+msgstr "پن کرتے وقت اطلاع دکھائیں"
+
+#: ui/app.slint:668
+msgid "Start PinIt with Windows"
+msgstr "Windows کے ساتھ PinIt شروع کریں"
+
+#: ui/app.slint:680
+msgid "About PinIt"
+msgstr "PinIt کے بارے میں"
+
+#: ui/app.slint:692
+msgid "About"
+msgstr "تعارف"
+
+#: ui/app.slint:716
+msgid "by {} · Apache-2.0"
+msgstr "از {} · Apache-2.0"
+
+#: ui/app.slint:728
+msgid "Website"
+msgstr "ویب سائٹ"
+
+#: ui/app.slint:733
+msgid "Source code"
+msgstr "سورس کوڈ"
+
+#: ui/controls.slint:374
+msgid "Shortcut"
+msgstr "شارٹ کٹ"
+
+#: ui/controls.slint:517
+msgid "Close"
+msgstr "بند کریں"
+
+#: ui/strings.slint:16
+msgid "Pin / unpin window"
+msgstr "ونڈو پن یا ان پن کریں"
+
+#: ui/strings.slint:17
+msgid "Increase opacity"
+msgstr "غیر شفافیت بڑھائیں"
+
+#: ui/strings.slint:18
+msgid "Decrease opacity"
+msgstr "غیر شفافیت کم کریں"
+
+#: ui/strings.slint:19
+msgid "Show / hide PinIt"
+msgstr "PinIt دکھائیں یا چھپائیں"
+
+#: ui/strings.slint:23
+msgctxt "list separator"
+msgid ", "
+msgstr "، "
+
+#: ui/strings.slint:26
+msgid "PinIt is still running"
+msgstr "PinIt ابھی بھی چل رہا ہے"
+
+#: ui/strings.slint:28
+msgid "Your pins stay active. Find PinIt in the tray to open it again."
+msgstr "آپ کی ونڈوز پن ہی رہیں گی۔ PinIt دوبارہ کھولنے کے لیے اسے سسٹم ٹرے میں تلاش کریں۔"
+
+#: ui/strings.slint:31
+msgid "Show PinIt"
+msgstr "PinIt دکھائیں"
+
+#: ui/strings.slint:34
+msgid "Quit PinIt"
+msgstr "PinIt بند کریں"
+
+#: ui/strings.slint:36
+msgid "PinIt: {n} window pinned"
+msgid_plural "PinIt: {n} windows pinned"
+msgstr[0] "PinIt: {n} ونڈو پن ہے"
+msgstr[1] "PinIt: {n} ونڈوز پن ہیں"
+
+#: ui/strings.slint:40
+msgctxt "toast"
+msgid "Pinned"
+msgstr "پن ہو گئی"
+
+#: ui/strings.slint:40
+msgid "Pinned: {}"
+msgstr "پن ہو گئی: {}"
+
+#: ui/strings.slint:43
+msgctxt "toast"
+msgid "Unpinned"
+msgstr "ان پن ہو گئی"
+
+#: ui/strings.slint:43
+msgid "Unpinned: {}"
+msgstr "ان پن ہو گئی: {}"
+
+#: ui/strings.slint:46
+msgid "Nothing to unpin."
+msgstr "ان پن کرنے کے لیے کچھ نہیں ہے۔"
+
+#: ui/strings.slint:46
+msgid "Unpinned {n} window."
+msgid_plural "Unpinned {n} windows."
+msgstr[0] "{n} ونڈو ان پن ہو گئی۔"
+msgstr[1] "{n} ونڈوز ان پن ہو گئیں۔"
+
+#: ui/strings.slint:49
+msgid "Clicks now pass through this window."
+msgstr "اب کلکس اس ونڈو کے آر پار جائیں گے۔"
+
+#: ui/strings.slint:49
+msgid "Clicks reach this window again."
+msgstr "اب کلکس دوبارہ اس ونڈو تک پہنچیں گے۔"
+
+#: ui/strings.slint:51
+msgid "Couldn't change the startup setting."
+msgstr "اسٹارٹ اپ کی ترتیب تبدیل نہیں ہو سکی۔"
+
+#: ui/strings.slint:54
+msgid "No window to pin. Click a window first."
+msgstr "پن کرنے کے لیے کوئی ونڈو نہیں ہے۔ پہلے کسی ونڈو پر کلک کریں۔"
+
+#: ui/strings.slint:55
+msgid "That window no longer exists."
+msgstr "وہ ونڈو اب موجود نہیں ہے۔"
+
+#: ui/strings.slint:56
+msgid "That window can't be pinned."
+msgstr "وہ ونڈو پن نہیں ہو سکتی۔"
+
+#: ui/strings.slint:58
+msgid "Can't pin this window. It may be running as administrator."
+msgstr "یہ ونڈو پن نہیں ہو سکی۔ شاید یہ ایڈمنسٹریٹر کے طور پر چل رہی ہے۔"
+
+#: ui/strings.slint:59
+msgid "Can't pin {}. It may be running as administrator."
+msgstr "{} پن نہیں ہو سکی۔ شاید یہ ایڈمنسٹریٹر کے طور پر چل رہی ہے۔"
+
+#: ui/strings.slint:61
+msgid "Pin this window first to change its opacity."
+msgstr "غیر شفافیت بدلنے کے لیے پہلے اس ونڈو کو پن کریں۔"
+
+#: ui/strings.slint:64
+msgid "“{}” needs Win, Ctrl or Alt."
+msgstr "«{}» میں Win، Ctrl یا Alt ہونا ضروری ہے۔"
+
+#: ui/strings.slint:65
+msgid "Two actions can't share the same keys."
+msgstr "دو کاموں کے لیے ایک جیسی کیز نہیں ہو سکتیں۔"
+
+#: ui/strings.slint:67
+msgid "Another app already uses the keys for: {}. Pick different ones."
+msgstr "ان کی کیز پہلے سے کوئی اور ایپ استعمال کر رہی ہے: {}۔ دوسری کیز چنیں۔"
+
+#: ui/strings.slint:69
+msgid "Shortcuts saved."
+msgstr "شارٹ کٹس محفوظ ہو گئے۔"

@@ -1,0 +1,274 @@
+# PinIt Russian translation.
+msgid ""
+msgstr ""
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: ui/app.slint:99
+msgid "Waiting for {}"
+msgstr "Ожидание: {}"
+
+#: ui/app.slint:114
+msgid "Opacity of {}"
+msgstr "Непрозрачность: {}"
+
+#: ui/app.slint:135
+msgid "Clicks pass through (on)"
+msgstr "Пропускать щелчки (вкл.)"
+
+#: ui/app.slint:135
+msgid "Clicks pass through (off)"
+msgstr "Пропускать щелчки (выкл.)"
+
+#: ui/app.slint:147
+msgid "Forget {}"
+msgstr "Забыть: {}"
+
+#: ui/app.slint:147 ui/app.slint:160
+msgid "Unpin {}"
+msgstr "Открепить: {}"
+
+#: ui/app.slint:160
+msgid "Pin {}"
+msgstr "Закрепить: {}"
+
+#: ui/app.slint:221
+msgctxt "badge"
+msgid "Pinned"
+msgstr "Закреплено"
+
+#: ui/app.slint:365 ui/app.slint:557 ui/controls.slint:374
+msgid "Shortcuts"
+msgstr "Сочетания клавиш"
+
+#: ui/app.slint:374 ui/app.slint:651
+msgid "Settings"
+msgstr "Параметры"
+
+#: ui/app.slint:382 ui/strings.slint:32
+msgid "Pin a window…"
+msgstr "Закрепить окно…"
+
+#: ui/app.slint:394
+msgid "PINNED"
+msgstr "ЗАКРЕПЛЁННЫЕ"
+
+#: ui/app.slint:394
+msgid "PINNED · {}"
+msgstr "ЗАКРЕПЛЁННЫЕ · {}"
+
+#: ui/app.slint:402 ui/strings.slint:33
+msgid "Unpin all"
+msgstr "Открепить все"
+
+#: ui/app.slint:444
+msgid "Nothing pinned yet"
+msgstr "Пока ничего не закреплено"
+
+#: ui/app.slint:469
+msgid "Pin the window you're in:"
+msgstr "Закрепить активное окно:"
+
+#: ui/app.slint:513
+msgid "Pin a window"
+msgstr "Закрепить окно"
+
+#: ui/app.slint:518
+msgid "Search windows"
+msgstr "Поиск окон"
+
+#: ui/app.slint:534
+msgid "No windows to pin. Open an app and try again."
+msgstr "Нет окон для закрепления. Откройте приложение и повторите попытку."
+
+#: ui/app.slint:534
+msgid "No window matches “{}”."
+msgstr "Нет окон, соответствующих «{}»."
+
+#: ui/app.slint:569
+msgid "Each needs Win, Ctrl or Alt."
+msgstr "Каждое сочетание должно включать Win, Ctrl или Alt."
+
+#: ui/app.slint:588
+msgid "· in use by another app"
+msgstr "· уже занято"
+
+#: ui/app.slint:630
+msgid "Defaults"
+msgstr "По умолчанию"
+
+#: ui/app.slint:636
+msgid "Cancel"
+msgstr "Отмена"
+
+#: ui/app.slint:642
+msgid "Save"
+msgstr "Сохранить"
+
+#: ui/app.slint:658
+msgid "Play a sound when pinning"
+msgstr "Звук при закреплении"
+
+#: ui/app.slint:663
+msgid "Show a notification when pinning"
+msgstr "Уведомление при закреплении"
+
+#: ui/app.slint:668
+msgid "Start PinIt with Windows"
+msgstr "Запускать PinIt вместе с Windows"
+
+#: ui/app.slint:680
+msgid "About PinIt"
+msgstr "О программе PinIt"
+
+#: ui/app.slint:692
+msgid "About"
+msgstr "О программе"
+
+#: ui/app.slint:716
+msgid "by {} · Apache-2.0"
+msgstr "Автор: {} · Apache-2.0"
+
+#: ui/app.slint:728
+msgid "Website"
+msgstr "Веб-сайт"
+
+#: ui/app.slint:733
+msgid "Source code"
+msgstr "Исходный код"
+
+#: ui/controls.slint:374
+msgid "Shortcut"
+msgstr "Сочетание клавиш"
+
+#: ui/controls.slint:517
+msgid "Close"
+msgstr "Закрыть"
+
+#: ui/strings.slint:16
+msgid "Pin / unpin window"
+msgstr "Закрепить или открепить окно"
+
+#: ui/strings.slint:17
+msgid "Increase opacity"
+msgstr "Увеличить непрозрачность"
+
+#: ui/strings.slint:18
+msgid "Decrease opacity"
+msgstr "Уменьшить непрозрачность"
+
+#: ui/strings.slint:19
+msgid "Show / hide PinIt"
+msgstr "Показать или скрыть PinIt"
+
+#: ui/strings.slint:23
+msgctxt "list separator"
+msgid ", "
+msgstr ", "
+
+#: ui/strings.slint:26
+msgid "PinIt is still running"
+msgstr "PinIt продолжает работать"
+
+#: ui/strings.slint:28
+msgid "Your pins stay active. Find PinIt in the tray to open it again."
+msgstr "Окна остаются закреплёнными. Чтобы снова открыть PinIt, найдите его в области уведомлений."
+
+#: ui/strings.slint:31
+msgid "Show PinIt"
+msgstr "Показать PinIt"
+
+#: ui/strings.slint:34
+msgid "Quit PinIt"
+msgstr "Выйти из PinIt"
+
+#: ui/strings.slint:36
+msgid "PinIt: {n} window pinned"
+msgid_plural "PinIt: {n} windows pinned"
+msgstr[0] "PinIt: закреплено {n} окно"
+msgstr[1] "PinIt: закреплено {n} окна"
+msgstr[2] "PinIt: закреплено {n} окон"
+
+#: ui/strings.slint:40
+msgctxt "toast"
+msgid "Pinned"
+msgstr "Закреплено"
+
+#: ui/strings.slint:40
+msgid "Pinned: {}"
+msgstr "Закреплено: {}"
+
+#: ui/strings.slint:43
+msgctxt "toast"
+msgid "Unpinned"
+msgstr "Откреплено"
+
+#: ui/strings.slint:43
+msgid "Unpinned: {}"
+msgstr "Откреплено: {}"
+
+#: ui/strings.slint:46
+msgid "Nothing to unpin."
+msgstr "Нечего откреплять."
+
+#: ui/strings.slint:46
+msgid "Unpinned {n} window."
+msgid_plural "Unpinned {n} windows."
+msgstr[0] "Откреплено {n} окно."
+msgstr[1] "Откреплено {n} окна."
+msgstr[2] "Откреплено {n} окон."
+
+#: ui/strings.slint:49
+msgid "Clicks now pass through this window."
+msgstr "Теперь щелчки проходят сквозь это окно."
+
+#: ui/strings.slint:49
+msgid "Clicks reach this window again."
+msgstr "Щелчки снова попадают в это окно."
+
+#: ui/strings.slint:51
+msgid "Couldn't change the startup setting."
+msgstr "Не удалось изменить параметр автозапуска."
+
+#: ui/strings.slint:54
+msgid "No window to pin. Click a window first."
+msgstr "Нет окна для закрепления. Сначала щёлкните окно."
+
+#: ui/strings.slint:55
+msgid "That window no longer exists."
+msgstr "Это окно больше не существует."
+
+#: ui/strings.slint:56
+msgid "That window can't be pinned."
+msgstr "Это окно нельзя закрепить."
+
+#: ui/strings.slint:58
+msgid "Can't pin this window. It may be running as administrator."
+msgstr "Не удаётся закрепить это окно. Возможно, оно запущено от имени администратора."
+
+#: ui/strings.slint:59
+msgid "Can't pin {}. It may be running as administrator."
+msgstr "Не удаётся закрепить {}. Возможно, приложение запущено от имени администратора."
+
+#: ui/strings.slint:61
+msgid "Pin this window first to change its opacity."
+msgstr "Сначала закрепите это окно, чтобы изменить его непрозрачность."
+
+#: ui/strings.slint:64
+msgid "“{}” needs Win, Ctrl or Alt."
+msgstr "«{}»: нужна клавиша Win, Ctrl или Alt."
+
+#: ui/strings.slint:65
+msgid "Two actions can't share the same keys."
+msgstr "Два действия не могут использовать одни и те же клавиши."
+
+#: ui/strings.slint:67
+msgid "Another app already uses the keys for: {}. Pick different ones."
+msgstr "Клавиши для этих действий уже заняты другим приложением: {}. Выберите другие."
+
+#: ui/strings.slint:69
+msgid "Shortcuts saved."
+msgstr "Сочетания клавиш сохранены."
