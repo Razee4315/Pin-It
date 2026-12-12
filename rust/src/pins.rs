@@ -100,7 +100,12 @@ impl Pins {
         }
         crate::logfile::info!("Pinned a window of {process}");
         let was_click_through = win::is_click_through(hwnd);
-        self.pending.retain(|p| !p.matches(&process, &title));
+        // This window takes the place of one waiting pin, not all of them: two
+        // saved windows of one app can share a title ("Untitled - Notepad"),
+        // and the second must still be pinned when it opens.
+        if let Some(i) = self.pending.iter().position(|p| p.matches(&process, &title)) {
+            self.pending.remove(i);
+        }
         self.pinned.push(Pinned {
             hwnd,
             title,
@@ -222,11 +227,11 @@ impl Pins {
         let fg = win::foreground_window();
         if !self.pending.is_empty() && fg != 0 && !self.is_pinned(fg) && win::is_pinnable(fg) {
             let (title, process) = (win::window_title(fg), win::process_name(fg));
-            if let Some(saved) = self.pending.iter().find(|s| s.matches(&process, &title)).cloned() {
-                if self.apply_saved(fg, &saved) {
-                    out.restored.push(fg);
-                    out.list_changed = true;
-                }
+            if let Some(saved) = self.pending.iter().find(|s| s.matches(&process, &title)).cloned()
+                && self.apply_saved(fg, &saved)
+            {
+                out.restored.push(fg);
+                out.list_changed = true;
             }
         }
         out
@@ -261,10 +266,10 @@ impl Pins {
         let live = win::enumerate_windows();
         let mut restored = Vec::new();
         for s in &saved {
-            if let Some(w) = live.iter().find(|w| !self.is_pinned(w.hwnd) && s.matches(&w.process, &w.title)) {
-                if self.apply_saved(w.hwnd, s) {
-                    restored.push(w.hwnd);
-                }
+            if let Some(w) = live.iter().find(|w| !self.is_pinned(w.hwnd) && s.matches(&w.process, &w.title))
+                && self.apply_saved(w.hwnd, s)
+            {
+                restored.push(w.hwnd);
             }
         }
         restored
