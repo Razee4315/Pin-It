@@ -19,30 +19,32 @@ and — if possible — the log at `%LOCALAPPDATA%\PinIt\pinit.log`.
 
 **Prerequisites**
 
-- [Qt 6.5 or newer](https://www.qt.io/download-open-source) (Widgets) with a C++17 compiler
-  (MinGW or MSVC)
-- [CMake](https://cmake.org/) 3.21+
+- [Rust](https://rustup.rs/) 1.88 or newer with the MSVC toolchain (the default on Windows)
 
 **Build & test**
 
 ```bash
 git clone https://github.com/Razee4315/Pin-It.git
 cd Pin-It
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=<path-to-Qt>
-cmake --build build
-ctest --test-dir build --output-on-failure
+cd rust
+cargo test
+cargo run
 ```
 
-The app is `build/PinIt.exe`. See the README for packaging (windeployqt + Inno Setup).
+Set `PINIT_DEV=1` to run a development build next to an installed PinIt
+without touching its pins or settings (see [`rust/README.md`](rust/README.md)).
+See the README for packaging with Inno Setup.
 
 ## Code style & conventions
 
-- Formatting is defined by [`.clang-format`](.clang-format) — run
-  `clang-format -i` on files you touch.
-- Builds run with `-Wall -Wextra`; keep your changes warning-clean.
-- Add or update tests in `tests/` for any logic change; CI runs them on every push.
-- Keep the architecture's separation: Win32 in `winpin`, state/logic in
-  `PinManager`, UI in `MainWindow`. No business logic in widgets.
+- The app lives in `rust/`. The C++ sources in `src/` and `tests/` are the old
+  2.x build, kept for reference; changes go in `rust/`.
+- Keep `cargo build` and `cargo clippy` warning-clean.
+- Add or update the unit tests next to the code you change; CI runs
+  `cargo test` on every push.
+- Keep the architecture's separation: calls on other apps' windows in
+  `win.rs`, pin bookkeeping in `pins.rs`, the tray and hotkeys in `host.rs`,
+  the UI in `ui/*.slint`. `rust/README.md` lists what each file does.
 - Match the surrounding code's naming and style.
 
 ## Pull requests
