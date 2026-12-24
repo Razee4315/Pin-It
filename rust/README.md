@@ -47,6 +47,7 @@ unavailable while the installed copy holds them; pick spare ones in
 | `src/win.rs` | Every Win32 call on other apps' windows |
 | `src/host.rs` | Hidden helper window: tray icon and menu, hotkeys, shutdown, second launch |
 | `src/flash.rs` | The outline and badge shown on a window when it is pinned, unpinned or faded |
+| `src/scale.rs` | Smooth resizing of icons, which Slint's software renderer lacks |
 | `src/border.rs` | The lasting border around pinned windows |
 | `src/lang.rs` | Which translation to use |
 | `src/store.rs` | `pinned.json` |

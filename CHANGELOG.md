@@ -67,6 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - One unreadable value in `pinned.json`, or a moment in which another program had
   the file open, could cost all pins and settings.
 - A shutdown or a theme change at the wrong moment could close PinIt.
+- App icons and PinIt's own logo looked pixelated, in the window as well as in the
+  title bar, on the taskbar and in the tray.
 - Windows 10 showed PinIt in Arial instead of Segoe UI.
 - The tray icon hid a PinIt window that was behind others instead of bringing it
   forward.

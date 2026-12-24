@@ -492,10 +492,9 @@ export component AppAvatar inherits Rectangle {
     clip: true;
 
     if has-icon: Image {
-        source: icon;
-        width: 20px;
-        height: 20px;
-        image-rendering: smooth;
+        source: icon;   // drawn in Rust for exactly this many pixels
+        width: self.source.width * 1phx;
+        height: self.source.height * 1phx;
     }
     if !has-icon: Text {
         text: initial;

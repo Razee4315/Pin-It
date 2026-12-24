@@ -11,8 +11,8 @@ use windows::Win32::Graphics::Dwm::{
     DWMWA_EXTENDED_FRAME_BOUNDS, DWMWA_USE_IMMERSIVE_DARK_MODE,
 };
 use windows::Win32::Graphics::Gdi::{
-    CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetMonitorInfoW, MonitorFromPoint, MonitorFromWindow,
-    SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, MONITORINFO, MONITOR_DEFAULTTONEAREST,
+    CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetMonitorInfoW, GetObjectW, MonitorFromPoint, MonitorFromWindow,
+    SelectObject, BITMAP, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, MONITORINFO, MONITOR_DEFAULTTONEAREST,
     MONITOR_DEFAULTTONULL,
 };
 use windows::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
@@ -454,7 +454,7 @@ pub fn is_in_front(ours: Hwnd) -> bool {
 }
 
 /// The icon a window shows in its title bar / the taskbar, as premultiplied
-/// RGBA pixels (`size` x `size`). None if the window has no icon.
+/// RGBA pixels, `size` x `size`. None if the window has no icon.
 pub fn window_icon_rgba(hwnd: Hwnd, size: u32) -> Option<Vec<u8>> {
     const TIMEOUT_MS: u32 = 100;
     unsafe {
@@ -520,8 +520,26 @@ fn file_icon_rgba(path: &str, size: u32) -> Option<Vec<u8>> {
     }
 }
 
-unsafe fn icon_to_rgba(icon: HICON, size: u32) -> Option<Vec<u8>> {
+/// How many pixels an icon was drawn with.
+unsafe fn icon_size(icon: HICON) -> Option<u32> {
     unsafe {
+        let mut info = ICONINFO::default();
+        GetIconInfo(icon, &mut info).ok()?;
+        let mut bitmap = BITMAP::default();
+        // Black and white icons have only the mask; it is as wide as the icon.
+        let from = if info.hbmColor.is_invalid() { info.hbmMask } else { info.hbmColor };
+        let got = GetObjectW(from.into(), size_of::<BITMAP>() as i32, Some(&mut bitmap as *mut _ as *mut _));
+        let _ = DeleteObject(info.hbmColor.into());
+        let _ = DeleteObject(info.hbmMask.into());
+        (got != 0 && (1..=256).contains(&bitmap.bmWidth)).then_some(bitmap.bmWidth as u32)
+    }
+}
+
+/// The icon's own pixels, resized to `wanted`. Windows would resize it while
+/// drawing, but roughly.
+unsafe fn icon_to_rgba(icon: HICON, wanted: u32) -> Option<Vec<u8>> {
+    unsafe {
+        let size = icon_size(icon).unwrap_or(wanted);
         let dc = CreateCompatibleDC(None);
         if dc.is_invalid() {
             return None;
@@ -570,7 +588,7 @@ unsafe fn icon_to_rgba(icon: HICON, size: u32) -> Option<Vec<u8>> {
             for px in bgra.as_chunks_mut::<4>().0 {
                 px.swap(0, 2); // BGRA -> RGBA
             }
-            Some(bgra)
+            Some(crate::scale::resize(&bgra, size, wanted))
         })();
         let _ = DeleteDC(dc);
         result
@@ -647,6 +665,25 @@ pub fn set_own_topmost(hwnd: Hwnd, on: bool, behind: Option<Hwnd>) {
     };
     unsafe {
         let _ = SetWindowPos(h(hwnd), Some(after), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    }
+}
+
+/// PinIt's icon in its title bar and on the taskbar, in exactly the sizes
+/// Windows shows there. Slint hands over one large picture, which Windows
+/// shrinks roughly.
+pub fn set_own_icon(hwnd: Hwnd) {
+    use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
+    unsafe {
+        let dpi = GetDpiForWindow(h(hwnd)).max(96);
+        let instance = GetModuleHandleW(None).unwrap_or_default();
+        for (which, metric) in [(ICON_SMALL, SM_CXSMICON), (ICON_BIG, SM_CXICON)] {
+            let size = GetSystemMetricsForDpi(metric, dpi);
+            // Shared: Windows keeps one per size and frees it itself.
+            if let Ok(icon) = LoadImageW(Some(instance.into()), PCWSTR(1 as _), IMAGE_ICON, size, size, LR_SHARED) {
+                SendMessageW(h(hwnd), WM_SETICON, Some(WPARAM(which as usize)), Some(LPARAM(icon.0 as isize)));
+            }
+        }
     }
 }
 

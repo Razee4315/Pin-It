@@ -13,6 +13,7 @@ mod host;
 mod lang;
 mod logfile;
 mod pins;
+mod scale;
 mod shortcuts;
 mod store;
 mod win;
@@ -43,7 +44,10 @@ const HOTKEY_OPACITY_UP: i32 = 2;
 const HOTKEY_OPACITY_DOWN: i32 = 3;
 const HOTKEY_WINDOW: i32 = 4;
 const OPACITY_STEP: i32 = 10;
-const ICON_PX: u32 = 32;
+/// App icons in the lists, and PinIt's logo in the header and in About.
+const ICON_SIZE: f32 = 20.0;
+const LOGO_SIZE: f32 = 22.0;
+const ABOUT_LOGO_SIZE: f32 = 36.0;
 
 const TOAST_TIME: Duration = Duration::from_millis(3200);
 /// With an Undo button: time to notice it, read it and reach it.
@@ -177,6 +181,7 @@ fn main() {
         a.save_now();
         a.pins_changed();
         a.refresh_shortcut_views();
+        a.scale_changed();
     }
 
     connect_ui(&ui, &app);
@@ -258,6 +263,7 @@ fn connect_ui(ui: &AppWindow, app: &Shared) {
     on!(on_stop_recording() => |a: &mut App| a.stop_recording());
     on!(on_clear_shortcut() => |a: &mut App| a.change_shortcut(String::new()));
     on!(on_restore_default_shortcuts() => |a: &mut App| a.restore_default_shortcuts());
+    on!(on_scale_changed() => |a: &mut App| a.scale_changed());
     on!(on_theme_changed() => |a: &mut App| a.style_title_bar());
     ui.on_open_url(|url| host::open_url(&url));
 }
@@ -431,6 +437,11 @@ fn to_image(rgba: Vec<u8>, size: u32) -> Image {
     Image::from_rgba8_premultiplied(buffer)
 }
 
+/// A window's icon, `size` pixels a side on the screen.
+fn window_icon(hwnd: Hwnd, size: u32) -> Option<Image> {
+    win::window_icon_rgba(hwnd, size).map(|px| to_image(px, size))
+}
+
 fn initial_and_tint(app: &str, process: &str) -> (SharedString, slint::Color) {
     const TINTS: [u32; 6] = [0xd8c6f0, 0xffe08a, 0xc3e4cf, 0xf6cab8, 0xbedcf2, 0xf2cfe2];
     let initial = app.chars().find(|c| c.is_alphanumeric()).map(|c| c.to_uppercase().to_string()).unwrap_or("?".into());
@@ -475,6 +486,30 @@ impl App {
         }
     }
 
+    /// Pixels on the screen for a length in the UI.
+    fn pixels(&self, length: f32) -> u32 {
+        let scale = self.ui().map_or(1.0, |ui| ui.window().scale_factor());
+        (length * scale).round().max(1.0) as u32
+    }
+
+    /// The window is shown at another scale (or for the first time): draw every
+    /// picture anew in its exact size.
+    fn scale_changed(&mut self) {
+        let Some(ui) = self.ui() else { return };
+        if let Some(logo) = ui.get_logo_source().to_rgba8_premultiplied()
+            && logo.width() == logo.height()
+        {
+            let draw = |size: u32| to_image(scale::resize(logo.as_bytes(), logo.width(), size), size);
+            ui.set_logo(draw(self.pixels(LOGO_SIZE)));
+            ui.set_about_logo(draw(self.pixels(ABOUT_LOGO_SIZE)));
+        }
+        self.icons.clear();
+        self.pins_changed();
+        if let Some(hwnd) = self.main_hwnd() {
+            win::set_own_icon(hwnd);
+        }
+    }
+
     fn style_title_bar(&self) {
         let (Some(ui), Some(hwnd)) = (self.ui(), self.main_hwnd()) else { return };
         let c = ui.get_window_color();
@@ -503,6 +538,7 @@ impl App {
         self.style_title_bar();
         if let Some(hwnd) = self.main_hwnd() {
             win::disable_maximize(hwnd);
+            win::set_own_icon(hwnd);
             win::force_foreground(hwnd);
         }
         self.stay_in_front();
@@ -837,8 +873,9 @@ impl App {
         keys.extend((0..self.pins.pending().len()).map(RowKey::Waiting));
         let live: Vec<Hwnd> = self.pins.pinned().iter().map(|p| p.hwnd).collect();
         self.icons.retain(|h, _| live.contains(h));
+        let icon_px = self.pixels(ICON_SIZE);
         for &h in &live {
-            self.icons.entry(h).or_insert_with(|| win::window_icon_rgba(h, ICON_PX).map(|px| to_image(px, ICON_PX)));
+            self.icons.entry(h).or_insert_with(|| window_icon(h, icon_px));
         }
 
         // Take out and add single rows, so the others keep their place, their
@@ -986,10 +1023,11 @@ impl App {
             windows.retain(|w| !self.pins.is_pinned(w.hwnd));
             windows.sort_by_key(|w| !w.process.eq_ignore_ascii_case(&saved.process_name));
         }
+        let icon_px = self.pixels(ICON_SIZE);
         self.picker = windows
             .into_iter()
             .map(|w| {
-                let icon = win::window_icon_rgba(w.hwnd, ICON_PX).map(|px| to_image(px, ICON_PX));
+                let icon = window_icon(w.hwnd, icon_px);
                 (w, icon)
             })
             .collect();

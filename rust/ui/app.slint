@@ -490,6 +490,14 @@ export component AppWindow inherits Window {
     out property <bool> dark: Theme.dark;
     out property <color> window-color: Theme.window;
     callback theme-changed();
+    // Pictures come from Rust in the exact size they have on the screen: Slint
+    // would scale them without smoothing.
+    out property <image> logo-source: @image-url("../../resources/icon-128.png");
+    in property <image> logo;
+    in property <image> about-logo;
+    property <float> scale: 1px / 1phx;
+    callback scale-changed();
+    changed scale => { root.scale-changed(); }
     changed dark => { root.theme-changed(); }
 
     in property <[PickItem]> pick-items;
@@ -582,10 +590,9 @@ export component AppWindow inherits Window {
             Image {
                 layout-order: Locale.rtl ? 3 : 0;
                 y: (parent.height - self.height) / 2;
-                source: @image-url("../../resources/icon-128.png");
-                width: 22px;
-                height: 22px;
-                image-rendering: smooth;
+                source: root.logo;
+                width: self.source.width * 1phx;
+                height: self.source.height * 1phx;
             }
             Text {
                 layout-order: Locale.rtl ? 2 : 1;
@@ -1035,16 +1042,17 @@ export component AppWindow inherits Window {
     Sheet {
         open: root.about-open;
         title: @tr("About");
-        sheet-height: 262px;
+        sheet-height: 284px;
         close => { root.about-open = false; }
 
         HorizontalLayout {
             spacing: 10px;
             Image {
                 layout-order: Locale.rtl ? 1 : 0;
-                source: @image-url("../../resources/icon-128.png");
-                width: 36px;
-                height: 36px;
+                y: (parent.height - self.height) / 2;
+                source: root.about-logo;
+                width: self.source.width * 1phx;
+                height: self.source.height * 1phx;
             }
             VerticalLayout {
                 layout-order: Locale.rtl ? 0 : 1;
@@ -1071,25 +1079,29 @@ export component AppWindow inherits Window {
             Button {
                 layout-order: Locale.rtl ? 2 : 0;
                 text: @tr("Website");
+                height: 30px;
                 clicked => { root.open-url("https://razee4315.github.io/Pin-It/"); }
             }
             Button {
                 layout-order: Locale.rtl ? 1 : 1;
                 text: @tr("Source code");
+                height: 30px;
                 clicked => { root.open-url("https://github.com/Razee4315/Pin-It"); }
             }
             Button {
                 layout-order: Locale.rtl ? 0 : 2;
                 text: @tr("Check for updates");
+                height: 30px;
                 clicked => { root.open-url("https://github.com/Razee4315/Pin-It/releases/latest"); }
             }
         }
+        Rectangle { vertical-stretch: 1; }
         // Slint's royalty-free licence asks for this credit in the About box.
         HorizontalLayout {
             alignment: center;
             AboutSlint {
                 width: 130px;
-                height: 64px;
+                height: 100px;   // the logo, its version and its address
             }
         }
     }
