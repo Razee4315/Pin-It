@@ -7,241 +7,241 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/app.slint:113 ui/app.slint:122
+#: ui/app.slint:114 ui/app.slint:118
 msgid "Several windows match. Choose yours"
 msgstr "कई विंडो मेल खाती हैं। अपनी चुनें"
 
-#: ui/app.slint:113
-msgid "Waiting for {}"
-msgstr "{} का इंतज़ार है"
-
-#: ui/app.slint:122
+#: ui/app.slint:114
 msgid "Pinned again as soon as this window opens."
 msgstr "यह विंडो खुलते ही फिर से पिन हो जाएगी।"
 
-#: ui/app.slint:122
+#: ui/app.slint:114
 msgid "Click to switch to this window."
 msgstr "इस विंडो पर जाने के लिए क्लिक करें।"
 
-#: ui/app.slint:133
+#: ui/app.slint:118
+msgid "Waiting for {}"
+msgstr "{} का इंतज़ार है"
+
+#: ui/app.slint:132
 msgid "Opacity of {}"
 msgstr "{} की अपारदर्शिता"
 
-#: ui/app.slint:158
+#: ui/app.slint:167
 msgid "Clicks go through this window. Click here to turn that off."
 msgstr "क्लिक इस विंडो के आर-पार जाते हैं। बंद करने के लिए यहाँ क्लिक करें।"
 
-#: ui/app.slint:158
+#: ui/app.slint:167
 msgid "Let clicks go through this window"
 msgstr "क्लिक को इस विंडो के आर-पार जाने दें"
 
-#: ui/app.slint:171
+#: ui/app.slint:182
 msgid "Already open? Choose its window"
 msgstr "पहले से खुली है? इसकी विंडो चुनें"
 
-#: ui/app.slint:180
+#: ui/app.slint:194
 msgid "Forget {}"
 msgstr "{} हटाएँ"
 
-#: ui/app.slint:180 ui/app.slint:198
+#: ui/app.slint:194 ui/app.slint:213
 msgid "Unpin {}"
 msgstr "{} को अनपिन करें"
 
-#: ui/app.slint:198
+#: ui/app.slint:213
 msgid "Pin {}"
 msgstr "{} को पिन करें"
 
-#: ui/app.slint:257
+#: ui/app.slint:272
 msgctxt "badge"
 msgid "Pinned"
 msgstr "पिन की गई"
 
-#: ui/app.slint:284 ui/app.slint:321
+#: ui/app.slint:299 ui/app.slint:336
 msgid "Press the new keys…"
 msgstr "नई कुंजियाँ दबाएँ…"
 
-#: ui/app.slint:284 ui/app.slint:328
+#: ui/app.slint:299 ui/app.slint:343
 msgctxt "shortcut"
 msgid "Off"
 msgstr "बंद"
 
-#: ui/app.slint:312
+#: ui/app.slint:327
 msgid "In use by another app"
 msgstr "कोई दूसरा ऐप इस्तेमाल कर रहा है"
 
-#: ui/app.slint:596
+#: ui/app.slint:611
 msgid "Shortcuts: another app uses some of the keys"
 msgstr "शॉर्टकट: कुछ कुंजियाँ कोई दूसरा ऐप इस्तेमाल कर रहा है"
 
-#: ui/app.slint:596 ui/app.slint:860
+#: ui/app.slint:611 ui/app.slint:875
 msgid "Shortcuts"
 msgstr "शॉर्टकट"
 
-#: ui/app.slint:615 ui/app.slint:940
+#: ui/app.slint:630 ui/app.slint:955
 msgid "Settings"
 msgstr "सेटिंग्स"
 
-#: ui/app.slint:624 ui/strings.slint:36
+#: ui/app.slint:639 ui/strings.slint:36
 msgid "Pin a window…"
 msgstr "विंडो पिन करें…"
 
-#: ui/app.slint:637
+#: ui/app.slint:652
 msgid "PINNED"
 msgstr "पिन की गई विंडो"
 
-#: ui/app.slint:637
+#: ui/app.slint:652
 msgid "PINNED · {}"
 msgstr "पिन की गई विंडो · {}"
 
-#: ui/app.slint:645 ui/strings.slint:37
+#: ui/app.slint:660 ui/strings.slint:37
 msgid "Unpin all"
 msgstr "सभी अनपिन करें"
 
-#: ui/app.slint:675
+#: ui/app.slint:690
 msgid "Keep any window on top"
 msgstr "किसी भी विंडो को सबसे ऊपर रखें"
 
-#: ui/app.slint:684
+#: ui/app.slint:699
 msgid "Click the window you want to keep in view"
 msgstr "जिस विंडो को सामने रखना है उस पर क्लिक करें"
 
-#: ui/app.slint:684
+#: ui/app.slint:699
 msgid "Click “Pin a window…” above"
 msgstr "ऊपर “विंडो पिन करें…” पर क्लिक करें"
 
-#: ui/app.slint:688
+#: ui/app.slint:703
 msgid "Press these keys to pin it, and again to unpin it"
 msgstr "पिन करने के लिए ये कुंजियाँ दबाएँ, अनपिन करने के लिए फिर से दबाएँ"
 
-#: ui/app.slint:688
+#: ui/app.slint:703
 msgid "Choose the window you want to keep in view"
 msgstr "जिस विंडो को सामने रखना है उसे चुनें"
 
-#: ui/app.slint:693
+#: ui/app.slint:708
 msgid "Fade a pinned window to see behind it"
 msgstr "पिन की गई विंडो को हल्का करके उसके पीछे देखें"
 
-#: ui/app.slint:724
+#: ui/app.slint:739
 msgid "Bring your pins back after a restart?"
 msgstr "रीस्टार्ट के बाद पिन वापस लाएँ?"
 
-#: ui/app.slint:733
+#: ui/app.slint:748
 msgid "PinIt then starts with Windows, in the tray."
 msgstr "तब PinIt, Windows के साथ ट्रे में शुरू होगा।"
 
-#: ui/app.slint:744
+#: ui/app.slint:759
 msgid "No"
 msgstr "नहीं"
 
-#: ui/app.slint:752
+#: ui/app.slint:767
 msgid "Yes"
 msgstr "हाँ"
 
-#: ui/app.slint:765
+#: ui/app.slint:780
 msgid "Pin the window you're in:"
 msgstr "मौजूदा विंडो पिन करें:"
 
-#: ui/app.slint:784
+#: ui/app.slint:799
 msgid "Another app uses the keys for pinning."
 msgstr "पिन करने की कुंजियाँ कोई दूसरा ऐप इस्तेमाल कर रहा है।"
 
-#: ui/app.slint:795
+#: ui/app.slint:810
 msgid "Change keys"
 msgstr "कुंजियाँ बदलें"
 
-#: ui/app.slint:806
+#: ui/app.slint:821
 msgid "Pin a window"
 msgstr "विंडो पिन करें"
 
-#: ui/app.slint:806
+#: ui/app.slint:821
 msgid "Which window is “{}”?"
 msgstr "“{}” कौन-सी विंडो है?"
 
-#: ui/app.slint:819
+#: ui/app.slint:834
 msgid "Search windows"
 msgstr "विंडो खोजें"
 
-#: ui/app.slint:835
+#: ui/app.slint:850
 msgid "No windows to pin. Open an app and try again."
 msgstr "पिन करने के लिए कोई विंडो नहीं है। कोई ऐप खोलें और फिर से कोशिश करें।"
 
-#: ui/app.slint:835
+#: ui/app.slint:850
 msgid "No window matches “{}”."
 msgstr "“{}” से मेल खाती कोई विंडो नहीं मिली।"
 
-#: ui/app.slint:868
+#: ui/app.slint:883
 msgid "Esc keeps the old keys. Backspace turns the shortcut off."
 msgstr "Esc से पुरानी कुंजियाँ बनी रहती हैं। Backspace से शॉर्टकट बंद हो जाता है।"
 
-#: ui/app.slint:868
+#: ui/app.slint:883
 msgid "Click a shortcut, then press the keys you want."
 msgstr "किसी शॉर्टकट पर क्लिक करें, फिर मनचाही कुंजियाँ दबाएँ।"
 
-#: ui/app.slint:907
+#: ui/app.slint:922
 msgid "Defaults"
 msgstr "डिफ़ॉल्ट"
 
-#: ui/app.slint:947
+#: ui/app.slint:962
 msgid "Show a border around pinned windows"
 msgstr "पिन की गई विंडो के चारों ओर बॉर्डर दिखाएँ"
 
-#: ui/app.slint:952
+#: ui/app.slint:967
 msgid "Play a sound when pinning"
 msgstr "पिन करते समय आवाज़ चलाएँ"
 
-#: ui/app.slint:957
+#: ui/app.slint:972
 msgid "Show a notification when pinning"
 msgstr "पिन करते समय सूचना दिखाएँ"
 
-#: ui/app.slint:962
+#: ui/app.slint:977
 msgid "Start PinIt with Windows"
 msgstr "Windows के साथ PinIt शुरू करें"
 
-#: ui/app.slint:972
+#: ui/app.slint:987
 msgid "Language: same as Windows"
 msgstr "भाषा: Windows जैसी"
 
-#: ui/app.slint:972
+#: ui/app.slint:987
 msgid "Language: {}"
 msgstr "भाषा: {}"
 
-#: ui/app.slint:983
+#: ui/app.slint:998
 msgid "About PinIt"
 msgstr "PinIt के बारे में"
 
-#: ui/app.slint:995
+#: ui/app.slint:1010
 msgid "Language"
 msgstr "भाषा"
 
-#: ui/app.slint:1006
+#: ui/app.slint:1021
 msgid "Same as Windows"
 msgstr "Windows जैसी"
 
-#: ui/app.slint:1022
+#: ui/app.slint:1037
 msgid "About"
 msgstr "जानकारी"
 
-#: ui/app.slint:1046
+#: ui/app.slint:1061
 msgid "by {} · Apache-2.0"
 msgstr "{} द्वारा · Apache-2.0"
 
-#: ui/app.slint:1058
+#: ui/app.slint:1073
 msgid "Website"
 msgstr "वेबसाइट"
 
-#: ui/app.slint:1063
+#: ui/app.slint:1078
 msgid "Source code"
 msgstr "सोर्स कोड"
 
-#: ui/app.slint:1068
+#: ui/app.slint:1083
 msgid "Check for updates"
 msgstr "अपडेट देखें"
 
-#: ui/app.slint:1124
+#: ui/app.slint:1139
 msgid "Undo"
 msgstr "पहले जैसा करें"
 
-#: ui/controls.slint:587
+#: ui/controls.slint:589
 msgid "Close"
 msgstr "बंद करें"
 

@@ -63,7 +63,7 @@ component PinCard {
         }
     }
 
-    height: 48px;
+    height: 58px;
     // Fade in when the row first appears.
     property <bool> shown: false;
     init => { shown = true; }
@@ -95,91 +95,106 @@ component PinCard {
                     opacity: pin.waiting ? 0.55 : 1;
                 }
 
-                Rectangle {
+                // The title, and under it the slider: on a line of its own it
+                // is long enough to aim at, and the title gets the room.
+                VerticalLayout {
                     layout-order: Locale.rtl ? 5 : 1;
                     horizontal-stretch: 1;
                     min-width: 50px;
-                    VerticalLayout {
-                        alignment: center;
-                        Text {
-                            text: pin.title;
-                            horizontal-alignment: Locale.start;
-                            overflow: elide;
-                            font-size: Theme.body;
-                            font-weight: 600;
-                            color: pin.waiting ? Theme.text-muted : Theme.text;
-                        }
-                        Text {
-                            text: pin.unsure ? @tr("Several windows match. Choose yours") : pin.waiting ? @tr("Waiting for {}", pin.app) : pin.app;
-                            horizontal-alignment: Locale.start;
-                            overflow: elide;
-                            font-size: Theme.tiny;
-                            color: pin.unsure ? Theme.accent-hover : Theme.text-muted;
+                    alignment: center;
+                    title := Text {
+                        text: pin.title;
+                        horizontal-alignment: Locale.start;
+                        overflow: elide;
+                        font-size: Theme.body;
+                        font-weight: 600;
+                        color: pin.waiting ? Theme.text-muted : Theme.text;
+                        Hint {
+                            hovered: hover && touch.mouse-y < 26px && touch.mouse-x > title.absolute-position.x - touch.absolute-position.x && touch.mouse-x < title.absolute-position.x - touch.absolute-position.x + title.width && !touch.pressed;
+                            text: pin.title + "\n" + pin.app + "\n" + (pin.unsure ? @tr("Several windows match. Choose yours") : pin.waiting ? @tr("Pinned again as soon as this window opens.") : @tr("Click to switch to this window."));
                         }
                     }
-                    Hint {
-                        hovered: hover && touch.mouse-x > self.x + parent.x && touch.mouse-x < self.x + parent.x + self.width && !touch.pressed;
-                        text: pin.title + "\n" + (pin.unsure ? @tr("Several windows match. Choose yours") : pin.waiting ? @tr("Pinned again as soon as this window opens.") : @tr("Click to switch to this window."));
+                    if pin.waiting: Text {
+                        text: pin.unsure ? @tr("Several windows match. Choose yours") : @tr("Waiting for {}", pin.app);
+                        horizontal-alignment: Locale.start;
+                        overflow: elide;
+                        font-size: Theme.tiny;
+                        color: pin.unsure ? Theme.accent-hover : Theme.text-muted;
+                    }
+                    if !pin.waiting: HorizontalLayout {
+                        spacing: 7px;
+                        Slider {
+                            layout-order: Locale.rtl ? 1 : 0;
+                            horizontal-stretch: 1;
+                            value: pin.opacity;
+                            minimum: 20;
+                            maximum: 100;
+                            label: @tr("Opacity of {}", pin.title);
+                            reachable: root.reachable;
+                            changed(v) => { root.opacity-changed(v); }
+                        }
+                        Text {
+                            layout-order: Locale.rtl ? 0 : 1;
+                            text: pin.opacity + "%";
+                            width: 34px;
+                            vertical-alignment: center;
+                            horizontal-alignment: Locale.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right;
+                            font-size: Theme.small;
+                            color: Theme.text-muted;
+                        }
                     }
                 }
 
-                if !pin.waiting: Slider {
-                    layout-order: Locale.rtl ? 4 : 2;
-                    y: (parent.height - self.height) / 2;
-                    width: 84px;
-                    value: pin.opacity;
-                    minimum: 20;
-                    maximum: 100;
-                    label: @tr("Opacity of {}", pin.title);
-                    reachable: root.reachable;
-                    changed(v) => { root.opacity-changed(v); }
-                }
-                if !pin.waiting: Text {
-                    layout-order: Locale.rtl ? 3 : 3;
-                    text: pin.opacity + "%";
-                    width: 32px;
-                    vertical-alignment: center;
-                    horizontal-alignment: Locale.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right;
-                    font-size: Theme.tiny;
-                    color: Theme.text-muted;
-                }
-                if !pin.waiting: Rectangle {
-                    layout-order: Locale.rtl ? 2 : 4;
-                    y: (parent.height - self.height) / 2;
-                    width: 26px;
-                    height: 26px;
-                    border-radius: 6px;
-                    background: pin.click-through ? Theme.accent-soft : transparent;
-                    border-width: pin.click-through ? 1px : 0px;
-                    border-color: Theme.accent;
-                    IconButton {
-                        icon: Icons.pointer;
-                        icon-size: 17px;
-                        tooltip: pin.click-through ? @tr("Clicks go through this window. Click here to turn that off.") : @tr("Let clicks go through this window");
-                        reachable: root.reachable;
-                        accessible-role: checkbox;
-                        accessible-checkable: true;
-                        accessible-checked: pin.click-through;
-                        clicked => { root.toggle-click-through(); }
-                    }
-                }
-                if pin.waiting: IconButton {
-                    layout-order: Locale.rtl ? 1 : 5;
-                    y: (parent.height - self.height) / 2;
-                    icon: Icons.search;
-                    icon-size: 16px;
-                    tooltip: @tr("Already open? Choose its window");
-                    reachable: root.reachable;
-                    clicked => { root.choose-window(); }
-                }
-                IconButton {
+                // Nearly as high as the row, so there is little to miss.
+                HorizontalLayout {
                     layout-order: Locale.rtl ? 0 : 6;
-                    y: (parent.height - self.height) / 2;
-                    icon: Icons.close;
-                    kind: danger-ghost;
-                    tooltip: pin.waiting ? @tr("Forget {}", pin.title) : @tr("Unpin {}", pin.title);
-                    reachable: root.reachable;
-                    clicked => { root.unpin(); }
+                    padding-top: 7px;
+                    padding-bottom: 7px;
+                    spacing: 2px;
+                    if !pin.waiting: Rectangle {
+                        layout-order: Locale.rtl ? 1 : 0;
+                        width: 34px;
+                        border-radius: 7px;
+                        background: pin.click-through ? Theme.accent-soft : transparent;
+                        border-width: pin.click-through ? 1px : 0px;
+                        border-color: Theme.accent;
+                        IconButton {
+                            width: 100%;
+                            height: 100%;
+                            radius: 7px;
+                            icon: Icons.pointer;
+                            icon-size: 20px;
+                            tooltip: pin.click-through ? @tr("Clicks go through this window. Click here to turn that off.") : @tr("Let clicks go through this window");
+                            reachable: root.reachable;
+                            accessible-role: checkbox;
+                            accessible-checkable: true;
+                            accessible-checked: pin.click-through;
+                            clicked => { root.toggle-click-through(); }
+                        }
+                    }
+                    if pin.waiting: IconButton {
+                        layout-order: Locale.rtl ? 1 : 0;
+                        width: 34px;
+                        height: 44px;
+                        radius: 7px;
+                        icon: Icons.search;
+                        icon-size: 19px;
+                        tooltip: @tr("Already open? Choose its window");
+                        reachable: root.reachable;
+                        clicked => { root.choose-window(); }
+                    }
+                    IconButton {
+                        layout-order: Locale.rtl ? 0 : 1;
+                        width: 34px;
+                        height: 44px;
+                        radius: 7px;
+                        icon: Icons.close;
+                        icon-size: 18px;
+                        kind: danger-ghost;
+                        tooltip: pin.waiting ? @tr("Forget {}", pin.title) : @tr("Unpin {}", pin.title);
+                        reachable: root.reachable;
+                        clicked => { root.unpin(); }
+                    }
                 }
             }
         }

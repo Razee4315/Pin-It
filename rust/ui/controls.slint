@@ -279,7 +279,7 @@ export component Slider {
     callback changed(int);
 
     min-width: 60px;
-    height: 22px;
+    height: 28px;   // all of it can be grabbed, not just the line
     accessible-role: slider;
     accessible-label: label;
     accessible-value: value + "%";
@@ -293,28 +293,27 @@ export component Slider {
     property <float> ratio: (value - minimum) / max(1, maximum - minimum);
     // In right-to-left languages the slider runs from right to left.
     property <float> pos: Locale.rtl ? 1 - ratio : ratio;
-    property <length> thumb: 13px;
+    property <length> thumb: 18px;
+    property <length> line: 6px;
     property <bool> active: touch.pressed || touch.has-hover || focus.has-focus;
 
     function request(v: int) {
         root.changed(max(minimum, min(maximum, v)));
     }
 
-    // Track
+    // Track, the full width so that it lines up with the text above it
     Rectangle {
-        x: thumb / 2;
-        width: parent.width - thumb;
-        height: 3px;
-        border-radius: 1.5px;
+        height: line;
+        border-radius: line / 2;
         background: Theme.track;
     }
 
-    // Fill
+    // Fill, from the start to the middle of the thumb
     Rectangle {
-        x: Locale.rtl ? thumb / 2 + (parent.width - thumb) * pos : thumb / 2;
-        width: (parent.width - thumb) * ratio;
-        height: 3px;
-        border-radius: 1.5px;
+        x: Locale.rtl ? parent.width - self.width : 0;
+        width: thumb / 2 + (parent.width - thumb) * ratio;
+        height: line;
+        border-radius: line / 2;
         background: Theme.accent;
     }
 
@@ -332,7 +331,7 @@ export component Slider {
         drop-shadow-color: Theme.shadow;
 
         Rectangle {
-            width: touch.pressed ? 5px : active ? 7px : 6px;
+            width: touch.pressed ? 12px : active ? 11px : 9px;
             height: self.width;
             border-radius: self.width / 2;
             background: Theme.accent-strong;
@@ -383,7 +382,8 @@ export component Slider {
         mouse-cursor: pointer;
         function apply(px: length) {
             let r = max(0, min(1, (px - thumb / 2) / (root.width - thumb)));
-            root.request(minimum + round((maximum - minimum) * (Locale.rtl ? 1 - r : r)));
+            // In steps, so that a round number is easy to hit.
+            root.request(round((minimum + (maximum - minimum) * (Locale.rtl ? 1 - r : r)) / step) * step);
         }
         pointer-event(event) => {
             if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
@@ -397,6 +397,8 @@ export component Slider {
             }
         }
         scroll-event(event) => {
+            // The wheel scrolls the list, unless this slider is being used.
+            if (!focus.has-focus) { return reject; }
             if (event.delta-y > 0) {
                 root.request(value + step);
             } else if (event.delta-y < 0) {

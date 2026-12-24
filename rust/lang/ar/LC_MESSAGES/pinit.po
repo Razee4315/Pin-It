@@ -7,241 +7,241 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
-#: ui/app.slint:113 ui/app.slint:122
+#: ui/app.slint:114 ui/app.slint:118
 msgid "Several windows match. Choose yours"
 msgstr "تتطابق عدة نوافذ. اختر نافذتك"
 
-#: ui/app.slint:113
-msgid "Waiting for {}"
-msgstr "بانتظار {}"
-
-#: ui/app.slint:122
+#: ui/app.slint:114
 msgid "Pinned again as soon as this window opens."
 msgstr "ستُثبَّت من جديد فور فتح هذه النافذة."
 
-#: ui/app.slint:122
+#: ui/app.slint:114
 msgid "Click to switch to this window."
 msgstr "انقر للانتقال إلى هذه النافذة."
 
-#: ui/app.slint:133
+#: ui/app.slint:118
+msgid "Waiting for {}"
+msgstr "بانتظار {}"
+
+#: ui/app.slint:132
 msgid "Opacity of {}"
 msgstr "عتامة {}"
 
-#: ui/app.slint:158
+#: ui/app.slint:167
 msgid "Clicks go through this window. Click here to turn that off."
 msgstr "تمر النقرات عبر هذه النافذة. انقر هنا لإيقاف ذلك."
 
-#: ui/app.slint:158
+#: ui/app.slint:167
 msgid "Let clicks go through this window"
 msgstr "السماح للنقرات بالمرور عبر هذه النافذة"
 
-#: ui/app.slint:171
+#: ui/app.slint:182
 msgid "Already open? Choose its window"
 msgstr "مفتوحة بالفعل؟ اختر نافذتها"
 
-#: ui/app.slint:180
+#: ui/app.slint:194
 msgid "Forget {}"
 msgstr "إزالة {}"
 
-#: ui/app.slint:180 ui/app.slint:198
+#: ui/app.slint:194 ui/app.slint:213
 msgid "Unpin {}"
 msgstr "إلغاء تثبيت {}"
 
-#: ui/app.slint:198
+#: ui/app.slint:213
 msgid "Pin {}"
 msgstr "تثبيت {}"
 
-#: ui/app.slint:257
+#: ui/app.slint:272
 msgctxt "badge"
 msgid "Pinned"
 msgstr "مثبّتة"
 
-#: ui/app.slint:284 ui/app.slint:321
+#: ui/app.slint:299 ui/app.slint:336
 msgid "Press the new keys…"
 msgstr "اضغط المفاتيح الجديدة…"
 
-#: ui/app.slint:284 ui/app.slint:328
+#: ui/app.slint:299 ui/app.slint:343
 msgctxt "shortcut"
 msgid "Off"
 msgstr "متوقف"
 
-#: ui/app.slint:312
+#: ui/app.slint:327
 msgid "In use by another app"
 msgstr "يستخدمه تطبيق آخر"
 
-#: ui/app.slint:596
+#: ui/app.slint:611
 msgid "Shortcuts: another app uses some of the keys"
 msgstr "اختصارات لوحة المفاتيح: يستخدم تطبيق آخر بعض المفاتيح"
 
-#: ui/app.slint:596 ui/app.slint:860
+#: ui/app.slint:611 ui/app.slint:875
 msgid "Shortcuts"
 msgstr "اختصارات لوحة المفاتيح"
 
-#: ui/app.slint:615 ui/app.slint:940
+#: ui/app.slint:630 ui/app.slint:955
 msgid "Settings"
 msgstr "الإعدادات"
 
-#: ui/app.slint:624 ui/strings.slint:36
+#: ui/app.slint:639 ui/strings.slint:36
 msgid "Pin a window…"
 msgstr "تثبيت نافذة…"
 
-#: ui/app.slint:637
+#: ui/app.slint:652
 msgid "PINNED"
 msgstr "النوافذ المثبّتة"
 
-#: ui/app.slint:637
+#: ui/app.slint:652
 msgid "PINNED · {}"
 msgstr "النوافذ المثبّتة · {}"
 
-#: ui/app.slint:645 ui/strings.slint:37
+#: ui/app.slint:660 ui/strings.slint:37
 msgid "Unpin all"
 msgstr "إلغاء تثبيت الكل"
 
-#: ui/app.slint:675
+#: ui/app.slint:690
 msgid "Keep any window on top"
 msgstr "أبقِ أي نافذة في المقدمة"
 
-#: ui/app.slint:684
+#: ui/app.slint:699
 msgid "Click the window you want to keep in view"
 msgstr "انقر النافذة التي تريد إبقاءها أمامك"
 
-#: ui/app.slint:684
+#: ui/app.slint:699
 msgid "Click “Pin a window…” above"
 msgstr "انقر “تثبيت نافذة…” في الأعلى"
 
-#: ui/app.slint:688
+#: ui/app.slint:703
 msgid "Press these keys to pin it, and again to unpin it"
 msgstr "اضغط هذه المفاتيح لتثبيتها، ثم مرة أخرى لإلغاء التثبيت"
 
-#: ui/app.slint:688
+#: ui/app.slint:703
 msgid "Choose the window you want to keep in view"
 msgstr "اختر النافذة التي تريد إبقاءها أمامك"
 
-#: ui/app.slint:693
+#: ui/app.slint:708
 msgid "Fade a pinned window to see behind it"
 msgstr "خفّف عتامة نافذة مثبتة لترى ما خلفها"
 
-#: ui/app.slint:724
+#: ui/app.slint:739
 msgid "Bring your pins back after a restart?"
 msgstr "استعادة النوافذ المثبتة بعد إعادة التشغيل؟"
 
-#: ui/app.slint:733
+#: ui/app.slint:748
 msgid "PinIt then starts with Windows, in the tray."
 msgstr "سيبدأ PinIt مع Windows في علبة النظام."
 
-#: ui/app.slint:744
+#: ui/app.slint:759
 msgid "No"
 msgstr "لا"
 
-#: ui/app.slint:752
+#: ui/app.slint:767
 msgid "Yes"
 msgstr "نعم"
 
-#: ui/app.slint:765
+#: ui/app.slint:780
 msgid "Pin the window you're in:"
 msgstr "تثبيت النافذة الحالية:"
 
-#: ui/app.slint:784
+#: ui/app.slint:799
 msgid "Another app uses the keys for pinning."
 msgstr "يستخدم تطبيق آخر مفاتيح التثبيت."
 
-#: ui/app.slint:795
+#: ui/app.slint:810
 msgid "Change keys"
 msgstr "تغيير المفاتيح"
 
-#: ui/app.slint:806
+#: ui/app.slint:821
 msgid "Pin a window"
 msgstr "تثبيت نافذة"
 
-#: ui/app.slint:806
+#: ui/app.slint:821
 msgid "Which window is “{}”?"
 msgstr "أي نافذة هي “{}”؟"
 
-#: ui/app.slint:819
+#: ui/app.slint:834
 msgid "Search windows"
 msgstr "البحث عن نوافذ"
 
-#: ui/app.slint:835
+#: ui/app.slint:850
 msgid "No windows to pin. Open an app and try again."
 msgstr "لا توجد نوافذ لتثبيتها. افتح تطبيقًا وحاول مرة أخرى."
 
-#: ui/app.slint:835
+#: ui/app.slint:850
 msgid "No window matches “{}”."
 msgstr "لا توجد نافذة تطابق «{}»."
 
-#: ui/app.slint:868
+#: ui/app.slint:883
 msgid "Esc keeps the old keys. Backspace turns the shortcut off."
 msgstr "يُبقي Esc المفاتيح القديمة، ويوقف Backspace الاختصار."
 
-#: ui/app.slint:868
+#: ui/app.slint:883
 msgid "Click a shortcut, then press the keys you want."
 msgstr "انقر اختصارًا ثم اضغط المفاتيح التي تريدها."
 
-#: ui/app.slint:907
+#: ui/app.slint:922
 msgid "Defaults"
 msgstr "الافتراضيات"
 
-#: ui/app.slint:947
+#: ui/app.slint:962
 msgid "Show a border around pinned windows"
 msgstr "إظهار إطار حول النوافذ المثبتة"
 
-#: ui/app.slint:952
+#: ui/app.slint:967
 msgid "Play a sound when pinning"
 msgstr "تشغيل صوت عند التثبيت"
 
-#: ui/app.slint:957
+#: ui/app.slint:972
 msgid "Show a notification when pinning"
 msgstr "إظهار إشعار عند التثبيت"
 
-#: ui/app.slint:962
+#: ui/app.slint:977
 msgid "Start PinIt with Windows"
 msgstr "تشغيل PinIt مع بدء Windows"
 
-#: ui/app.slint:972
+#: ui/app.slint:987
 msgid "Language: same as Windows"
 msgstr "اللغة: مثل Windows"
 
-#: ui/app.slint:972
+#: ui/app.slint:987
 msgid "Language: {}"
 msgstr "اللغة: {}"
 
-#: ui/app.slint:983
+#: ui/app.slint:998
 msgid "About PinIt"
 msgstr "حول PinIt"
 
-#: ui/app.slint:995
+#: ui/app.slint:1010
 msgid "Language"
 msgstr "اللغة"
 
-#: ui/app.slint:1006
+#: ui/app.slint:1021
 msgid "Same as Windows"
 msgstr "مثل Windows"
 
-#: ui/app.slint:1022
+#: ui/app.slint:1037
 msgid "About"
 msgstr "حول"
 
-#: ui/app.slint:1046
+#: ui/app.slint:1061
 msgid "by {} · Apache-2.0"
 msgstr "بواسطة {} · Apache-2.0"
 
-#: ui/app.slint:1058
+#: ui/app.slint:1073
 msgid "Website"
 msgstr "الموقع الإلكتروني"
 
-#: ui/app.slint:1063
+#: ui/app.slint:1078
 msgid "Source code"
 msgstr "الشفرة المصدرية"
 
-#: ui/app.slint:1068
+#: ui/app.slint:1083
 msgid "Check for updates"
 msgstr "البحث عن تحديثات"
 
-#: ui/app.slint:1124
+#: ui/app.slint:1139
 msgid "Undo"
 msgstr "تراجع"
 
-#: ui/controls.slint:587
+#: ui/controls.slint:589
 msgid "Close"
 msgstr "إغلاق"
 

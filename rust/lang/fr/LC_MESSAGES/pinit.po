@@ -7,241 +7,241 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: ui/app.slint:113 ui/app.slint:122
+#: ui/app.slint:114 ui/app.slint:118
 msgid "Several windows match. Choose yours"
 msgstr "Plusieurs fenêtres correspondent. Choisissez la vôtre"
 
-#: ui/app.slint:113
-msgid "Waiting for {}"
-msgstr "En attente de {}"
-
-#: ui/app.slint:122
+#: ui/app.slint:114
 msgid "Pinned again as soon as this window opens."
 msgstr "Épinglée de nouveau dès que cette fenêtre s’ouvrira."
 
-#: ui/app.slint:122
+#: ui/app.slint:114
 msgid "Click to switch to this window."
 msgstr "Cliquez pour passer à cette fenêtre."
 
-#: ui/app.slint:133
+#: ui/app.slint:118
+msgid "Waiting for {}"
+msgstr "En attente de {}"
+
+#: ui/app.slint:132
 msgid "Opacity of {}"
 msgstr "Opacité de {}"
 
-#: ui/app.slint:158
+#: ui/app.slint:167
 msgid "Clicks go through this window. Click here to turn that off."
 msgstr "Les clics traversent cette fenêtre. Cliquez ici pour désactiver."
 
-#: ui/app.slint:158
+#: ui/app.slint:167
 msgid "Let clicks go through this window"
 msgstr "Laisser les clics traverser cette fenêtre"
 
-#: ui/app.slint:171
+#: ui/app.slint:182
 msgid "Already open? Choose its window"
 msgstr "Déjà ouverte ? Choisissez sa fenêtre"
 
-#: ui/app.slint:180
+#: ui/app.slint:194
 msgid "Forget {}"
 msgstr "Oublier {}"
 
-#: ui/app.slint:180 ui/app.slint:198
+#: ui/app.slint:194 ui/app.slint:213
 msgid "Unpin {}"
 msgstr "Détacher {}"
 
-#: ui/app.slint:198
+#: ui/app.slint:213
 msgid "Pin {}"
 msgstr "Épingler {}"
 
-#: ui/app.slint:257
+#: ui/app.slint:272
 msgctxt "badge"
 msgid "Pinned"
 msgstr "Épinglée"
 
-#: ui/app.slint:284 ui/app.slint:321
+#: ui/app.slint:299 ui/app.slint:336
 msgid "Press the new keys…"
 msgstr "Appuyez sur les nouvelles touches…"
 
-#: ui/app.slint:284 ui/app.slint:328
+#: ui/app.slint:299 ui/app.slint:343
 msgctxt "shortcut"
 msgid "Off"
 msgstr "Désactivé"
 
-#: ui/app.slint:312
+#: ui/app.slint:327
 msgid "In use by another app"
 msgstr "Utilisé par une autre application"
 
-#: ui/app.slint:596
+#: ui/app.slint:611
 msgid "Shortcuts: another app uses some of the keys"
 msgstr "Raccourcis clavier : une autre application utilise certaines touches"
 
-#: ui/app.slint:596 ui/app.slint:860
+#: ui/app.slint:611 ui/app.slint:875
 msgid "Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: ui/app.slint:615 ui/app.slint:940
+#: ui/app.slint:630 ui/app.slint:955
 msgid "Settings"
 msgstr "Paramètres"
 
-#: ui/app.slint:624 ui/strings.slint:36
+#: ui/app.slint:639 ui/strings.slint:36
 msgid "Pin a window…"
 msgstr "Épingler une fenêtre…"
 
-#: ui/app.slint:637
+#: ui/app.slint:652
 msgid "PINNED"
 msgstr "ÉPINGLÉES"
 
-#: ui/app.slint:637
+#: ui/app.slint:652
 msgid "PINNED · {}"
 msgstr "ÉPINGLÉES · {}"
 
-#: ui/app.slint:645 ui/strings.slint:37
+#: ui/app.slint:660 ui/strings.slint:37
 msgid "Unpin all"
 msgstr "Tout détacher"
 
-#: ui/app.slint:675
+#: ui/app.slint:690
 msgid "Keep any window on top"
 msgstr "Gardez une fenêtre au premier plan"
 
-#: ui/app.slint:684
+#: ui/app.slint:699
 msgid "Click the window you want to keep in view"
 msgstr "Cliquez sur la fenêtre à garder sous les yeux"
 
-#: ui/app.slint:684
+#: ui/app.slint:699
 msgid "Click “Pin a window…” above"
 msgstr "Cliquez ci-dessus sur « Épingler une fenêtre… »"
 
-#: ui/app.slint:688
+#: ui/app.slint:703
 msgid "Press these keys to pin it, and again to unpin it"
 msgstr "Appuyez sur ces touches pour l’épingler, et de nouveau pour la détacher"
 
-#: ui/app.slint:688
+#: ui/app.slint:703
 msgid "Choose the window you want to keep in view"
 msgstr "Choisissez la fenêtre à garder sous les yeux"
 
-#: ui/app.slint:693
+#: ui/app.slint:708
 msgid "Fade a pinned window to see behind it"
 msgstr "Estompez une fenêtre épinglée pour voir derrière"
 
-#: ui/app.slint:724
+#: ui/app.slint:739
 msgid "Bring your pins back after a restart?"
 msgstr "Retrouver vos fenêtres épinglées après un redémarrage ?"
 
-#: ui/app.slint:733
+#: ui/app.slint:748
 msgid "PinIt then starts with Windows, in the tray."
 msgstr "PinIt se lancera avec Windows, dans la zone de notification."
 
-#: ui/app.slint:744
+#: ui/app.slint:759
 msgid "No"
 msgstr "Non"
 
-#: ui/app.slint:752
+#: ui/app.slint:767
 msgid "Yes"
 msgstr "Oui"
 
-#: ui/app.slint:765
+#: ui/app.slint:780
 msgid "Pin the window you're in:"
 msgstr "Épingler la fenêtre active :"
 
-#: ui/app.slint:784
+#: ui/app.slint:799
 msgid "Another app uses the keys for pinning."
 msgstr "Une autre application utilise les touches d’épinglage."
 
-#: ui/app.slint:795
+#: ui/app.slint:810
 msgid "Change keys"
 msgstr "Changer les touches"
 
-#: ui/app.slint:806
+#: ui/app.slint:821
 msgid "Pin a window"
 msgstr "Épingler une fenêtre"
 
-#: ui/app.slint:806
+#: ui/app.slint:821
 msgid "Which window is “{}”?"
 msgstr "Quelle fenêtre est « {} » ?"
 
-#: ui/app.slint:819
+#: ui/app.slint:834
 msgid "Search windows"
 msgstr "Rechercher des fenêtres"
 
-#: ui/app.slint:835
+#: ui/app.slint:850
 msgid "No windows to pin. Open an app and try again."
 msgstr "Aucune fenêtre à épingler. Ouvrez une application et réessayez."
 
-#: ui/app.slint:835
+#: ui/app.slint:850
 msgid "No window matches “{}”."
 msgstr "Aucune fenêtre ne correspond à « {} »."
 
-#: ui/app.slint:868
+#: ui/app.slint:883
 msgid "Esc keeps the old keys. Backspace turns the shortcut off."
 msgstr "Échap garde les anciennes touches. Retour arrière désactive le raccourci."
 
-#: ui/app.slint:868
+#: ui/app.slint:883
 msgid "Click a shortcut, then press the keys you want."
 msgstr "Cliquez sur un raccourci, puis appuyez sur les touches voulues."
 
-#: ui/app.slint:907
+#: ui/app.slint:922
 msgid "Defaults"
 msgstr "Par défaut"
 
-#: ui/app.slint:947
+#: ui/app.slint:962
 msgid "Show a border around pinned windows"
 msgstr "Afficher une bordure autour des fenêtres épinglées"
 
-#: ui/app.slint:952
+#: ui/app.slint:967
 msgid "Play a sound when pinning"
 msgstr "Émettre un son lors de l’épinglage"
 
-#: ui/app.slint:957
+#: ui/app.slint:972
 msgid "Show a notification when pinning"
 msgstr "Afficher une notification lors de l’épinglage"
 
-#: ui/app.slint:962
+#: ui/app.slint:977
 msgid "Start PinIt with Windows"
 msgstr "Lancer PinIt au démarrage de Windows"
 
-#: ui/app.slint:972
+#: ui/app.slint:987
 msgid "Language: same as Windows"
 msgstr "Langue : comme Windows"
 
-#: ui/app.slint:972
+#: ui/app.slint:987
 msgid "Language: {}"
 msgstr "Langue : {}"
 
-#: ui/app.slint:983
+#: ui/app.slint:998
 msgid "About PinIt"
 msgstr "À propos de PinIt"
 
-#: ui/app.slint:995
+#: ui/app.slint:1010
 msgid "Language"
 msgstr "Langue"
 
-#: ui/app.slint:1006
+#: ui/app.slint:1021
 msgid "Same as Windows"
 msgstr "Comme Windows"
 
-#: ui/app.slint:1022
+#: ui/app.slint:1037
 msgid "About"
 msgstr "À propos"
 
-#: ui/app.slint:1046
+#: ui/app.slint:1061
 msgid "by {} · Apache-2.0"
 msgstr "par {} · Apache-2.0"
 
-#: ui/app.slint:1058
+#: ui/app.slint:1073
 msgid "Website"
 msgstr "Site web"
 
-#: ui/app.slint:1063
+#: ui/app.slint:1078
 msgid "Source code"
 msgstr "Code source"
 
-#: ui/app.slint:1068
+#: ui/app.slint:1083
 msgid "Check for updates"
 msgstr "Rechercher des mises à jour"
 
-#: ui/app.slint:1124
+#: ui/app.slint:1139
 msgid "Undo"
 msgstr "Annuler"
 
-#: ui/controls.slint:587
+#: ui/controls.slint:589
 msgid "Close"
 msgstr "Fermer"
 

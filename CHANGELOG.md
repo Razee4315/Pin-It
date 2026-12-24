@@ -43,7 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   and Arabic too, where Inno Setup ships that language.
 
 ### Changed
-- Larger text and controls, and a slightly larger window.
+- Larger text and controls, and a slightly larger window. The opacity slider has
+  its own line: more than twice as long, thicker, easier to grab, and it moves in
+  steps of 5%. The buttons next to it are bigger too.
 - If another app owns the keys for pinning, the main window says so; for the
   other shortcuts, a dot marks the keyboard button.
 
