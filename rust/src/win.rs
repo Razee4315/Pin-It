@@ -5,7 +5,7 @@
 
 use std::mem::size_of;
 
-use windows::Win32::Foundation::{CloseHandle, COLORREF, HWND, LPARAM, RECT, TRUE, WPARAM};
+use windows::Win32::Foundation::{CloseHandle, COLORREF, FILETIME, HWND, LPARAM, RECT, TRUE, WPARAM};
 use windows::Win32::Graphics::Dwm::{
     DwmGetWindowAttribute, DwmSetWindowAttribute, DWMWA_CAPTION_COLOR, DWMWA_CLOAKED,
     DWMWA_EXTENDED_FRAME_BOUNDS, DWMWA_USE_IMMERSIVE_DARK_MODE,
@@ -17,7 +17,7 @@ use windows::Win32::Graphics::Gdi::{
 };
 use windows::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
 use windows::Win32::System::Threading::{
-    GetCurrentProcessId, OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
+    GetCurrentProcessId, GetProcessTimes, OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
     PROCESS_QUERY_LIMITED_INFORMATION,
 };
 use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW};
@@ -63,6 +63,25 @@ pub fn process_id(hwnd: Hwnd) -> u32 {
     let mut pid = 0u32;
     unsafe { GetWindowThreadProcessId(h(hwnd), Some(&mut pid)) };
     pid
+}
+
+/// Which window this is, in a form that stays unique until Windows restarts
+/// and beyond. None if the process can't be asked.
+pub fn identity(hwnd: Hwnd) -> Option<crate::store::WindowId> {
+    let process = process_id(hwnd);
+    if process == 0 {
+        return None;
+    }
+    let mut created = FILETIME::default();
+    let (mut exited, mut kernel, mut user) = (FILETIME::default(), FILETIME::default(), FILETIME::default());
+    unsafe {
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process).ok()?;
+        let known = GetProcessTimes(handle, &mut created, &mut exited, &mut kernel, &mut user);
+        let _ = CloseHandle(handle);
+        known.ok()?;
+    }
+    let started = (created.dwHighDateTime as u64) << 32 | created.dwLowDateTime as u64;
+    Some(crate::store::WindowId { handle: hwnd, process, started })
 }
 
 /// Full path of the exe behind the window. A Store app's window belongs to
@@ -272,6 +291,14 @@ pub struct Layering {
 }
 
 impl Layering {
+    pub fn to_saved(self) -> (u8, u32, u32) {
+        (self.alpha, self.color_key.0, self.flags.0)
+    }
+
+    pub fn from_saved((alpha, key, flags): (u8, u32, u32)) -> Self {
+        Layering { alpha, color_key: COLORREF(key), flags: LAYERED_WINDOW_ATTRIBUTES_FLAGS(flags) }
+    }
+
     pub fn opacity_percent(&self) -> Option<i32> {
         self.flags.contains(LWA_ALPHA).then(|| alpha_to_percent(self.alpha as i32))
     }
@@ -361,19 +388,25 @@ pub struct WindowInfo {
     pub app: String,
 }
 
-/// Real application windows, front to back: visible, not cloaked, not tool
-/// windows, not the shell, not PinIt.
-pub fn enumerate_windows() -> Vec<WindowInfo> {
+/// Handle and title of every window that could be pinned, front to back.
+/// Cheap enough to ask every few seconds: no other app has to answer.
+pub fn titled_windows() -> Vec<(Hwnd, String)> {
     top_level_windows(|hwnd| is_shown(hwnd) && ex_style(hwnd) & WS_EX_TOOLWINDOW.0 == 0)
         .into_iter()
         .filter(|&hwnd| is_pinnable(hwnd))
-        .filter_map(|hwnd| {
-            let title = window_title(hwnd);
-            if title.is_empty() {
-                return None;
-            }
+        .map(|hwnd| (hwnd, window_title(hwnd)))
+        .filter(|(_, title)| !title.is_empty())
+        .collect()
+}
+
+/// Real application windows, front to back: visible, not cloaked, not tool
+/// windows, not the shell, not PinIt.
+pub fn enumerate_windows() -> Vec<WindowInfo> {
+    titled_windows()
+        .into_iter()
+        .map(|(hwnd, title)| {
             let path = process_path(hwnd);
-            Some(WindowInfo { hwnd, title, process: file_name(&path), app: app_name(&path) })
+            WindowInfo { hwnd, title, process: file_name(&path), app: app_name(&path) }
         })
         .collect()
 }

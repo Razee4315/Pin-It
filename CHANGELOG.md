@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   with the magnifier on its row.
 - Click a row to switch to its window.
 - The empty list explains how to pin, unpin and fade, with your own keys.
+- With your first pin, PinIt asks once whether to start with Windows, so your pins
+  come back after a restart. Until now that was easy to miss.
 - Choose PinIt's language in Settings; it changes at once. By default PinIt uses
   the Windows display language.
 - Tooltips on every icon, and the full title on every row.
@@ -48,6 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 - A pin saved while the title had a mark such as `*` (unsaved changes), `●` or
   `(3)` waited forever after a restart.
+- After a restart PinIt could pin the wrong one of two windows with the same
+  title, such as two files called Notes.txt. It now asks you to choose.
+- A saved window that opened behind others stayed "Waiting" until you clicked it.
+- After a crash, a window whose title had changed could stay on top, faded and
+  out of the mouse's reach even after **Unpin all**.
+- The first steps told you to press the pin shortcut even when another app has it.
 - PinIt disappeared behind a large window it had just pinned.
 - PinIt froze while an app it had pinned, or was asked to pin, was not
   responding.

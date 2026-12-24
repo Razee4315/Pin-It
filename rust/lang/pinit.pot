@@ -2,209 +2,237 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: ui/app.slint:112
+#: ui/app.slint:113 ui/app.slint:122
+msgid "Several windows match. Choose yours"
+msgstr ""
+
+#: ui/app.slint:113
 msgid "Waiting for {}"
 msgstr ""
 
-#: ui/app.slint:121
+#: ui/app.slint:122
 msgid "Pinned again as soon as this window opens."
 msgstr ""
 
-#: ui/app.slint:121
+#: ui/app.slint:122
 msgid "Click to switch to this window."
 msgstr ""
 
-#: ui/app.slint:132
+#: ui/app.slint:133
 msgid "Opacity of {}"
 msgstr ""
 
-#: ui/app.slint:157
+#: ui/app.slint:158
 msgid "Clicks go through this window. Click here to turn that off."
 msgstr ""
 
-#: ui/app.slint:157
+#: ui/app.slint:158
 msgid "Let clicks go through this window"
 msgstr ""
 
-#: ui/app.slint:170
+#: ui/app.slint:171
 msgid "Already open? Choose its window"
 msgstr ""
 
-#: ui/app.slint:179
+#: ui/app.slint:180
 msgid "Forget {}"
 msgstr ""
 
-#: ui/app.slint:179 ui/app.slint:195
+#: ui/app.slint:180 ui/app.slint:198
 msgid "Unpin {}"
 msgstr ""
 
-#: ui/app.slint:195
+#: ui/app.slint:198
 msgid "Pin {}"
 msgstr ""
 
-#: ui/app.slint:254
+#: ui/app.slint:257
 msgctxt "badge"
 msgid "Pinned"
 msgstr ""
 
-#: ui/app.slint:281 ui/app.slint:318
+#: ui/app.slint:284 ui/app.slint:321
 msgid "Press the new keys…"
 msgstr ""
 
-#: ui/app.slint:281 ui/app.slint:325
+#: ui/app.slint:284 ui/app.slint:328
 msgctxt "shortcut"
 msgid "Off"
 msgstr ""
 
-#: ui/app.slint:309
+#: ui/app.slint:312
 msgid "In use by another app"
 msgstr ""
 
-#: ui/app.slint:591
+#: ui/app.slint:596
 msgid "Shortcuts: another app uses some of the keys"
 msgstr ""
 
-#: ui/app.slint:591 ui/app.slint:807
+#: ui/app.slint:596 ui/app.slint:860
 msgid "Shortcuts"
 msgstr ""
 
-#: ui/app.slint:610 ui/app.slint:887
+#: ui/app.slint:615 ui/app.slint:940
 msgid "Settings"
 msgstr ""
 
-#: ui/app.slint:619 ui/strings.slint:36
+#: ui/app.slint:624 ui/strings.slint:36
 msgid "Pin a window…"
 msgstr ""
 
-#: ui/app.slint:632
+#: ui/app.slint:637
 msgid "PINNED"
 msgstr ""
 
-#: ui/app.slint:632
+#: ui/app.slint:637
 msgid "PINNED · {}"
 msgstr ""
 
-#: ui/app.slint:640 ui/strings.slint:37
+#: ui/app.slint:645 ui/strings.slint:37
 msgid "Unpin all"
 msgstr ""
 
-#: ui/app.slint:670
+#: ui/app.slint:675
 msgid "Keep any window on top"
 msgstr ""
 
-#: ui/app.slint:678
+#: ui/app.slint:684
 msgid "Click the window you want to keep in view"
 msgstr ""
 
-#: ui/app.slint:682
+#: ui/app.slint:684
+msgid "Click “Pin a window…” above"
+msgstr ""
+
+#: ui/app.slint:688
 msgid "Press these keys to pin it, and again to unpin it"
 msgstr ""
 
-#: ui/app.slint:687
+#: ui/app.slint:688
+msgid "Choose the window you want to keep in view"
+msgstr ""
+
+#: ui/app.slint:693
 msgid "Fade a pinned window to see behind it"
 msgstr ""
 
-#: ui/app.slint:712
+#: ui/app.slint:724
+msgid "Bring your pins back after a restart?"
+msgstr ""
+
+#: ui/app.slint:733
+msgid "PinIt then starts with Windows, in the tray."
+msgstr ""
+
+#: ui/app.slint:744
+msgid "No"
+msgstr ""
+
+#: ui/app.slint:752
+msgid "Yes"
+msgstr ""
+
+#: ui/app.slint:765
 msgid "Pin the window you're in:"
 msgstr ""
 
-#: ui/app.slint:731
+#: ui/app.slint:784
 msgid "Another app uses the keys for pinning."
 msgstr ""
 
-#: ui/app.slint:742
+#: ui/app.slint:795
 msgid "Change keys"
 msgstr ""
 
-#: ui/app.slint:753
+#: ui/app.slint:806
 msgid "Pin a window"
 msgstr ""
 
-#: ui/app.slint:753
+#: ui/app.slint:806
 msgid "Which window is “{}”?"
 msgstr ""
 
-#: ui/app.slint:766
+#: ui/app.slint:819
 msgid "Search windows"
 msgstr ""
 
-#: ui/app.slint:782
+#: ui/app.slint:835
 msgid "No windows to pin. Open an app and try again."
 msgstr ""
 
-#: ui/app.slint:782
+#: ui/app.slint:835
 msgid "No window matches “{}”."
 msgstr ""
 
-#: ui/app.slint:815
+#: ui/app.slint:868
 msgid "Esc keeps the old keys. Backspace turns the shortcut off."
 msgstr ""
 
-#: ui/app.slint:815
+#: ui/app.slint:868
 msgid "Click a shortcut, then press the keys you want."
 msgstr ""
 
-#: ui/app.slint:854
+#: ui/app.slint:907
 msgid "Defaults"
 msgstr ""
 
-#: ui/app.slint:894
+#: ui/app.slint:947
 msgid "Show a border around pinned windows"
 msgstr ""
 
-#: ui/app.slint:899
+#: ui/app.slint:952
 msgid "Play a sound when pinning"
 msgstr ""
 
-#: ui/app.slint:904
+#: ui/app.slint:957
 msgid "Show a notification when pinning"
 msgstr ""
 
-#: ui/app.slint:909
+#: ui/app.slint:962
 msgid "Start PinIt with Windows"
 msgstr ""
 
-#: ui/app.slint:919
+#: ui/app.slint:972
 msgid "Language: same as Windows"
 msgstr ""
 
-#: ui/app.slint:919
+#: ui/app.slint:972
 msgid "Language: {}"
 msgstr ""
 
-#: ui/app.slint:930
+#: ui/app.slint:983
 msgid "About PinIt"
 msgstr ""
 
-#: ui/app.slint:942
+#: ui/app.slint:995
 msgid "Language"
 msgstr ""
 
-#: ui/app.slint:953
+#: ui/app.slint:1006
 msgid "Same as Windows"
 msgstr ""
 
-#: ui/app.slint:969
+#: ui/app.slint:1022
 msgid "About"
 msgstr ""
 
-#: ui/app.slint:993
+#: ui/app.slint:1046
 msgid "by {} · Apache-2.0"
 msgstr ""
 
-#: ui/app.slint:1005
+#: ui/app.slint:1058
 msgid "Website"
 msgstr ""
 
-#: ui/app.slint:1010
+#: ui/app.slint:1063
 msgid "Source code"
 msgstr ""
 
-#: ui/app.slint:1015
+#: ui/app.slint:1068
 msgid "Check for updates"
 msgstr ""
 
-#: ui/app.slint:1071
+#: ui/app.slint:1124
 msgid "Undo"
 msgstr ""
 

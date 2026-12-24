@@ -243,6 +243,7 @@ fn connect_ui(ui: &AppWindow, app: &Shared) {
     on!(on_unpin_all() => |a: &mut App| a.unpin_all());
     on!(on_toast_action() => |a: &mut App| a.undo());
     on!(on_setting_changed(name, on) => |a: &mut App| a.change_setting(name.as_str(), on));
+    on!(on_answer_restart(yes) => |a: &mut App| a.answer_restart(yes));
     on!(on_choose_language(i) => |a: &mut App| a.choose_language(i));
     on!(on_open_settings() => |a: &mut App| {
         // It can be changed outside PinIt, in Task Manager for one.
@@ -767,6 +768,8 @@ impl App {
                 if let Some(ui) = self.ui() {
                     ui.set_autostart(autostart::is_enabled());
                 }
+                self.state.settings.asked_about_restart = true;
+                self.refresh_restart_question();
             }
             _ => {}
         }
@@ -862,6 +865,7 @@ impl App {
         }
         self.update_rows_in_place();
         self.update_borders();
+        self.refresh_restart_question();
         self.stay_in_front();
         self.look_again();
 
@@ -909,6 +913,7 @@ impl App {
                     initial,
                     tint,
                     waiting: false,
+                    unsure: false,
                 }
             }
             RowKey::Waiting(i) => {
@@ -925,6 +930,7 @@ impl App {
                     initial,
                     tint,
                     waiting: true,
+                    unsure: s.unsure,
                 }
             }
         }
@@ -941,8 +947,13 @@ impl App {
         let Some(ui) = self.ui() else { return };
         let labels = |keys: &str| shortcuts::display_tokens(keys, win::key_label);
         let s = &self.state.settings.shortcuts;
-        ui.set_pin_keys(key_model(labels(&s.toggle_pin)));
-        ui.set_fade_keys(key_model(labels(&s.opacity_down)));
+        // Never tell anyone to press keys that another app has.
+        let working = |action: usize, keys: &str| match self.hotkey_problems.contains(&action) {
+            true => Vec::new(),
+            false => labels(keys),
+        };
+        ui.set_pin_keys(key_model(working(0, &s.toggle_pin)));
+        ui.set_fade_keys(key_model(working(2, &s.opacity_down)));
         ui.set_pin_keys_taken(self.hotkey_problems.contains(&0));
         ui.set_keys_taken(!self.hotkey_problems.is_empty());
         for (action, keys) in s.all().into_iter().enumerate() {
@@ -1034,6 +1045,24 @@ impl App {
             Ok(()) => self.announce(hwnd, &title, None, false),
             Err(e) => self.explain(hwnd, &e),
         }
+    }
+
+    /// The answer to "Bring your pins back after a restart?".
+    fn answer_restart(&mut self, yes: bool) {
+        self.state.settings.asked_about_restart = true;
+        if yes {
+            self.change_setting("autostart", true); // says so if it fails
+        }
+        self.save_now();
+        self.refresh_restart_question();
+    }
+
+    /// Pins only come back if PinIt is running, so ask once, as soon as there
+    /// is something to bring back.
+    fn refresh_restart_question(&self) {
+        let Some(ui) = self.ui() else { return };
+        let ask = !self.state.settings.asked_about_restart && !self.pins.pinned().is_empty() && !autostart::is_enabled();
+        ui.set_ask_about_restart(ask);
     }
 
     fn choose_window(&mut self, i: usize) {

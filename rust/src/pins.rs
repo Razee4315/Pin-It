@@ -4,7 +4,7 @@
 //! on a timer and when the foreground window changes, and saves whatever
 //! `saved()` returns.
 
-use crate::store::SavedPin;
+use crate::store::{title_key, SavedPin};
 use crate::win::{self, Hwnd};
 
 #[derive(Clone, Debug)]
@@ -21,6 +21,7 @@ pub struct Pinned {
     was_topmost: bool,               // was already always-on-top (Task Manager, players)
     was_click_through: bool,         // already let clicks through
     opacity_changed: bool,           // PinIt changed its opacity, so undo that on unpin
+    shared_title: bool,              // an unpinned window of the app has the same title
 }
 
 impl Pinned {
@@ -39,6 +40,10 @@ impl Pinned {
             was_layered: self.was_layered,
             was_topmost: self.was_topmost,
             was_click_through: self.was_click_through,
+            own_layering: self.original.filter(|_| self.was_layered).map(win::Layering::to_saved),
+            window: win::identity(self.hwnd).filter(|id| id.process == self.pid),
+            shared_title: self.shared_title,
+            unsure: false,
             extra: Default::default(),
         }
     }
@@ -54,8 +59,8 @@ impl Pinned {
         if self.opacity_changed {
             win::restore_opacity(self.hwnd, self.was_layered, self.original);
         }
-        if !self.was_topmost {
-            win::remove_topmost(self.hwnd);
+        if !self.was_topmost && !win::remove_topmost(self.hwnd) {
+            crate::logfile::warning!("Could not take a window of {} off the top", self.process);
         }
     }
 }
@@ -91,6 +96,9 @@ pub struct Removed {
 pub struct Pins {
     pinned: Vec<Pinned>,
     pending: Vec<SavedPin>,
+    /// Windows that can't be pinned (they run as administrator): not tried
+    /// again and again for a waiting pin.
+    refused: Vec<Hwnd>,
     session_ending: bool,
 }
 
@@ -165,7 +173,9 @@ impl Pins {
             was_topmost,
             was_click_through,
             opacity_changed: false,
+            shared_title: false,
         });
+        self.note_lookalikes(&win::titled_windows());
         Ok(())
     }
 
@@ -192,7 +202,7 @@ impl Pins {
     pub fn bring_back(&mut self, removed: Removed) {
         for (hwnd, saved) in removed.live {
             // The handle could belong to another app's window by now.
-            if win::process_name(hwnd).eq_ignore_ascii_case(&saved.process_name) {
+            if win::process_name(hwnd).eq_ignore_ascii_case(&saved.process_name) && self.pin(hwnd).is_ok() {
                 self.apply_saved(hwnd, &saved);
             }
         }
@@ -294,39 +304,128 @@ impl Pins {
             }
         }
 
-        // Only the window in front is checked: a window that has just opened
-        // is the foreground one, and one window costs next to nothing.
-        let fg = win::foreground_window();
-        if !self.pending.is_empty() && fg != 0 && !self.is_pinned(fg) && win::is_pinnable(fg) {
-            let (title, process) = (win::window_title(fg), win::process_name(fg));
-            if let Some(saved) = self.pending.iter().find(|s| s.matches(&process, &title)).cloned()
-                && self.apply_saved(fg, &saved)
-            {
-                out.restored.push(fg);
-                out.list_changed = true;
-            }
+        let open = win::titled_windows();
+        out.titles_changed |= self.note_lookalikes(&open);
+        if !self.pending.is_empty() {
+            let unsure_before = self.pending.iter().filter(|s| s.unsure).count();
+            out.restored = self.pin_waiting(&open);
+            out.list_changed |= !out.restored.is_empty();
+            out.titles_changed |= self.pending.iter().filter(|s| s.unsure).count() != unsure_before;
         }
         out
     }
 
-    fn apply_saved(&mut self, hwnd: Hwnd, saved: &SavedPin) -> bool {
-        if self.pin(hwnd).is_err() {
-            return false;
+    /// Remember for each pin whether an unpinned window of the same app shows
+    /// the same title: two files called Notes.txt in different folders. After
+    /// a restart nothing tells such windows apart. True if that changed.
+    fn note_lookalikes(&mut self, open: &[(Hwnd, String)]) -> bool {
+        let unpinned: Vec<&(Hwnd, String)> = open.iter().filter(|w| !self.is_pinned(w.0)).collect();
+        let mut changed = false;
+        for p in &mut self.pinned {
+            let shared = unpinned.iter().any(|(hwnd, title)| {
+                title_key(title) == title_key(&p.title) && win::process_name(*hwnd).eq_ignore_ascii_case(&p.process)
+            });
+            changed |= shared != p.shared_title;
+            p.shared_title = shared;
         }
+        changed
+    }
+
+    /// Pin the open windows that waiting pins belong to, but only those there
+    /// is no doubt about. Pinning the wrong document, faded and perhaps out of
+    /// the mouse's reach, is worse than asking the user to point it out.
+    fn pin_waiting(&mut self, open: &[(Hwnd, String)]) -> Vec<Hwnd> {
+        let mut restored = Vec::new();
+        // The very same window, still open after PinIt ended without cleaning
+        // up. Its title may have changed since.
+        for saved in self.pending.clone() {
+            if let Some(id) = saved.window
+                && win::is_valid_window(id.handle)
+                && !self.is_pinned(id.handle)
+                && win::identity(id.handle) == Some(id)
+                && let Some(i) = self.pending.iter().position(|s| s.window == Some(id))
+                && self.take_over(i, id.handle).is_ok()
+            {
+                restored.push(id.handle);
+            }
+        }
+
+        let mut i = 0;
+        while i < self.pending.len() {
+            let saved = &self.pending[i];
+            let matching: Vec<Hwnd> = open
+                .iter()
+                .filter(|(hwnd, title)| {
+                    title_key(title) == title_key(&saved.title)
+                        && !self.is_pinned(*hwnd)
+                        && !self.refused.contains(hwnd)
+                        && saved.matches(&win::process_name(*hwnd), title)
+                })
+                .map(|w| w.0)
+                .collect();
+            let alike = self.pending.iter().filter(|s| s.matches(&saved.process_name, &saved.title)).count();
+            if matching.len() > alike {
+                self.pending[i].shared_title = true; // still true when one of them closes
+            }
+            self.pending[i].unsure = self.pending[i].shared_title && !matching.is_empty();
+            if let Some(&hwnd) = matching.first()
+                && !self.pending[i].unsure
+                && self.take_over(i, hwnd).is_ok()
+            {
+                restored.push(hwnd); // the next waiting pin is at `i` now
+            } else {
+                i += 1;
+            }
+        }
+        restored
+    }
+
+    /// Pin `hwnd` in place of waiting pin `index`, looking as it did. On
+    /// failure the pin goes on waiting.
+    fn take_over(&mut self, index: usize, hwnd: Hwnd) -> Result<(), PinError> {
+        let saved = self.pending.remove(index);
+        // Pinning drops a waiting pin with the window's title; that has to be
+        // this one, not another.
+        let others = std::mem::take(&mut self.pending);
+        let result = self.pin(hwnd);
+        self.pending = others;
+        match result {
+            Ok(()) => {
+                self.apply_saved(hwnd, &saved);
+                Ok(())
+            }
+            Err(e) => {
+                if matches!(e, PinError::Blocked(_)) {
+                    self.refused.push(hwnd);
+                }
+                self.pending.insert(index, saved);
+                Err(e)
+            }
+        }
+    }
+
+    /// Give a window that was just pinned the state saved for it.
+    fn apply_saved(&mut self, hwnd: Hwnd, saved: &SavedPin) {
         // After a crash the window still carries PinIt's changes from last
-        // time, which pin() just recorded as the app's own. The saved flags
-        // know better.
-        if let Ok(p) = self.find(hwnd) {
+        // time, which pin() just recorded as the app's own. What was saved
+        // about that very window knows better. (Files from before 3.1 don't
+        // say which window it was.) A new window is as its app made it.
+        let same = saved.window.is_some() && saved.window == win::identity(hwnd);
+        if (same || saved.window.is_none())
+            && let Ok(p) = self.find(hwnd)
+        {
             p.was_topmost &= saved.was_topmost;
             p.was_click_through &= saved.was_click_through;
             if p.was_layered && !saved.was_layered {
                 p.was_layered = false;
                 p.original = None;
                 p.opacity_changed = true;
+            } else if let Some(own) = saved.own_layering {
+                p.original = Some(win::Layering::from_saved(own));
+                p.opacity_changed = true;
             }
         }
         self.apply_look(hwnd, saved);
-        true
     }
 
     /// The saved opacity and click-through.
@@ -340,34 +439,18 @@ impl Pins {
     /// At startup: re-pin saved windows that are open; the rest wait for
     /// their window (PinIt usually starts before the apps after a reboot).
     pub fn restore(&mut self, saved: Vec<SavedPin>) {
-        self.pending = saved.clone();
-        if saved.is_empty() {
-            return;
-        }
-        let live = win::enumerate_windows();
-        for s in &saved {
-            if let Some(w) = live.iter().find(|w| !self.is_pinned(w.hwnd) && s.matches(&w.process, &w.title)) {
-                self.apply_saved(w.hwnd, s);
-            }
+        self.pending = saved;
+        if !self.pending.is_empty() {
+            self.pin_waiting(&win::titled_windows());
         }
     }
 
-    /// The user says `hwnd` is the window pending pin `index` was waiting
-    /// for: its title has changed, so PinIt can't tell by itself.
+    /// The user says `hwnd` is the window waiting pin `index` belongs to.
     pub fn adopt(&mut self, index: usize, hwnd: Hwnd) -> Result<(), PinError> {
-        if index >= self.pending.len() {
+        if index >= self.pending.len() || self.is_pinned(hwnd) {
             return self.pin(hwnd);
         }
-        let saved = self.pending.remove(index);
-        let was_pinned = self.is_pinned(hwnd);
-        if let Err(e) = self.pin(hwnd) {
-            self.pending.insert(index, saved);
-            return Err(e);
-        }
-        if !was_pinned {
-            self.apply_look(hwnd, &saved);
-        }
-        Ok(())
+        self.take_over(index, hwnd)
     }
 
     pub fn forget_pending(&mut self, index: usize) -> Option<Removed> {

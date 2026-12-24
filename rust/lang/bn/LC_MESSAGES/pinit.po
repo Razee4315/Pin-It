@@ -7,209 +7,237 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/app.slint:112
+#: ui/app.slint:113 ui/app.slint:122
+msgid "Several windows match. Choose yours"
+msgstr "একাধিক উইন্ডো মিলছে। আপনারটি বেছে নিন"
+
+#: ui/app.slint:113
 msgid "Waiting for {}"
 msgstr "{}-এর অপেক্ষায়"
 
-#: ui/app.slint:121
+#: ui/app.slint:122
 msgid "Pinned again as soon as this window opens."
 msgstr "এই উইন্ডো খুললেই আবার পিন হবে।"
 
-#: ui/app.slint:121
+#: ui/app.slint:122
 msgid "Click to switch to this window."
 msgstr "এই উইন্ডোতে যেতে ক্লিক করুন।"
 
-#: ui/app.slint:132
+#: ui/app.slint:133
 msgid "Opacity of {}"
 msgstr "{}-এর অস্বচ্ছতা"
 
-#: ui/app.slint:157
+#: ui/app.slint:158
 msgid "Clicks go through this window. Click here to turn that off."
 msgstr "ক্লিক এই উইন্ডো ভেদ করে যায়। বন্ধ করতে এখানে ক্লিক করুন।"
 
-#: ui/app.slint:157
+#: ui/app.slint:158
 msgid "Let clicks go through this window"
 msgstr "ক্লিক এই উইন্ডো ভেদ করে যেতে দিন"
 
-#: ui/app.slint:170
+#: ui/app.slint:171
 msgid "Already open? Choose its window"
 msgstr "আগে থেকেই খোলা? এর উইন্ডো বেছে নিন"
 
-#: ui/app.slint:179
+#: ui/app.slint:180
 msgid "Forget {}"
 msgstr "{} সরান"
 
-#: ui/app.slint:179 ui/app.slint:195
+#: ui/app.slint:180 ui/app.slint:198
 msgid "Unpin {}"
 msgstr "{} আনপিন করুন"
 
-#: ui/app.slint:195
+#: ui/app.slint:198
 msgid "Pin {}"
 msgstr "{} পিন করুন"
 
-#: ui/app.slint:254
+#: ui/app.slint:257
 msgctxt "badge"
 msgid "Pinned"
 msgstr "পিন করা"
 
-#: ui/app.slint:281 ui/app.slint:318
+#: ui/app.slint:284 ui/app.slint:321
 msgid "Press the new keys…"
 msgstr "নতুন কী চাপুন…"
 
-#: ui/app.slint:281 ui/app.slint:325
+#: ui/app.slint:284 ui/app.slint:328
 msgctxt "shortcut"
 msgid "Off"
 msgstr "বন্ধ"
 
-#: ui/app.slint:309
+#: ui/app.slint:312
 msgid "In use by another app"
 msgstr "অন্য একটি অ্যাপ ব্যবহার করছে"
 
-#: ui/app.slint:591
+#: ui/app.slint:596
 msgid "Shortcuts: another app uses some of the keys"
 msgstr "শর্টকাট: কিছু কী অন্য একটি অ্যাপ ব্যবহার করছে"
 
-#: ui/app.slint:591 ui/app.slint:807
+#: ui/app.slint:596 ui/app.slint:860
 msgid "Shortcuts"
 msgstr "শর্টকাট"
 
-#: ui/app.slint:610 ui/app.slint:887
+#: ui/app.slint:615 ui/app.slint:940
 msgid "Settings"
 msgstr "সেটিংস"
 
-#: ui/app.slint:619 ui/strings.slint:36
+#: ui/app.slint:624 ui/strings.slint:36
 msgid "Pin a window…"
 msgstr "উইন্ডো পিন করুন…"
 
-#: ui/app.slint:632
+#: ui/app.slint:637
 msgid "PINNED"
 msgstr "পিন করা উইন্ডো"
 
-#: ui/app.slint:632
+#: ui/app.slint:637
 msgid "PINNED · {}"
 msgstr "পিন করা উইন্ডো · {}"
 
-#: ui/app.slint:640 ui/strings.slint:37
+#: ui/app.slint:645 ui/strings.slint:37
 msgid "Unpin all"
 msgstr "সব আনপিন করুন"
 
-#: ui/app.slint:670
+#: ui/app.slint:675
 msgid "Keep any window on top"
 msgstr "যেকোনো উইন্ডো সবার উপরে রাখুন"
 
-#: ui/app.slint:678
+#: ui/app.slint:684
 msgid "Click the window you want to keep in view"
 msgstr "যে উইন্ডো চোখের সামনে রাখতে চান সেটিতে ক্লিক করুন"
 
-#: ui/app.slint:682
+#: ui/app.slint:684
+msgid "Click “Pin a window…” above"
+msgstr "উপরে “উইন্ডো পিন করুন…”-এ ক্লিক করুন"
+
+#: ui/app.slint:688
 msgid "Press these keys to pin it, and again to unpin it"
 msgstr "পিন করতে এই কীগুলো চাপুন, আনপিন করতে আবার চাপুন"
 
-#: ui/app.slint:687
+#: ui/app.slint:688
+msgid "Choose the window you want to keep in view"
+msgstr "যে উইন্ডো চোখের সামনে রাখতে চান সেটি বেছে নিন"
+
+#: ui/app.slint:693
 msgid "Fade a pinned window to see behind it"
 msgstr "পিন করা উইন্ডো হালকা করে পেছনে দেখুন"
 
-#: ui/app.slint:712
+#: ui/app.slint:724
+msgid "Bring your pins back after a restart?"
+msgstr "রিস্টার্টের পর পিনগুলো ফিরিয়ে আনবেন?"
+
+#: ui/app.slint:733
+msgid "PinIt then starts with Windows, in the tray."
+msgstr "তখন PinIt, Windows-এর সঙ্গে ট্রেতে চালু হবে।"
+
+#: ui/app.slint:744
+msgid "No"
+msgstr "না"
+
+#: ui/app.slint:752
+msgid "Yes"
+msgstr "হ্যাঁ"
+
+#: ui/app.slint:765
 msgid "Pin the window you're in:"
 msgstr "বর্তমান উইন্ডো পিন করুন:"
 
-#: ui/app.slint:731
+#: ui/app.slint:784
 msgid "Another app uses the keys for pinning."
 msgstr "পিন করার কী অন্য একটি অ্যাপ ব্যবহার করছে।"
 
-#: ui/app.slint:742
+#: ui/app.slint:795
 msgid "Change keys"
 msgstr "কী বদলান"
 
-#: ui/app.slint:753
+#: ui/app.slint:806
 msgid "Pin a window"
 msgstr "উইন্ডো পিন করুন"
 
-#: ui/app.slint:753
+#: ui/app.slint:806
 msgid "Which window is “{}”?"
 msgstr "“{}” কোন উইন্ডো?"
 
-#: ui/app.slint:766
+#: ui/app.slint:819
 msgid "Search windows"
 msgstr "উইন্ডো খুঁজুন"
 
-#: ui/app.slint:782
+#: ui/app.slint:835
 msgid "No windows to pin. Open an app and try again."
 msgstr "পিন করার মতো কোনো উইন্ডো নেই। একটি অ্যাপ খুলে আবার চেষ্টা করুন।"
 
-#: ui/app.slint:782
+#: ui/app.slint:835
 msgid "No window matches “{}”."
 msgstr "“{}”-এর সঙ্গে মেলে এমন কোনো উইন্ডো নেই।"
 
-#: ui/app.slint:815
+#: ui/app.slint:868
 msgid "Esc keeps the old keys. Backspace turns the shortcut off."
 msgstr "Esc চাপলে আগের কী থাকে। Backspace চাপলে শর্টকাট বন্ধ হয়।"
 
-#: ui/app.slint:815
+#: ui/app.slint:868
 msgid "Click a shortcut, then press the keys you want."
 msgstr "একটি শর্টকাটে ক্লিক করুন, তারপর পছন্দের কী চাপুন।"
 
-#: ui/app.slint:854
+#: ui/app.slint:907
 msgid "Defaults"
 msgstr "ডিফল্ট"
 
-#: ui/app.slint:894
+#: ui/app.slint:947
 msgid "Show a border around pinned windows"
 msgstr "পিন করা উইন্ডোর চারপাশে বর্ডার দেখান"
 
-#: ui/app.slint:899
+#: ui/app.slint:952
 msgid "Play a sound when pinning"
 msgstr "পিন করার সময় শব্দ বাজান"
 
-#: ui/app.slint:904
+#: ui/app.slint:957
 msgid "Show a notification when pinning"
 msgstr "পিন করার সময় বিজ্ঞপ্তি দেখান"
 
-#: ui/app.slint:909
+#: ui/app.slint:962
 msgid "Start PinIt with Windows"
 msgstr "Windows-এর সঙ্গে PinIt চালু করুন"
 
-#: ui/app.slint:919
+#: ui/app.slint:972
 msgid "Language: same as Windows"
 msgstr "ভাষা: Windows-এর মতো"
 
-#: ui/app.slint:919
+#: ui/app.slint:972
 msgid "Language: {}"
 msgstr "ভাষা: {}"
 
-#: ui/app.slint:930
+#: ui/app.slint:983
 msgid "About PinIt"
 msgstr "PinIt সম্পর্কে"
 
-#: ui/app.slint:942
+#: ui/app.slint:995
 msgid "Language"
 msgstr "ভাষা"
 
-#: ui/app.slint:953
+#: ui/app.slint:1006
 msgid "Same as Windows"
 msgstr "Windows-এর মতো"
 
-#: ui/app.slint:969
+#: ui/app.slint:1022
 msgid "About"
 msgstr "সম্পর্কে"
 
-#: ui/app.slint:993
+#: ui/app.slint:1046
 msgid "by {} · Apache-2.0"
 msgstr "নির্মাতা: {} · Apache-2.0"
 
-#: ui/app.slint:1005
+#: ui/app.slint:1058
 msgid "Website"
 msgstr "ওয়েবসাইট"
 
-#: ui/app.slint:1010
+#: ui/app.slint:1063
 msgid "Source code"
 msgstr "সোর্স কোড"
 
-#: ui/app.slint:1015
+#: ui/app.slint:1068
 msgid "Check for updates"
 msgstr "আপডেট দেখুন"
 
-#: ui/app.slint:1071
+#: ui/app.slint:1124
 msgid "Undo"
 msgstr "পূর্বাবস্থায় ফেরান"
 

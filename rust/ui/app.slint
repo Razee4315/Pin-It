@@ -20,6 +20,7 @@ export struct PinRow {
     initial: string,
     tint: color,
     waiting: bool,   // a saved pin whose window isn't open yet
+    unsure: bool,    // ... or it is, but others look just like it
 }
 
 export struct PickItem {
@@ -109,16 +110,16 @@ component PinCard {
                             color: pin.waiting ? Theme.text-muted : Theme.text;
                         }
                         Text {
-                            text: pin.waiting ? @tr("Waiting for {}", pin.app) : pin.app;
+                            text: pin.unsure ? @tr("Several windows match. Choose yours") : pin.waiting ? @tr("Waiting for {}", pin.app) : pin.app;
                             horizontal-alignment: Locale.start;
                             overflow: elide;
                             font-size: Theme.tiny;
-                            color: Theme.text-muted;
+                            color: pin.unsure ? Theme.accent-hover : Theme.text-muted;
                         }
                     }
                     Hint {
                         hovered: hover && touch.mouse-x > self.x + parent.x && touch.mouse-x < self.x + parent.x + self.width && !touch.pressed;
-                        text: pin.title + "\n" + (pin.waiting ? @tr("Pinned again as soon as this window opens.") : @tr("Click to switch to this window."));
+                        text: pin.title + "\n" + (pin.unsure ? @tr("Several windows match. Choose yours") : pin.waiting ? @tr("Pinned again as soon as this window opens.") : @tr("Click to switch to this window."));
                     }
                 }
 
@@ -191,7 +192,9 @@ component PickRow {
     callback picked();
 
     height: 42px;
-    accessible-role: button;
+    accessible-role: list-item;
+    accessible-item-selectable: true;
+    accessible-item-selected: selected;
     accessible-label: (item.pinned ? @tr("Unpin {}", item.title) : @tr("Pin {}", item.title)) + Tr.list-separator() + item.app;
     accessible-action-default => { root.picked(); }
 
@@ -461,6 +464,7 @@ export component AppWindow inherits Window {
     in property <[string]> pin-keys;           // the pin and fade shortcuts, for the hints
     in property <[string]> fade-keys;
     in property <bool> pin-keys-taken;         // another app owns the pin shortcut
+    in property <bool> ask-about-restart;
     in property <bool> keys-taken;             // ... or any of them
     in-out property <bool> sound;
     in-out property <bool> notifications;
@@ -513,6 +517,7 @@ export component AppWindow inherits Window {
     callback row-hovered(int, bool);
     callback unpin-all();
     callback setting-changed(string, bool);
+    callback answer-restart(bool);
     callback open-settings();
     callback choose-language(int);
     callback open-shortcuts();
@@ -673,13 +678,14 @@ export component AppWindow inherits Window {
                             font-weight: 600;
                             color: Theme.text;
                         }
+                        // Without a working shortcut: the way that works.
                         Step {
                             number: "1";
-                            text: @tr("Click the window you want to keep in view");
+                            text: pin-keys.length > 0 ? @tr("Click the window you want to keep in view") : @tr("Click “Pin a window…” above");
                         }
                         Step {
                             number: "2";
-                            text: @tr("Press these keys to pin it, and again to unpin it");
+                            text: pin-keys.length > 0 ? @tr("Press these keys to pin it, and again to unpin it") : @tr("Choose the window you want to keep in view");
                             keys: pin-keys;
                         }
                         Step {
@@ -703,8 +709,55 @@ export component AppWindow inherits Window {
             }
         }
 
+        // Asked once, with the first pin
+        if ask-about-restart: Rectangle {
+            border-radius: 8px;
+            background: Theme.accent-soft;
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 6px;
+                VerticalLayout {
+                    layout-order: Locale.rtl ? 2 : 0;
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    Text {
+                        text: @tr("Bring your pins back after a restart?");
+                        horizontal-alignment: Locale.start;
+                        wrap: word-wrap;
+                        font-size: Theme.small;
+                        font-weight: 600;
+                        color: Theme.text;
+                        accessible-role: text;
+                    }
+                    Text {
+                        text: @tr("PinIt then starts with Windows, in the tray.");
+                        horizontal-alignment: Locale.start;
+                        wrap: word-wrap;
+                        font-size: Theme.tiny;
+                        color: Theme.text-muted;
+                    }
+                }
+                Button {
+                    layout-order: Locale.rtl ? 1 : 1;
+                    y: (parent.height - self.height) / 2;
+                    kind: ghost;
+                    text: @tr("No");
+                    reachable: !root.modal;
+                    clicked => { root.answer-restart(false); }
+                }
+                Button {
+                    layout-order: Locale.rtl ? 0 : 2;
+                    y: (parent.height - self.height) / 2;
+                    kind: primary;
+                    text: @tr("Yes");
+                    reachable: !root.modal;
+                    clicked => { root.answer-restart(true); }
+                }
+            }
+        }
+
         // How to pin without opening PinIt
-        if pins.length > 0 && !pin-keys-taken && pin-keys.length > 0: HorizontalLayout {
+        if pins.length > 0 && !ask-about-restart && !pin-keys-taken && pin-keys.length > 0: HorizontalLayout {
             alignment: center;
             spacing: 6px;
             Text {

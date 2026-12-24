@@ -16,6 +16,15 @@ fn opaque() -> i32 {
     255
 }
 
+/// Windows reuses window handles and process ids, but not together with the
+/// moment the process started.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct WindowId {
+    pub handle: isize,
+    pub process: u32,
+    pub started: u64,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SavedPin {
     #[serde(default)]
@@ -39,6 +48,19 @@ pub struct SavedPin {
     pub was_topmost: bool,
     #[serde(default = "yes")]
     pub was_click_through: bool,
+    /// The transparency the app itself had set: alpha, colour key, flags.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub own_layering: Option<(u8, u32, u32)>,
+    /// Exactly which window this is, for as long as its app runs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window: Option<WindowId>,
+    /// Another window of the app that wasn't pinned had the same title, so
+    /// app and title don't say which one this is.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shared_title: bool,
+    /// A window matches, but it may be the wrong one: the user has to choose.
+    #[serde(skip)]
+    pub unsure: bool,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -141,6 +163,8 @@ pub struct Settings {
     pub window: Option<Placement>,
     pub has_seen_tray_notice: bool,
     pub start_with_windows: bool,
+    /// The user has answered whether pins should come back after a restart.
+    pub asked_about_restart: bool,
     pub shortcuts: Shortcuts,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
@@ -156,6 +180,7 @@ impl Default for Settings {
             window: None,
             has_seen_tray_notice: false,
             start_with_windows: false,
+            asked_about_restart: false,
             shortcuts: Shortcuts::default(),
             extra: Map::new(),
         }
@@ -367,6 +392,17 @@ mod tests {
             serde_json::from_str(r#"{"process_name":"ApplicationFrameHost.exe","title":"Calculator"}"#).unwrap();
         assert!(old.matches("CalculatorApp.exe", "Calculator"));
         assert!(!old.matches("CalculatorApp.exe", "Clock"));
+    }
+
+    #[test]
+    fn a_window_is_remembered_exactly() {
+        let mut pin: SavedPin = serde_json::from_str(r#"{"process_name":"a.exe","title":"A"}"#).unwrap();
+        assert!(pin.window.is_none() && !pin.shared_title, "files from before 3.1");
+        pin.window = Some(WindowId { handle: 0x1234, process: 42, started: u64::MAX });
+        pin.own_layering = Some((204, 0, 2));
+        pin.shared_title = true;
+        let again: SavedPin = serde_json::from_value(serde_json::to_value(&pin).unwrap()).unwrap();
+        assert_eq!(again, pin);
     }
 
     #[test]
