@@ -116,23 +116,8 @@ fn main() {
     let start_hidden = std::env::args().any(|a| a == "--minimized");
 
     let ui = AppWindow::new().expect("could not create the PinIt window");
-    // Slint would pick a language from the regional format; PinIt follows the
-    // Windows display language (English when it has no translation for it).
-    let language = lang::choose();
-    match slint::select_bundled_translation(language.code) {
-        Ok(()) => {
-            ui.global::<Locale>().set_rtl(language.rtl);
-            // Segoe UI Variable came with Windows 11. Without it Windows 10
-            // would show PinIt in Arial.
-            let font = match language.font() {
-                "" if !win::is_windows_11() => "Segoe UI",
-                font => font,
-            };
-            ui.global::<Locale>().set_font(font.into());
-        }
-        Err(e) => logfile::warning!("Couldn't switch to language {:?}: {e}", language.code),
-    }
     let state = store::load();
+    apply_language(&ui, state.settings.language.as_deref());
     let app: Shared = Rc::new_cyclic(|me| RefCell::new(App {
         me: me.clone(),
         ui: ui.as_weak(),
@@ -165,6 +150,9 @@ fn main() {
         ui.set_sound(a.state.settings.enable_sound);
         ui.set_notifications(a.state.settings.show_notifications);
         ui.set_border(a.state.settings.show_border);
+        ui.set_language_names(key_model(lang::CHOICES.iter().map(|c| c.1.to_string()).collect()));
+        let chosen = a.state.settings.language.as_deref();
+        ui.set_language(lang::CHOICES.iter().position(|c| Some(c.0) == chosen).map_or(-1, |i| i as i32));
     }
     autostart::repair();
 
@@ -255,6 +243,7 @@ fn connect_ui(ui: &AppWindow, app: &Shared) {
     on!(on_unpin_all() => |a: &mut App| a.unpin_all());
     on!(on_toast_action() => |a: &mut App| a.undo());
     on!(on_setting_changed(name, on) => |a: &mut App| a.change_setting(name.as_str(), on));
+    on!(on_choose_language(i) => |a: &mut App| a.choose_language(i));
     on!(on_open_settings() => |a: &mut App| {
         // It can be changed outside PinIt, in Task Manager for one.
         if let Some(ui) = a.ui() {
@@ -381,6 +370,24 @@ fn tray_menu(app: &Shared, x: i32, y: i32) {
         }
         _ => {}
     });
+}
+
+/// Slint would pick a language from the regional format; PinIt follows the
+/// setting, or the Windows display language.
+fn apply_language(ui: &AppWindow, setting: Option<&str>) {
+    let language = lang::choose(setting);
+    if let Err(e) = slint::select_bundled_translation(language.code) {
+        logfile::warning!("Couldn't switch to language {:?}: {e}", language.code);
+        return;
+    }
+    // Segoe UI Variable came with Windows 11. Without it Windows 10 would show
+    // PinIt in Arial.
+    let font = match language.font() {
+        "" if !win::is_windows_11() => "Segoe UI",
+        font => font,
+    };
+    ui.global::<Locale>().set_rtl(language.rtl);
+    ui.global::<Locale>().set_font(font.into());
 }
 
 /// Let go of every hotkey, so all keys reach the shortcut editor.
@@ -764,6 +771,19 @@ impl App {
             _ => {}
         }
         self.save_now();
+    }
+
+    /// An index into `lang::CHOICES`, or -1 for the Windows language.
+    fn choose_language(&mut self, i: i32) {
+        let Some(ui) = self.ui() else { return };
+        let choice = usize::try_from(i).ok().and_then(|i| lang::CHOICES.get(i));
+        self.state.settings.language = choice.map(|c| c.0.to_string());
+        apply_language(&ui, self.state.settings.language.as_deref());
+        ui.set_language(i);
+        self.save_now();
+        // Texts that Rust filled in; the rest of the window follows by itself.
+        self.refresh_shortcut_views();
+        self.refresh_status();
     }
 
     fn update_borders(&self) {

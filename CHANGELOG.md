@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   with the magnifier on its row.
 - Click a row to switch to its window.
 - The empty list explains how to pin, unpin and fade, with your own keys.
+- Choose PinIt's language in Settings; it changes at once. By default PinIt uses
+  the Windows display language.
 - Tooltips on every icon, and the full title on every row.
 - Apps go by their names ("Google Chrome", not "chrome.exe").
 - Pick a window with the arrow keys and Enter. Esc closes any panel.

@@ -65,135 +65,151 @@ msgstr "Выкл."
 msgid "In use by another app"
 msgstr "Занято другим приложением"
 
-#: ui/app.slint:530
+#: ui/app.slint:591
 msgid "Shortcuts: another app uses some of the keys"
 msgstr "Сочетания клавиш: некоторые заняты другим приложением"
 
-#: ui/app.slint:530 ui/app.slint:746
+#: ui/app.slint:591 ui/app.slint:807
 msgid "Shortcuts"
 msgstr "Сочетания клавиш"
 
-#: ui/app.slint:549 ui/app.slint:826
+#: ui/app.slint:610 ui/app.slint:887
 msgid "Settings"
 msgstr "Параметры"
 
-#: ui/app.slint:558 ui/strings.slint:36
+#: ui/app.slint:619 ui/strings.slint:36
 msgid "Pin a window…"
 msgstr "Закрепить окно…"
 
-#: ui/app.slint:571
+#: ui/app.slint:632
 msgid "PINNED"
 msgstr "ЗАКРЕПЛЁННЫЕ"
 
-#: ui/app.slint:571
+#: ui/app.slint:632
 msgid "PINNED · {}"
 msgstr "ЗАКРЕПЛЁННЫЕ · {}"
 
-#: ui/app.slint:579 ui/strings.slint:37
+#: ui/app.slint:640 ui/strings.slint:37
 msgid "Unpin all"
 msgstr "Открепить все"
 
-#: ui/app.slint:609
+#: ui/app.slint:670
 msgid "Keep any window on top"
 msgstr "Держите любое окно поверх остальных"
 
-#: ui/app.slint:617
+#: ui/app.slint:678
 msgid "Click the window you want to keep in view"
 msgstr "Щёлкните окно, которое должно быть на виду"
 
-#: ui/app.slint:621
+#: ui/app.slint:682
 msgid "Press these keys to pin it, and again to unpin it"
 msgstr "Нажмите эти клавиши, чтобы закрепить его, и ещё раз, чтобы открепить"
 
-#: ui/app.slint:626
+#: ui/app.slint:687
 msgid "Fade a pinned window to see behind it"
 msgstr "Сделайте закреплённое окно прозрачнее, чтобы видеть, что за ним"
 
-#: ui/app.slint:651
+#: ui/app.slint:712
 msgid "Pin the window you're in:"
 msgstr "Закрепить активное окно:"
 
-#: ui/app.slint:670
+#: ui/app.slint:731
 msgid "Another app uses the keys for pinning."
 msgstr "Клавиши закрепления заняты другим приложением."
 
-#: ui/app.slint:681
+#: ui/app.slint:742
 msgid "Change keys"
 msgstr "Изменить клавиши"
 
-#: ui/app.slint:692
+#: ui/app.slint:753
 msgid "Pin a window"
 msgstr "Закрепить окно"
 
-#: ui/app.slint:692
+#: ui/app.slint:753
 msgid "Which window is “{}”?"
 msgstr "Какое окно — «{}»?"
 
-#: ui/app.slint:705
+#: ui/app.slint:766
 msgid "Search windows"
 msgstr "Поиск окон"
 
-#: ui/app.slint:721
+#: ui/app.slint:782
 msgid "No windows to pin. Open an app and try again."
 msgstr "Нет окон для закрепления. Откройте приложение и повторите попытку."
 
-#: ui/app.slint:721
+#: ui/app.slint:782
 msgid "No window matches “{}”."
 msgstr "Нет окон, соответствующих «{}»."
 
-#: ui/app.slint:754
+#: ui/app.slint:815
 msgid "Esc keeps the old keys. Backspace turns the shortcut off."
 msgstr "Esc оставляет прежние клавиши. Backspace отключает сочетание."
 
-#: ui/app.slint:754
+#: ui/app.slint:815
 msgid "Click a shortcut, then press the keys you want."
 msgstr "Щёлкните сочетание и нажмите нужные клавиши."
 
-#: ui/app.slint:793
+#: ui/app.slint:854
 msgid "Defaults"
 msgstr "По умолчанию"
 
-#: ui/app.slint:833
+#: ui/app.slint:894
 msgid "Show a border around pinned windows"
 msgstr "Показывать рамку вокруг закреплённых окон"
 
-#: ui/app.slint:838
+#: ui/app.slint:899
 msgid "Play a sound when pinning"
 msgstr "Звук при закреплении"
 
-#: ui/app.slint:843
+#: ui/app.slint:904
 msgid "Show a notification when pinning"
 msgstr "Уведомление при закреплении"
 
-#: ui/app.slint:848
+#: ui/app.slint:909
 msgid "Start PinIt with Windows"
 msgstr "Запускать PinIt вместе с Windows"
 
-#: ui/app.slint:860
+#: ui/app.slint:919
+msgid "Language: same as Windows"
+msgstr "Язык: как в Windows"
+
+#: ui/app.slint:919
+msgid "Language: {}"
+msgstr "Язык: {}"
+
+#: ui/app.slint:930
 msgid "About PinIt"
 msgstr "О программе PinIt"
 
-#: ui/app.slint:872
+#: ui/app.slint:942
+msgid "Language"
+msgstr "Язык"
+
+#: ui/app.slint:953
+msgid "Same as Windows"
+msgstr "Как в Windows"
+
+#: ui/app.slint:969
 msgid "About"
 msgstr "О программе"
 
-#: ui/app.slint:896
+#: ui/app.slint:993
 msgid "by {} · Apache-2.0"
 msgstr "Автор: {} · Apache-2.0"
 
-#: ui/app.slint:908
+#: ui/app.slint:1005
 msgid "Website"
 msgstr "Веб-сайт"
 
-#: ui/app.slint:913
+#: ui/app.slint:1010
 msgid "Source code"
 msgstr "Исходный код"
 
-#: ui/app.slint:918
+#: ui/app.slint:1015
 msgid "Check for updates"
 msgstr "Проверить обновления"
 
-#: ui/app.slint:971
+#: ui/app.slint:1071
 msgid "Undo"
 msgstr "Отменить"
 

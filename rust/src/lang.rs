@@ -1,6 +1,7 @@
 //! The UI language: the first of the user's Windows display languages that
-//! PinIt has a translation for (rust/lang/), else English. PINIT_LANG
-//! (e.g. "ar" or "zh-CN") overrides it, for testing a translation.
+//! PinIt has a translation for (rust/lang/), else English, unless the user
+//! chose one in Settings. PINIT_LANG (e.g. "ar" or "zh-CN") overrides both, for
+//! testing a translation.
 
 /// Bundled translations: the folder name under rust/lang/ and whether the
 /// language is written right to left.
@@ -35,9 +36,27 @@ impl Language {
     }
 }
 
-pub fn choose() -> Language {
-    let wanted: Vec<String> = match std::env::var("PINIT_LANG") {
-        Ok(v) if !v.trim().is_empty() => vec![v],
+/// What the language list in Settings offers after "Same as Windows": the
+/// setting's value and the language's own name, so that people find theirs
+/// whatever language PinIt is in.
+pub const CHOICES: [(&str, &str); 10] = [
+    ("en", "English"),
+    ("es", "Español"),
+    ("fr", "Français"),
+    ("pt_BR", "Português (Brasil)"),
+    ("ru", "Русский"),
+    ("zh_CN", "简体中文"),
+    ("hi", "हिन्दी"),
+    ("bn", "বাংলা"),
+    ("ur", "اردو"),
+    ("ar", "العربية"),
+];
+
+/// `setting`: the language chosen in Settings, if any.
+pub fn choose(setting: Option<&str>) -> Language {
+    let wanted: Vec<String> = match (std::env::var("PINIT_LANG"), setting) {
+        (Ok(v), _) if !v.trim().is_empty() => vec![v],
+        (_, Some(code)) => vec![code.to_string()],
         _ => preferred_ui_languages(),
     };
     pick(&wanted)
@@ -178,6 +197,16 @@ mod tests {
             let ids = msgids(root.join(format!("lang/{code}/LC_MESSAGES/pinit.po")));
             assert_eq!(ids.iter().map(|(id, _)| id.clone()).collect::<Vec<_>>(), template, "{code}");
             assert_eq!(ids.iter().find(|(_, translated)| !translated), None, "{code}");
+        }
+    }
+
+    #[test]
+    fn every_language_can_be_chosen() {
+        for (code, _) in CHOICES {
+            assert_eq!(pick(&[code.to_string()]).code, if code == "en" { "" } else { code });
+        }
+        for (code, _) in LANGUAGES {
+            assert!(CHOICES.iter().any(|c| c.0 == code), "{code} is missing from Settings");
         }
     }
 

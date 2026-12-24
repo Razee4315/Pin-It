@@ -134,6 +134,9 @@ pub struct Settings {
     pub show_notifications: bool,
     /// Keep a thin border around every pinned window.
     pub show_border: bool,
+    /// "en", "zh_CN"...; none follows the Windows display language.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window: Option<Placement>,
     pub has_seen_tray_notice: bool,
@@ -149,6 +152,7 @@ impl Default for Settings {
             enable_sound: true,
             show_notifications: false,
             show_border: true,
+            language: None,
             window: None,
             has_seen_tray_notice: false,
             start_with_windows: false,
