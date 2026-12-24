@@ -17,7 +17,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green?style=flat-square" alt="License: Apache 2.0"></a>
 </p>
 
-Press `Win+Ctrl+T` and the focused window stays on top of everything else. Slide its opacity down to see through it. Restart your PC and PinIt re-pins it automatically. A single-purpose alternative to installing a whole utility suite, written in Rust with a [Slint](https://slint.dev) interface and talking directly to the Windows API.
+Press `Win+Ctrl+T` and the focused window stays on top of everything else. Slide its opacity down to see through it. Let PinIt start with Windows and your pins come back after a restart. A single-purpose alternative to installing a whole utility suite, written in Rust with a [Slint](https://slint.dev) interface and talking directly to the Windows API.
 
 <p align="center">
   <img src="docs/assets/pin-it-demo.gif" width="720" alt="PinIt in action: pinning a Notepad window always on top with Win+Ctrl+T, then fading its opacity to see through it">
@@ -38,13 +38,17 @@ Press `Win+Ctrl+T` and the focused window stays on top of everything else. Slide
 
 ## Features
 
-- **Global hotkey pinning** — `Win+Ctrl+T` pins/unpins the focused window, with a brief outline around it so you see it happen. No clicking through menus.
+- **Global hotkey pinning** — `Win+Ctrl+T` pins/unpins the focused window and says so right on it. No clicking through menus.
+- **See what's pinned** — a thin border marks every pinned window for as long as it is pinned. Prefer without? Switch it off in Settings.
 - **Per-window transparency** — make any pinned window see-through with `Win+Ctrl+=` / `Win+Ctrl+-` or a slider. Great for reference docs, video calls, or notes over your work.
-- **Pins survive restarts** — PinIt remembers what you pinned (and its opacity). After a restart it pins each window again as soon as that window is open.
+- **Pins survive restarts** — PinIt remembers what you pinned (and its opacity). Let it start with Windows (it asks with your first pin) and it pins each window again as soon as that window is open.
 - **Windows 11 topmost re-enforcement** — Win11's compositor sometimes strips the always-on-top flag; PinIt re-applies it automatically.
+- **Your keys** — click a shortcut and press the keys you want. PinIt tells you when another app already has them.
+- **Undo** — unpinned the wrong window, or all of them? One click brings them back as they were.
 - **Click-through** — let mouse clicks pass through a faded window to whatever is behind it.
 - **System tray app** — closes to the tray and stays out of your way; the tray menu lists your pinned windows. Optional start-with-Windows.
 - **Light and dark** — follows your Windows colour mode.
+- **Speaks your language**: English, 简体中文, Español, Français, Português (Brasil), Русский, हिन्दी, বাংলা, العربية and اردو, picked from your Windows display language. Arabic and Urdu are laid out right to left.
 - **Tiny and fast** — a single 9.5 MB exe in Rust, talking directly to the Windows API. About 6 MB of private memory, instant response.
 
 ## Keyboard Shortcuts
@@ -58,20 +62,20 @@ Press `Win+Ctrl+T` and the focused window stays on top of everything else. Slide
 
 ## How PinIt compares
 
-PowerToys is great when you want twenty utilities. PinIt is for when you want exactly one, done properly:
+All three are free and pin a window with a shortcut. This is where they differ:
 
 | Feature | **PinIt** | PowerToys <sub>Always On Top module</sub> | DeskPins <sub>classic freeware</sub> |
 |---|:---:|:---:|:---:|
-| Price | ✅ Free | ✅ Free | ✅ Free |
-| Single-purpose, lightweight | ✅ **Yes** | ❌ Full utility suite | ✅ Yes |
-| Global hotkey to pin | ✅ `Win+Ctrl+T` | ✅ Yes | ✅ Yes |
-| True per-window transparency | ✅ **20 to 100%** | ❌ No ¹ | ❌ No |
-| Pins persist across restarts | ✅ **Automatic** | ❌ Forgets on reboot | ❌ No |
-| Actively maintained | ✅ Yes | ✅ Yes | ❌ Last release 2018 |
+| What you install | One small app that only pins | A suite of many utilities | One small app that only pins |
+| Brings your pinned windows back after a restart | ✅ **Yes, with their opacity** ¹ | Not documented | Automatic pinning by wildcard rules you write |
+| Fade a pinned window | ✅ 20 to 100%, keys or slider | ✅ Keys, since 0.98 ² | Not documented |
+| Let clicks go through a pinned window | ✅ **Yes** | Not documented | Not documented |
+| Latest version | Actively maintained | Actively maintained | 1.32, from 2015 |
 
-> **The short version:** if pinning is all you need, PinIt is the smallest tool that does all of it, and the only one that remembers your pins after a reboot.
+> **The short version:** PowerToys is great when you want its other utilities too. PinIt is for when you only want pinning, and want your windows, their opacity and click-through to come back after a restart.
 
-¹ PowerToys' "Opacity" setting changes the highlight *border* around pinned windows, not the window content itself. True window transparency is a long-standing open feature request ([#26049](https://github.com/microsoft/PowerToys/issues/26049)).
+¹ With "Start PinIt with Windows" on, which PinIt offers with your first pin.<br>
+² [PowerToys 0.98 release notes](https://github.com/microsoft/PowerToys/releases/tag/v0.98.0). "Not documented" means the tool's own pages don't mention it ([PowerToys](https://learn.microsoft.com/en-us/windows/powertoys/always-on-top), [DeskPins](https://efotinis.neocities.org/deskpins/)), checked in December 2026. PowerToys uses `Win+Ctrl+T` for pinning too; if both run, PinIt tells you and lets you pick other keys.
 
 ## FAQ
 
@@ -89,7 +93,7 @@ Yes — pin a window with PinIt, then press `Win+Ctrl+-` to fade it (down to 20%
 
 ### Do my pinned windows stay on top after I restart?
 
-Yes. PinIt saves your pins (app, window title and opacity) to `%LOCALAPPDATA%\PinIt`. After a restart, each saved window is pinned again as soon as it is open with the same title — windows that aren't open yet are listed as "Waiting" in PinIt until they are. Quitting PinIt yourself (tray → Quit) unpins everything and clears the list. Neither PowerToys nor DeskPins remembers pins at all.
+Yes, if PinIt starts with Windows: it offers that with your first pin, and the switch is in Settings. PinIt saves your pins (app, window title and opacity) to `%LOCALAPPDATA%\PinIt`. After a restart, each saved window is pinned again as soon as it is open with the same title (marks like the `*` for unsaved changes don't matter). Windows that aren't open yet are listed as "Waiting" in PinIt. If a title has changed, or several windows have the same one, PinIt doesn't guess: use the magnifier on that row to choose the window yourself. Quitting PinIt yourself (tray → Quit) unpins everything and clears the list.
 
 ### Does it work with apps running as administrator?
 

@@ -170,7 +170,14 @@ pub fn create(handler: impl Fn(Event) + 'static) -> Hwnd {
         )
         .expect("could not create PinIt's helper window");
         HOST.with(|h| *h.borrow_mut() = hwnd);
-        TASKBAR_CREATED.with(|t| *t.borrow_mut() = RegisterWindowMessageW(w!("TaskbarCreated")));
+        let taskbar_created = RegisterWindowMessageW(w!("TaskbarCreated"));
+        TASKBAR_CREATED.with(|t| *t.borrow_mut() = taskbar_created);
+        // When PinIt runs as administrator (to pin windows that do), Windows
+        // drops messages from ordinary processes unless told otherwise:
+        // Explorer's "the taskbar is back" and a second launch's "show".
+        for msg in [taskbar_created, WM_SHOW_REQUEST] {
+            let _ = ChangeWindowMessageFilterEx(hwnd, msg, MSGFLT_ALLOW, None);
+        }
         hwnd.0 as Hwnd
     }
 }
@@ -203,7 +210,8 @@ unsafe extern "system" fn on_foreground(_: HWINEVENTHOOK, _: u32, _: HWND, _: i3
 
 /// Hear about every foreground change while windows are pinned. Out of
 /// context: nothing is injected into other apps; Windows queues the event to
-/// this thread.
+/// this thread. PinIt's own window counts too: it must know when it comes
+/// to the front.
 pub fn watch_foreground(on: bool) {
     HOOK.with(|hook| {
         let mut hook = hook.borrow_mut();
@@ -216,7 +224,7 @@ pub fn watch_foreground(on: bool) {
                     Some(on_foreground),
                     0,
                     0,
-                    WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
+                    WINEVENT_OUTOFCONTEXT,
                 );
                 if !h.is_invalid() {
                     *hook = Some(h);
@@ -320,8 +328,9 @@ pub enum MenuItem {
 }
 
 /// Show a native popup menu at (x, y); returns the chosen command id.
-/// Blocks in a modal loop until the menu closes.
-pub fn popup_menu(items: &[MenuItem], x: i32, y: i32, default_id: u32) -> Option<u32> {
+/// Blocks in a modal loop until the menu closes. `rtl` lays it out right to
+/// left, for Arabic and Urdu.
+pub fn popup_menu(items: &[MenuItem], x: i32, y: i32, default_id: u32, rtl: bool) -> Option<u32> {
     unsafe {
         let menu = CreatePopupMenu().ok()?;
         for item in items {
@@ -346,9 +355,13 @@ pub fn popup_menu(items: &[MenuItem], x: i32, y: i32, default_id: u32) -> Option
         let _ = SetMenuDefaultItem(menu, default_id, 0);
         // Without this the menu won't close when the user clicks elsewhere.
         let _ = SetForegroundWindow(host());
+        let mut flags = TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON | TPM_BOTTOMALIGN;
+        if rtl {
+            flags |= TPM_LAYOUTRTL;
+        }
         let chosen = TrackPopupMenuEx(
             menu,
-            (TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON | TPM_BOTTOMALIGN).0,
+            flags.0,
             x,
             y,
             host(),

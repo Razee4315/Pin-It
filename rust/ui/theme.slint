@@ -3,6 +3,7 @@
 // once, by role. Text/background pairs keep at least 4.5:1 contrast.
 
 import { Palette } from "std-widgets.slint";
+import { Locale } from "strings.slint";
 
 export global Theme {
     out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
@@ -33,19 +34,17 @@ export global Theme {
     // States
     out property <color> danger: dark ? #f0a58c : #a8432b;
     out property <color> danger-soft: dark ? #f0a58c24 : #a8432b17;
-    out property <color> warning-bg: dark ? #4a3a17 : #fbefd5;
-    out property <color> warning-border: dark ? #7a6124 : #e2c27d;
-    out property <color> warning-text: dark ? #f5deb0 : #5c4307;
     out property <color> toast-bg: dark ? #f3efe8 : #26221e;
     out property <color> toast-text: dark ? #1c1a17 : #f7f5f0;
+    out property <color> toast-action: dark ? #82552f : #e8bd8c;
     out property <color> shadow: dark ? #00000066 : #3a2a1a1c;
 
     // Type
-    out property <string> font: "Segoe UI Variable Text";
-    out property <string> display-font: "Segoe UI Variable Display";
-    out property <length> body: 12px;
-    out property <length> small: 11px;
-    out property <length> tiny: 10px;
+    out property <string> font: Locale.font != "" ? Locale.font : "Segoe UI Variable Text";
+    out property <string> display-font: Locale.font != "" ? Locale.font : "Segoe UI Variable Display";
+    out property <length> body: 13px;
+    out property <length> small: 12px;
+    out property <length> tiny: 11px;
 
     // Motion (zero when the user turned Windows animations off)
     in property <bool> animations: true;
@@ -63,7 +62,5 @@ export global Icons {
     out property <string> pin: "M9 3.5h6M10 3.5v5.5l-3.5 4h11L14 9V3.5M12 13v7.5";
     out property <string> check: "M5 12.5l4.5 4.5L19 7.5";
     out property <string> info: "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17zM12 11v5M12 8h.01";
-    out property <string> warning: "M12 4l9 15.5H3zM12 10v4.5M12 17h.01";
     out property <string> settings: "M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9M15 5v5M9 14v5";
-    out property <string> clock: "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17zM12 7.5V12l3 2";
 }
