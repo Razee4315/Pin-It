@@ -12,6 +12,8 @@
 - Installer size: about 6 MB (Inno Setup); a portable ZIP is also available
 - Tech: Rust with a Slint interface, a single exe talking directly to the Win32 API
 - Pins persist across restarts (saved to %LOCALAPPDATA%/PinIt); a saved pin is re-applied when its window is opened again with the same title
+- A thin border marks every pinned window (can be switched off)
+- Languages: English, Simplified Chinese, Spanish, French, Brazilian Portuguese, Russian, Hindi, Bengali, Arabic, Urdu
 - Re-enforces the topmost flag on Windows 11, where the DWM compositor can strip it
 
 ## How to keep a window always on top in Windows 11 or 10

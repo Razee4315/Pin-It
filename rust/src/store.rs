@@ -22,6 +22,9 @@ pub struct SavedPin {
     pub process_name: String,
     #[serde(default)]
     pub title: String,
+    /// The app's display name ("Notepad"), shown while the pin is waiting.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub app: String,
     /// 8-bit alpha (0-255), as the first Rust build wrote it.
     #[serde(default = "opaque")]
     pub opacity: i32,
@@ -45,7 +48,39 @@ impl SavedPin {
     /// title. Matching on the app alone pinned whichever of its windows came
     /// first.
     pub fn matches(&self, process: &str, title: &str) -> bool {
-        !self.title.is_empty() && self.title == title && self.process_name.eq_ignore_ascii_case(process)
+        !self.title.is_empty() && title_key(&self.title) == title_key(title) && same_app(&self.process_name, process)
+    }
+}
+
+/// Store apps are hosted by ApplicationFrameHost.exe. PinIt looks up the app
+/// behind the frame, but can't while the app is suspended (and versions before
+/// 3.1 never did), so the host's name stands for any app.
+fn same_app(a: &str, b: &str) -> bool {
+    const FRAME_HOST: &str = "ApplicationFrameHost.exe";
+    a.eq_ignore_ascii_case(b) || a.eq_ignore_ascii_case(FRAME_HOST) || b.eq_ignore_ascii_case(FRAME_HOST)
+}
+
+/// The part of a title that names the document. Apps put short-lived marks in
+/// front of it: "*Untitled - Notepad" and "● main.rs" have unsaved changes,
+/// "(3) Inbox" has three unread messages. A pin saved with such a mark must
+/// still find its window once the mark is gone.
+pub fn title_key(title: &str) -> &str {
+    let mut t = title.trim();
+    loop {
+        let mut rest = t.trim_start_matches(['*', '●', '•', '◦']).trim_start();
+        if let Some((count, after)) = rest.strip_prefix('(').and_then(|r| r.split_once(')'))
+            && !count.is_empty()
+            && count.chars().all(|c| c.is_ascii_digit() || c == '+')
+        {
+            rest = after.trim_start();
+        }
+        if rest.is_empty() {
+            return t; // nothing but marks: they are the title
+        }
+        if rest == t {
+            return t;
+        }
+        t = rest;
     }
 }
 
@@ -72,11 +107,35 @@ impl Default for Shortcuts {
     }
 }
 
+impl Shortcuts {
+    /// The keys of every action: pin, opacity up, opacity down, show window.
+    pub fn all(&self) -> [&String; 4] {
+        [&self.toggle_pin, &self.opacity_up, &self.opacity_down, &self.toggle_window]
+    }
+
+    pub fn all_mut(&mut self) -> [&mut String; 4] {
+        [&mut self.toggle_pin, &mut self.opacity_up, &mut self.opacity_down, &mut self.toggle_window]
+    }
+}
+
+/// Where the PinIt window was: position in physical pixels, size in logical.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Placement {
+    pub x: i32,
+    pub y: i32,
+    pub width: f32,
+    pub height: f32,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     pub enable_sound: bool,
     pub show_notifications: bool,
+    /// Keep a thin border around every pinned window.
+    pub show_border: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window: Option<Placement>,
     pub has_seen_tray_notice: bool,
     pub start_with_windows: bool,
     pub shortcuts: Shortcuts,
@@ -89,6 +148,8 @@ impl Default for Settings {
         Settings {
             enable_sound: true,
             show_notifications: false,
+            show_border: true,
+            window: None,
             has_seen_tray_notice: false,
             start_with_windows: false,
             shortcuts: Shortcuts::default(),
@@ -150,27 +211,87 @@ fn file() -> PathBuf {
 
 pub fn load() -> State {
     let path = file();
-    let Ok(bytes) = std::fs::read(&path) else { return State::default() };
-    match serde_json::from_slice(&bytes) {
-        Ok(state) => state,
-        Err(e) => {
-            // Keep the broken file for a look later: the next save would
-            // otherwise overwrite whatever could still be recovered from it.
-            crate::logfile::warning!("pinned.json is corrupt ({e}); backing it up to pinned.json.corrupt");
-            let _ = std::fs::rename(&path, data_dir().join("pinned.json.corrupt"));
-            State::default()
+    // At login a virus scanner or a backup tool can hold the file for a
+    // moment. Starting without the pins would then save an empty list over
+    // them, so try for a little while first.
+    let mut read = std::fs::read(&path);
+    for _ in 0..10 {
+        match &read {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                std::thread::sleep(std::time::Duration::from_millis(100));
+                read = std::fs::read(&path);
+            }
+            _ => break,
         }
     }
+    let bytes = match read {
+        Ok(bytes) => bytes,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return State::default(),
+        Err(e) => {
+            crate::logfile::warning!("Could not read pinned.json ({e}); keeping it as pinned.json.unread");
+            let _ = std::fs::rename(&path, data_dir().join("pinned.json.unread"));
+            return State::default();
+        }
+    };
+    let (state, damaged) = parse(&bytes);
+    if let Some(why) = damaged {
+        // Keep the broken file for a look later: the next save would
+        // otherwise overwrite whatever could still be recovered from it.
+        crate::logfile::warning!("pinned.json is damaged ({why}); a copy is in pinned.json.corrupt");
+        let _ = std::fs::copy(&path, data_dir().join("pinned.json.corrupt"));
+    }
+    state
+}
+
+/// Read as much of the file as makes sense, and say what was wrong with the
+/// rest: one bad setting must not cost the user their pins, or the reverse.
+fn parse(bytes: &[u8]) -> (State, Option<String>) {
+    // Editors such as older Notepads save UTF-8 with a byte order mark.
+    let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
+    let error = match serde_json::from_slice(bytes) {
+        Ok(state) => return (state, None),
+        Err(e) => e.to_string(),
+    };
+    let mut state = State::default();
+    if let Ok(Value::Object(mut map)) = serde_json::from_slice(bytes) {
+        if let Some(pins) = map.remove("pins") {
+            state.pins = pin_map::deserialize(pins).unwrap_or_default();
+        }
+        if let Some(Value::Object(settings)) = map.remove("settings") {
+            // Add the settings one at a time, leaving out those that don't fit.
+            let mut good = Map::new();
+            for (key, value) in settings {
+                let mut attempt = good.clone();
+                attempt.insert(key, value);
+                if serde_json::from_value::<Settings>(Value::Object(attempt.clone())).is_ok() {
+                    good = attempt;
+                }
+            }
+            state.settings = serde_json::from_value(Value::Object(good)).unwrap_or_default();
+        }
+        state.extra = map;
+    }
+    (state, Some(error))
 }
 
 /// Write via a temporary file and rename, so a crash or power cut mid-write
 /// can't leave a half-written pinned.json.
 pub fn save(state: &State) {
+    use std::io::Write;
     let dir = data_dir();
     let _ = std::fs::create_dir_all(&dir);
     let Ok(json) = serde_json::to_vec_pretty(state) else { return };
+    if std::fs::read(file()).is_ok_and(|old| old == json) {
+        return;
+    }
     let tmp = dir.join("pinned.json.tmp");
-    if let Err(e) = std::fs::write(&tmp, json).and_then(|()| std::fs::rename(&tmp, file())) {
+    let written = std::fs::File::create(&tmp)
+        .and_then(|mut f| {
+            f.write_all(&json)?;
+            f.sync_all() // on disk before the rename makes it the real one
+        })
+        .and_then(|()| std::fs::rename(&tmp, file()));
+    if let Err(e) = written {
         crate::logfile::warning!("Could not save {}: {e}", file().display());
     }
 }
@@ -219,5 +340,44 @@ mod tests {
         assert!(pin.matches("code.exe", "x"));
         assert!(!pin.matches("code.exe", "y"));
         assert!(!pin.matches("other.exe", "x"));
+    }
+
+    #[test]
+    fn short_lived_title_marks_do_not_matter() {
+        assert_eq!(title_key("*Untitled - Notepad"), "Untitled - Notepad");
+        assert_eq!(title_key("● main.rs - Code"), "main.rs - Code");
+        assert_eq!(title_key("(3) Inbox"), "Inbox");
+        assert_eq!(title_key("(12+) * Chat"), "Chat");
+        // Not marks: these are part of the name.
+        assert_eq!(title_key("(draft) Plan"), "(draft) Plan");
+        assert_eq!(title_key("***"), "***");
+        assert_eq!(title_key("(1)"), "(1)");
+        let pin: SavedPin = serde_json::from_str(r#"{"process_name":"notepad.exe","title":"*a - Notepad"}"#).unwrap();
+        assert!(pin.matches("notepad.exe", "a - Notepad"));
+        assert!(!pin.matches("notepad.exe", "b - Notepad"));
+    }
+
+    #[test]
+    fn store_apps_match_through_their_frame_host() {
+        let old: SavedPin =
+            serde_json::from_str(r#"{"process_name":"ApplicationFrameHost.exe","title":"Calculator"}"#).unwrap();
+        assert!(old.matches("CalculatorApp.exe", "Calculator"));
+        assert!(!old.matches("CalculatorApp.exe", "Clock"));
+    }
+
+    #[test]
+    fn one_bad_value_does_not_cost_the_rest() {
+        let json = r#"{"pins": {"a.exe:0": {"process_name": "a.exe", "title": "A"}, "b.exe:1": 5},
+                       "settings": {"enable_sound": "loud", "show_notifications": true}}"#;
+        let (state, damaged) = parse(json.as_bytes());
+        assert!(damaged.is_some());
+        assert_eq!(state.pins.len(), 1);
+        assert!(state.settings.show_notifications);
+        assert!(state.settings.enable_sound, "the unreadable setting falls back to its default");
+
+        let (state, damaged) = parse(b"half a fi");
+        assert!(damaged.is_some() && state.pins.is_empty());
+        let (_, damaged) = parse(b"\xef\xbb\xbf{}");
+        assert!(damaged.is_none());
     }
 }

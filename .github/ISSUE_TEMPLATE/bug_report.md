@@ -17,7 +17,7 @@ What you expected to happen.
 
 **Environment**
 - Windows version: (e.g. Windows 11 23H2)
-- PinIt version: (About, at the bottom of the PinIt window)
+- PinIt version: (Settings → About PinIt)
 
 **Logs**
 If possible, attach `%LOCALAPPDATA%\PinIt\pinit.log`.

@@ -11,16 +11,20 @@ use windows::Win32::Graphics::Dwm::{
     DWMWA_EXTENDED_FRAME_BOUNDS, DWMWA_USE_IMMERSIVE_DARK_MODE,
 };
 use windows::Win32::Graphics::Gdi::{
-    CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, SelectObject, BITMAPINFO,
-    BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS,
+    CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetMonitorInfoW, MonitorFromPoint, MonitorFromWindow,
+    SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, MONITORINFO, MONITOR_DEFAULTTONEAREST,
+    MONITOR_DEFAULTTONULL,
 };
 use windows::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
 use windows::Win32::System::Threading::{
     GetCurrentProcessId, OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
     PROCESS_QUERY_LIMITED_INFORMATION,
 };
+use windows::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW};
+use windows::Win32::UI::Input::KeyboardAndMouse::GetKeyState;
+use windows::Win32::UI::Shell::{SHGetFileInfoW, SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON};
 use windows::Win32::UI::WindowsAndMessaging::*;
-use windows::core::{BOOL, PCWSTR, PWSTR};
+use windows::core::{w, BOOL, HSTRING, PCWSTR, PWSTR};
 
 /// A window handle as a plain number, so it can be stored, compared, hashed
 /// and sent across threads.
@@ -55,14 +59,25 @@ pub fn window_title(hwnd: Hwnd) -> String {
     }
 }
 
-/// "notepad.exe" — the file name of the process that owns the window.
-pub fn process_name(hwnd: Hwnd) -> String {
+pub fn process_id(hwnd: Hwnd) -> u32 {
+    let mut pid = 0u32;
+    unsafe { GetWindowThreadProcessId(h(hwnd), Some(&mut pid)) };
+    pid
+}
+
+/// Full path of the exe behind the window. A Store app's window belongs to
+/// ApplicationFrameHost.exe; the app itself owns the CoreWindow inside it.
+pub fn process_path(hwnd: Hwnd) -> String {
+    let mut pid = process_id(hwnd);
+    if class_name(hwnd) == "ApplicationFrameWindow"
+        && let Ok(core) = unsafe { FindWindowExW(Some(h(hwnd)), None, w!("Windows.UI.Core.CoreWindow"), None) }
+    {
+        pid = process_id(core.0 as Hwnd);
+    }
+    if pid == 0 {
+        return String::new();
+    }
     unsafe {
-        let mut pid = 0u32;
-        GetWindowThreadProcessId(h(hwnd), Some(&mut pid));
-        if pid == 0 {
-            return String::new();
-        }
         let Ok(proc) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) else {
             return String::new();
         };
@@ -73,12 +88,79 @@ pub fn process_name(hwnd: Hwnd) -> String {
         if ok.is_err() {
             return String::new();
         }
-        let full = String::from_utf16_lossy(&buf[..size as usize]);
-        match full.rfind('\\') {
-            Some(i) => full[i + 1..].to_string(),
-            None => full,
-        }
+        String::from_utf16_lossy(&buf[..size as usize])
     }
+}
+
+/// "notepad.exe" from its full path.
+pub fn file_name(path: &str) -> String {
+    path.rsplit('\\').next().unwrap_or(path).to_string()
+}
+
+/// "notepad.exe" — the file name of the process that owns the window.
+pub fn process_name(hwnd: Hwnd) -> String {
+    file_name(&process_path(hwnd))
+}
+
+/// What people call the app: "Google Chrome", not "chrome.exe". This is the
+/// description in the exe's properties, or the file name without ".exe".
+pub fn app_name(path: &str) -> String {
+    thread_local! {
+        static NAMES: std::cell::RefCell<std::collections::HashMap<String, String>> = Default::default();
+    }
+    if path.is_empty() {
+        return String::new();
+    }
+    if let Some(name) = NAMES.with(|n| n.borrow().get(path).cloned()) {
+        return name;
+    }
+    let name = file_description(path).unwrap_or_else(|| file_stem(&file_name(path)));
+    NAMES.with(|n| n.borrow_mut().insert(path.to_string(), name.clone()));
+    name
+}
+
+/// "notepad" from "notepad.exe".
+pub fn file_stem(file: &str) -> String {
+    match file.len().checked_sub(4).and_then(|i| file.split_at_checked(i)) {
+        Some((stem, ext)) if ext.eq_ignore_ascii_case(".exe") && !stem.is_empty() => stem.to_string(),
+        _ => file.to_string(),
+    }
+}
+
+fn file_description(path: &str) -> Option<String> {
+    let file = HSTRING::from(path);
+    unsafe {
+        let size = GetFileVersionInfoSizeW(&file, None);
+        if size == 0 {
+            return None;
+        }
+        let mut data = vec![0u8; size as usize];
+        GetFileVersionInfoW(&file, None, size, data.as_mut_ptr() as *mut _).ok()?;
+        let query = |key: &str| -> Option<(*const u16, usize)> {
+            let mut ptr: *mut core::ffi::c_void = std::ptr::null_mut();
+            let mut len = 0u32;
+            let found = VerQueryValueW(data.as_ptr() as *const _, &HSTRING::from(key), &mut ptr, &mut len).as_bool();
+            (found && !ptr.is_null() && len > 0).then_some((ptr as *const u16, len as usize))
+        };
+        // The first language the file lists: a language and a code page. The
+        // length of this one is in bytes, that of a string in characters.
+        let (lang, bytes) = query("\\VarFileInfo\\Translation")?;
+        if bytes < 4 {
+            return None;
+        }
+        let (language, codepage) = (lang.read_unaligned(), lang.add(1).read_unaligned());
+        let (text, len) = query(&format!("\\StringFileInfo\\{language:04x}{codepage:04x}\\FileDescription"))?;
+        let text = String::from_utf16_lossy(std::slice::from_raw_parts(text, len));
+        let text = text.trim_end_matches('\0').trim();
+        // Some programs put a whole sentence there.
+        (!text.is_empty() && text.chars().count() <= 40).then(|| text.to_string())
+    }
+}
+
+/// A window whose app has stopped answering. Changing such a window waits for
+/// the app, so PinIt would freeze along with it.
+pub fn is_hung(hwnd: Hwnd) -> bool {
+    unsafe { IsHungAppWindow(h(hwnd)).as_bool() }
 }
 
 pub fn foreground_window() -> Hwnd {
@@ -157,9 +239,7 @@ pub fn is_pinnable(hwnd: Hwnd) -> bool {
     if !is_valid_window(hwnd) {
         return false;
     }
-    let mut pid = 0u32;
-    unsafe { GetWindowThreadProcessId(h(hwnd), Some(&mut pid)) };
-    if pid == unsafe { GetCurrentProcessId() } {
+    if process_id(hwnd) == unsafe { GetCurrentProcessId() } {
         return false; // PinIt's own windows
     }
     !is_shell_class(&class_name(hwnd))
@@ -172,22 +252,51 @@ pub fn apply_topmost(hwnd: Hwnd) -> bool {
     }
 }
 
+/// Take the window out of the always-on-top group. It keeps its place in front
+/// of the ordinary windows.
 pub fn remove_topmost(hwnd: Hwnd) -> bool {
-    unsafe {
-        SetWindowPos(h(hwnd), Some(HWND_NOTOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
-            .is_ok()
+    let mut flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
+    if is_hung(hwnd) {
+        flags |= SWP_ASYNCWINDOWPOS; // done whenever the app answers again
+    }
+    unsafe { SetWindowPos(h(hwnd), Some(HWND_NOTOPMOST), 0, 0, 0, 0, flags).is_ok() }
+}
+
+/// How a window that sets its own transparency was drawn, so it can be put
+/// back exactly.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Layering {
+    alpha: u8,
+    color_key: COLORREF,
+    flags: LAYERED_WINDOW_ATTRIBUTES_FLAGS,
+}
+
+impl Layering {
+    pub fn opacity_percent(&self) -> Option<i32> {
+        self.flags.contains(LWA_ALPHA).then(|| alpha_to_percent(self.alpha as i32))
     }
 }
 
-pub fn set_opacity_percent(hwnd: Hwnd, percent: i32) -> bool {
+pub fn layering(hwnd: Hwnd) -> Option<Layering> {
+    let (mut alpha, mut color_key, mut flags) = (255u8, COLORREF(0), LAYERED_WINDOW_ATTRIBUTES_FLAGS(0));
+    unsafe { GetLayeredWindowAttributes(h(hwnd), Some(&mut color_key), Some(&mut alpha), Some(&mut flags)) }.ok()?;
+    Some(Layering { alpha, color_key, flags })
+}
+
+/// `original`: how the app itself had set the window up, if it had. A colour
+/// the app draws as see-through stays that way while PinIt fades the rest.
+/// Fails for windows that paint their own transparency.
+pub fn set_opacity_percent(hwnd: Hwnd, percent: i32, original: Option<Layering>) -> bool {
     let percent = percent.clamp(MIN_OPACITY, MAX_OPACITY);
     let ex = ex_style(hwnd);
     if ex & WS_EX_LAYERED.0 == 0 {
         set_ex_style(hwnd, ex | WS_EX_LAYERED.0);
     }
-    unsafe {
-        SetLayeredWindowAttributes(h(hwnd), COLORREF(0), percent_to_alpha(percent), LWA_ALPHA).is_ok()
-    }
+    let (key, keyed) = match original {
+        Some(o) if o.flags.contains(LWA_COLORKEY) => (o.color_key, LWA_COLORKEY),
+        _ => (COLORREF(0), LAYERED_WINDOW_ATTRIBUTES_FLAGS(0)),
+    };
+    unsafe { SetLayeredWindowAttributes(h(hwnd), key, percent_to_alpha(percent), LWA_ALPHA | keyed).is_ok() }
 }
 
 pub fn set_click_through(hwnd: Hwnd, enabled: bool) -> bool {
@@ -200,15 +309,18 @@ pub fn set_click_through(hwnd: Hwnd, enabled: bool) -> bool {
 }
 
 /// Undo `set_opacity_percent`. `keep_layered`: the window was layered before
-/// PinIt touched it (it manages its own transparency), so leave its style.
-pub fn restore_opacity(hwnd: Hwnd, keep_layered: bool) {
+/// PinIt touched it (it manages its own transparency), so leave its style and
+/// put `original` back.
+pub fn restore_opacity(hwnd: Hwnd, keep_layered: bool, original: Option<Layering>) {
     unsafe {
-        let _ = SetLayeredWindowAttributes(h(hwnd), COLORREF(0), 255, LWA_ALPHA);
         if keep_layered {
+            let o = original.unwrap_or(Layering { alpha: 255, color_key: COLORREF(0), flags: LWA_ALPHA });
+            let _ = SetLayeredWindowAttributes(h(hwnd), o.color_key, o.alpha, o.flags);
             return;
         }
+        let _ = SetLayeredWindowAttributes(h(hwnd), COLORREF(0), 255, LWA_ALPHA);
         let ex = ex_style(hwnd);
-        if ex & WS_EX_LAYERED.0 != 0 {
+        if ex & WS_EX_LAYERED.0 != 0 && !is_hung(hwnd) {
             set_ex_style(hwnd, ex & !WS_EX_LAYERED.0);
             let _ = SetWindowPos(
                 h(hwnd),
@@ -223,51 +335,89 @@ pub fn restore_opacity(hwnd: Hwnd, keep_layered: bool) {
     }
 }
 
+pub fn is_minimized(hwnd: Hwnd) -> bool {
+    unsafe { IsIconic(h(hwnd)).as_bool() }
+}
+
+/// One of PinIt's own windows.
+pub fn is_own(hwnd: Hwnd) -> bool {
+    process_id(hwnd) == unsafe { GetCurrentProcessId() }
+}
+
+/// Bring another app's window to the front, un-minimizing it if needed.
+pub fn activate(hwnd: Hwnd) {
+    unsafe {
+        if IsIconic(h(hwnd)).as_bool() {
+            let _ = ShowWindowAsync(h(hwnd), SW_RESTORE);
+        }
+        let _ = SetForegroundWindow(h(hwnd));
+    }
+}
+
 pub struct WindowInfo {
     pub hwnd: Hwnd,
     pub title: String,
     pub process: String,
+    pub app: String,
 }
 
 /// Real application windows, front to back: visible, not cloaked, not tool
 /// windows, not the shell, not PinIt.
 pub fn enumerate_windows() -> Vec<WindowInfo> {
-    unsafe extern "system" fn collect(hwnd: HWND, lparam: LPARAM) -> BOOL {
-        unsafe {
-            let out = &mut *(lparam.0 as *mut Vec<Hwnd>);
-            if !IsWindowVisible(hwnd).as_bool() {
-                return TRUE;
-            }
-            if GetWindowLongW(hwnd, GWL_EXSTYLE) as u32 & WS_EX_TOOLWINDOW.0 != 0 {
-                return TRUE;
-            }
-            let mut cloaked = 0u32;
-            let cloak = DwmGetWindowAttribute(
-                hwnd,
-                DWMWA_CLOAKED,
-                &mut cloaked as *mut _ as *mut _,
-                size_of::<u32>() as u32,
-            );
-            if cloak.is_ok() && cloaked != 0 {
-                return TRUE;
-            }
-            out.push(hwnd.0 as Hwnd);
-            TRUE
-        }
-    }
-
-    let mut handles: Vec<Hwnd> = Vec::new();
-    unsafe {
-        let _ = EnumWindows(Some(collect), LPARAM(&mut handles as *mut _ as isize));
-    }
-    handles
+    top_level_windows(|hwnd| is_shown(hwnd) && ex_style(hwnd) & WS_EX_TOOLWINDOW.0 == 0)
         .into_iter()
         .filter(|&hwnd| is_pinnable(hwnd))
         .filter_map(|hwnd| {
             let title = window_title(hwnd);
-            (!title.is_empty()).then(|| WindowInfo { hwnd, title, process: process_name(hwnd) })
+            if title.is_empty() {
+                return None;
+            }
+            let path = process_path(hwnd);
+            Some(WindowInfo { hwnd, title, process: file_name(&path), app: app_name(&path) })
         })
         .collect()
+}
+
+/// Every top-level window that passes `keep`, front to back.
+fn top_level_windows(keep: impl Fn(Hwnd) -> bool) -> Vec<Hwnd> {
+    unsafe extern "system" fn collect(hwnd: HWND, lparam: LPARAM) -> BOOL {
+        unsafe { (*(lparam.0 as *mut Vec<Hwnd>)).push(hwnd.0 as Hwnd) };
+        TRUE
+    }
+    let mut all: Vec<Hwnd> = Vec::new();
+    unsafe {
+        let _ = EnumWindows(Some(collect), LPARAM(&mut all as *mut _ as isize));
+    }
+    all.retain(|&hwnd| keep(hwnd));
+    all
+}
+
+/// Visible, and not cloaked (suspended Store apps and windows on another
+/// virtual desktop are "visible" but not drawn).
+pub fn is_shown(hwnd: Hwnd) -> bool {
+    let mut cloaked = 0u32;
+    unsafe {
+        let _ = DwmGetWindowAttribute(
+            h(hwnd),
+            DWMWA_CLOAKED,
+            &mut cloaked as *mut _ as *mut _,
+            size_of::<u32>() as u32,
+        );
+        cloaked == 0 && IsWindowVisible(h(hwnd)).as_bool()
+    }
+}
+
+/// Whether nothing but always-on-top windows is in front of `ours`.
+pub fn is_in_front(ours: Hwnd) -> bool {
+    top_level_windows(|hwnd| {
+        hwnd == ours
+            || (is_shown(hwnd)
+                && ex_style(hwnd) & (WS_EX_TOPMOST.0 | WS_EX_TOOLWINDOW.0) == 0
+                && !unsafe { IsIconic(h(hwnd)).as_bool() }
+                && is_pinnable(hwnd))
+    })
+    .first()
+        == Some(&ours)
 }
 
 /// The icon a window shows in its title bar / the taskbar, as premultiplied
@@ -276,8 +426,9 @@ pub fn window_icon_rgba(hwnd: Hwnd, size: u32) -> Option<Vec<u8>> {
     const TIMEOUT_MS: u32 = 100;
     unsafe {
         let mut icon: usize = 0;
-        // Ask the window first (a hung app can't block us), then its class.
-        for which in [ICON_SMALL2, ICON_SMALL, ICON_BIG] {
+        // Ask the window first, then its class. The big icon (32 px) stays
+        // sharp at any display scale; the small one is 16 px.
+        for which in [ICON_BIG, ICON_SMALL2, ICON_SMALL] {
             let mut result = 0usize;
             let ok = SendMessageTimeoutW(
                 h(hwnd),
@@ -288,22 +439,51 @@ pub fn window_icon_rgba(hwnd: Hwnd, size: u32) -> Option<Vec<u8>> {
                 TIMEOUT_MS,
                 Some(&mut result),
             );
-            if ok.0 != 0 && result != 0 {
+            if ok.0 == 0 {
+                break; // busy or hung: don't wait for it again
+            }
+            if result != 0 {
                 icon = result;
                 break;
             }
         }
         if icon == 0 {
-            icon = GetClassLongPtrW(h(hwnd), GCLP_HICONSM);
-        }
-        if icon == 0 {
             icon = GetClassLongPtrW(h(hwnd), GCLP_HICON);
         }
         if icon == 0 {
-            return None;
+            icon = GetClassLongPtrW(h(hwnd), GCLP_HICONSM);
+        }
+        if icon == 0 && class_name(hwnd) == "ApplicationFrameWindow" {
+            return None; // a Store app: its exe only has a blank icon
+        }
+        if icon == 0 {
+            return file_icon_rgba(&process_path(hwnd), size);
         }
         // The icon belongs to the other app: draw it, never destroy it.
         icon_to_rgba(HICON(icon as *mut _), size)
+    }
+}
+
+/// The icon File Explorer shows for the exe.
+fn file_icon_rgba(path: &str, size: u32) -> Option<Vec<u8>> {
+    if path.is_empty() {
+        return None;
+    }
+    let mut info = SHFILEINFOW::default();
+    unsafe {
+        let found = SHGetFileInfoW(
+            &HSTRING::from(path),
+            Default::default(),
+            Some(&mut info),
+            size_of::<SHFILEINFOW>() as u32,
+            SHGFI_ICON | SHGFI_LARGEICON,
+        );
+        if found == 0 || info.hIcon.is_invalid() {
+            return None;
+        }
+        let pixels = icon_to_rgba(info.hIcon, size);
+        let _ = DestroyIcon(info.hIcon); // this one is ours
+        pixels
     }
 }
 
@@ -343,9 +523,9 @@ unsafe fn icon_to_rgba(icon: HICON, size: u32) -> Option<Vec<u8>> {
             let mut bgra = draw(DI_NORMAL, 0)?;
             // Old-style icons carry no alpha channel: take opacity from the mask
             // (drawn black where the icon is opaque).
-            if bgra.chunks_exact(4).all(|p| p[3] == 0) {
+            if bgra.as_chunks::<4>().0.iter().all(|p| p[3] == 0) {
                 let mask = draw(DI_MASK, 0xff)?;
-                for (px, m) in bgra.chunks_exact_mut(4).zip(mask.chunks_exact(4)) {
+                for (px, m) in bgra.as_chunks_mut::<4>().0.iter_mut().zip(mask.as_chunks::<4>().0) {
                     px[3] = if m[0] == 0 { 255 } else { 0 };
                     if px[3] == 0 {
                         px[0] = 0;
@@ -354,7 +534,7 @@ unsafe fn icon_to_rgba(icon: HICON, size: u32) -> Option<Vec<u8>> {
                     }
                 }
             }
-            for px in bgra.chunks_exact_mut(4) {
+            for px in bgra.as_chunks_mut::<4>().0 {
                 px.swap(0, 2); // BGRA -> RGBA
             }
             Some(bgra)
@@ -422,9 +602,99 @@ pub fn force_foreground(hwnd: Hwnd) {
     }
 }
 
+/// Keep PinIt's own window in front of the windows it has pinned, or put it
+/// back among the ordinary ones, just behind `behind` (the window the user
+/// switched to).
+pub fn set_own_topmost(hwnd: Hwnd, on: bool, behind: Option<Hwnd>) {
+    let after = match behind {
+        _ if on => HWND_TOPMOST,
+        // Placing it after an ordinary window also ends always-on-top.
+        Some(b) if is_valid_window(b) && !is_topmost(b) => h(b),
+        _ => HWND_NOTOPMOST,
+    };
+    unsafe {
+        let _ = SetWindowPos(h(hwnd), Some(after), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    }
+}
+
+/// PinIt's window has a maximum width, so maximizing it makes no sense.
+pub fn disable_maximize(hwnd: Hwnd) {
+    unsafe {
+        let style = GetWindowLongW(h(hwnd), GWL_STYLE) as u32;
+        if style & WS_MAXIMIZEBOX.0 != 0 {
+            SetWindowLongW(h(hwnd), GWL_STYLE, (style & !WS_MAXIMIZEBOX.0) as i32);
+        }
+    }
+}
+
+/// Whether a title bar at (x, y) could be grabbed: some monitor is there.
+pub fn is_on_a_monitor(x: i32, y: i32) -> bool {
+    unsafe { !MonitorFromPoint(windows::Win32::Foundation::POINT { x, y }, MONITOR_DEFAULTTONULL).is_invalid() }
+}
+
+/// The monitor a window is on: its full area and the part the taskbar leaves.
+pub fn monitor_areas(hwnd: Hwnd) -> Option<(RECT, RECT)> {
+    unsafe {
+        let mut info = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
+        GetMonitorInfoW(MonitorFromWindow(h(hwnd), MONITOR_DEFAULTTONEAREST), &mut info).ok().ok()?;
+        Some((info.rcMonitor, info.rcWork))
+    }
+}
+
+/// The modifiers and the shortcut key held down right now, as of the keyboard
+/// message being handled.
+pub fn pressed_keys() -> (u32, Option<u32>) {
+    use crate::shortcuts::{usable_keys, MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN};
+    const MODIFIERS: [(u32, i32); 5] =
+        [(MOD_WIN, 0x5B), (MOD_WIN, 0x5C), (MOD_CONTROL, 0x11), (MOD_ALT, 0x12), (MOD_SHIFT, 0x10)];
+    let down = |vk: i32| unsafe { GetKeyState(vk) } < 0;
+    let mods = MODIFIERS.iter().filter(|(_, vk)| down(*vk)).fold(0, |m, (bit, _)| m | bit);
+    (mods, usable_keys().find(|&vk| down(vk as i32)))
+}
+
+/// What a punctuation key types on the user's keyboard layout: the key a US
+/// keyboard labels ";" is "Ö" on a German one.
+pub fn key_label(vk: u32) -> Option<String> {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{MapVirtualKeyW, MAPVK_VK_TO_CHAR};
+    // The top bit marks an accent that waits for the next letter.
+    let c = char::from_u32(unsafe { MapVirtualKeyW(vk, MAPVK_VK_TO_CHAR) } & 0x7fff_ffff)?;
+    (!c.is_control() && !c.is_whitespace()).then(|| c.to_uppercase().to_string())
+}
+
+pub fn is_windows_11() -> bool {
+    // Windows 11 is build 22000 and later. RtlGetVersion isn't fooled by the
+    // compatibility shims that make GetVersionEx lie.
+    #[repr(C)]
+    struct OsVersionInfo {
+        size: u32,
+        major: u32,
+        minor: u32,
+        build: u32,
+        platform: u32,
+        csd: [u16; 128],
+    }
+    #[link(name = "ntdll")]
+    unsafe extern "system" {
+        fn RtlGetVersion(info: *mut OsVersionInfo) -> i32;
+    }
+    let mut info = OsVersionInfo { size: size_of::<OsVersionInfo>() as u32, major: 0, minor: 0, build: 0, platform: 0, csd: [0; 128] };
+    unsafe { RtlGetVersion(&mut info) };
+    info.build >= 22000
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn app_names() {
+        assert_eq!(file_stem("notepad.exe"), "notepad");
+        assert_eq!(file_stem("GAME.EXE"), "GAME");
+        assert_eq!(file_stem("é.x"), "é.x");
+        assert_eq!(file_name(r"C:\Windows\notepad.exe"), "notepad.exe");
+        assert_eq!(app_name(r"C:\nowhere\some-tool.exe"), "some-tool");
+        assert_eq!(app_name(""), "");
+    }
 
     #[test]
     fn opacity_round_trips() {

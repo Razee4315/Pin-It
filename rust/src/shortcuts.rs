@@ -32,6 +32,21 @@ const NAMED_KEYS: &[(&str, &str, u32)] = &[
     ("PageDown", "Page Down", 0x22),
     ("Insert", "Insert", 0x2D),
     ("Delete", "Delete", 0x2E),
+    ("NumpadAdd", "Num +", 0x6B),
+    ("NumpadSubtract", "Num -", 0x6D),
+    ("NumpadMultiply", "Num *", 0x6A),
+    ("NumpadDivide", "Num /", 0x6F),
+    ("NumpadDecimal", "Num .", 0x6E),
+    ("Numpad0", "Num 0", 0x60),
+    ("Numpad1", "Num 1", 0x61),
+    ("Numpad2", "Num 2", 0x62),
+    ("Numpad3", "Num 3", 0x63),
+    ("Numpad4", "Num 4", 0x64),
+    ("Numpad5", "Num 5", 0x65),
+    ("Numpad6", "Num 6", 0x66),
+    ("Numpad7", "Num 7", 0x67),
+    ("Numpad8", "Num 8", 0x68),
+    ("Numpad9", "Num 9", 0x69),
 ];
 
 const VK_F1: u32 = 0x70;
@@ -119,26 +134,9 @@ fn label_for_token(token: &str) -> String {
     token.to_string()
 }
 
-fn token_for_label(label: &str) -> String {
-    if let Some(c) = single_char(label) {
-        if c.is_ascii_alphabetic() {
-            return format!("Key{}", c.to_ascii_uppercase());
-        }
-        if c.is_ascii_digit() {
-            return format!("Digit{c}");
-        }
-    }
-    if function_key(label).is_some() {
-        return label.to_uppercase();
-    }
-    if let Some(k) = NAMED_KEYS.iter().find(|k| k.1.eq_ignore_ascii_case(label)) {
-        return k.0.to_string();
-    }
-    label.to_string()
-}
-
-/// What the user sees: ["Win", "Ctrl", "T"].
-pub fn display_tokens(s: &str) -> Vec<String> {
+/// What the user sees: ["Win", "Ctrl", "T"]. `on_layout` says what a key
+/// types on the user's keyboard layout; it is asked about punctuation keys.
+pub fn display_tokens(s: &str, on_layout: impl Fn(u32) -> Option<String>) -> Vec<String> {
     s.split('+')
         .map(str::trim)
         .filter(|t| !t.is_empty())
@@ -147,58 +145,49 @@ pub fn display_tokens(s: &str) -> Vec<String> {
             Some(MOD_CONTROL) => "Ctrl".into(),
             Some(MOD_ALT) => "Alt".into(),
             Some(MOD_SHIFT) => "Shift".into(),
-            _ => label_for_token(t),
+            _ => match key_from_token(t) {
+                Some(vk @ 0xBA..=0xDE) => on_layout(vk).unwrap_or_else(|| label_for_token(t)),
+                _ => label_for_token(t),
+            },
         })
         .collect()
 }
 
-/// Every key the shortcut editor offers, as labels.
-pub fn key_labels() -> Vec<String> {
-    let mut keys: Vec<String> = ('A'..='Z').chain('0'..='9').map(String::from).collect();
-    keys.extend((1..=FUNCTION_KEYS).map(|n| format!("F{n}")));
-    keys.extend(NAMED_KEYS.iter().map(|k| k.1.to_string()));
-    keys
+/// Every virtual key a shortcut can use, for finding the one being pressed.
+pub fn usable_keys() -> impl Iterator<Item = u32> {
+    ('A'..='Z')
+        .chain('0'..='9')
+        .map(|c| c as u32)
+        .chain(VK_F1..VK_F1 + FUNCTION_KEYS)
+        .chain(NAMED_KEYS.iter().map(|k| k.2))
 }
 
-/// The parts of a stored shortcut, for the editor.
-pub struct Parts {
-    pub win: bool,
-    pub ctrl: bool,
-    pub alt: bool,
-    pub shift: bool,
-    pub key: String,
-}
-
-pub fn split(s: &str) -> Parts {
-    let mut p = Parts { win: false, ctrl: false, alt: false, shift: false, key: String::new() };
-    for t in s.split('+').map(str::trim).filter(|t| !t.is_empty()) {
-        match modifier(t) {
-            Some(MOD_WIN) => p.win = true,
-            Some(MOD_CONTROL) => p.ctrl = true,
-            Some(MOD_ALT) => p.alt = true,
-            Some(MOD_SHIFT) => p.shift = true,
-            _ => p.key = label_for_token(t),
+/// The stored form of a key combination: "super+ctrl+KeyT". None for a key
+/// shortcuts can't use.
+pub fn build(mods: u32, vk: u32) -> Option<String> {
+    let key = match vk {
+        0x41..=0x5A => format!("Key{}", vk as u8 as char),
+        0x30..=0x39 => format!("Digit{}", vk as u8 as char),
+        _ if (VK_F1..VK_F1 + FUNCTION_KEYS).contains(&vk) => format!("F{}", vk - VK_F1 + 1),
+        _ => NAMED_KEYS.iter().find(|k| k.2 == vk)?.0.to_string(),
+    };
+    let mut parts = Vec::new();
+    for (bit, name) in [(MOD_WIN, "super"), (MOD_CONTROL, "ctrl"), (MOD_ALT, "alt"), (MOD_SHIFT, "shift")] {
+        if mods & bit != 0 {
+            parts.push(name.to_string());
         }
     }
-    p
+    parts.push(key);
+    Some(parts.join("+"))
 }
 
-pub fn build(p: &Parts) -> String {
-    let mut parts = Vec::new();
-    if p.win {
-        parts.push("super".to_string());
-    }
-    if p.ctrl {
-        parts.push("ctrl".to_string());
-    }
-    if p.alt {
-        parts.push("alt".to_string());
-    }
-    if p.shift {
-        parts.push("shift".to_string());
-    }
-    parts.push(token_for_label(&p.key));
-    parts.join("+")
+/// The modifiers alone, as the user sees them.
+pub fn modifier_labels(mods: u32) -> Vec<String> {
+    [(MOD_WIN, "Win"), (MOD_CONTROL, "Ctrl"), (MOD_ALT, "Alt"), (MOD_SHIFT, "Shift")]
+        .into_iter()
+        .filter(|(bit, _)| mods & bit != 0)
+        .map(|(_, name)| name.to_string())
+        .collect()
 }
 
 #[cfg(test)]
@@ -225,9 +214,23 @@ mod tests {
 
     #[test]
     fn displays_and_round_trips() {
-        assert_eq!(display_tokens("super+ctrl+Equal"), ["Win", "Ctrl", "="]);
+        assert_eq!(display_tokens("super+ctrl+Equal", |_| None), ["Win", "Ctrl", "="]);
+        assert_eq!(display_tokens("ctrl+Semicolon", |_| Some("Ö".into())), ["Ctrl", "Ö"]);
         for s in ["super+ctrl+KeyT", "ctrl+alt+F9", "alt+shift+PageDown", "ctrl+Digit0", "super+Backslash"] {
-            assert_eq!(build(&split(s)), s);
+            let (mods, vk) = parse(s).unwrap();
+            assert_eq!(build(mods, vk).as_deref(), Some(s));
         }
+        assert_eq!(display_tokens("ctrl+NumpadAdd", |_| None), ["Ctrl", "Num +"]);
+        assert_eq!(modifier_labels(MOD_SHIFT | MOD_WIN), ["Win", "Shift"]);
+        assert!(display_tokens("", |_| None).is_empty());
+    }
+
+    #[test]
+    fn every_usable_key_round_trips() {
+        for vk in usable_keys() {
+            let s = build(MOD_CONTROL, vk).expect("usable keys can be stored");
+            assert_eq!(parse(&s), Some((MOD_CONTROL, vk)), "{s}");
+        }
+        assert_eq!(build(MOD_CONTROL, 0x1B), None); // Esc
     }
 }

@@ -7,266 +7,329 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ui/app.slint:99
+#: ui/app.slint:112
 msgid "Waiting for {}"
 msgstr "Esperando a {}"
 
-#: ui/app.slint:114
+#: ui/app.slint:121
+msgid "Pinned again as soon as this window opens."
+msgstr "Se volverá a anclar en cuanto se abra esta ventana."
+
+#: ui/app.slint:121
+msgid "Click to switch to this window."
+msgstr "Haz clic para ir a esta ventana."
+
+#: ui/app.slint:132
 msgid "Opacity of {}"
 msgstr "Opacidad de {}"
 
-#: ui/app.slint:135
-msgid "Clicks pass through (on)"
-msgstr "Dejar pasar los clics (activado)"
+#: ui/app.slint:157
+msgid "Clicks go through this window. Click here to turn that off."
+msgstr "Los clics atraviesan esta ventana. Haz clic aquí para desactivarlo."
 
-#: ui/app.slint:135
-msgid "Clicks pass through (off)"
-msgstr "Dejar pasar los clics (desactivado)"
+#: ui/app.slint:157
+msgid "Let clicks go through this window"
+msgstr "Dejar que los clics atraviesen esta ventana"
 
-#: ui/app.slint:147
+#: ui/app.slint:170
+msgid "Already open? Choose its window"
+msgstr "¿Ya está abierta? Elige su ventana"
+
+#: ui/app.slint:179
 msgid "Forget {}"
 msgstr "Olvidar {}"
 
-#: ui/app.slint:147 ui/app.slint:160
+#: ui/app.slint:179 ui/app.slint:195
 msgid "Unpin {}"
 msgstr "Desanclar {}"
 
-#: ui/app.slint:160
+#: ui/app.slint:195
 msgid "Pin {}"
 msgstr "Anclar {}"
 
-#: ui/app.slint:221
+#: ui/app.slint:254
 msgctxt "badge"
 msgid "Pinned"
 msgstr "Anclada"
 
-#: ui/app.slint:365 ui/app.slint:557 ui/controls.slint:374
+#: ui/app.slint:281 ui/app.slint:318
+msgid "Press the new keys…"
+msgstr "Pulsa las teclas nuevas…"
+
+#: ui/app.slint:281 ui/app.slint:325
+msgctxt "shortcut"
+msgid "Off"
+msgstr "Desactivado"
+
+#: ui/app.slint:309
+msgid "In use by another app"
+msgstr "En uso por otra aplicación"
+
+#: ui/app.slint:530
+msgid "Shortcuts: another app uses some of the keys"
+msgstr "Atajos de teclado: otra aplicación usa algunas de las teclas"
+
+#: ui/app.slint:530 ui/app.slint:746
 msgid "Shortcuts"
 msgstr "Atajos de teclado"
 
-#: ui/app.slint:374 ui/app.slint:651
+#: ui/app.slint:549 ui/app.slint:826
 msgid "Settings"
 msgstr "Configuración"
 
-#: ui/app.slint:382 ui/strings.slint:32
+#: ui/app.slint:558 ui/strings.slint:36
 msgid "Pin a window…"
 msgstr "Anclar una ventana…"
 
-#: ui/app.slint:394
+#: ui/app.slint:571
 msgid "PINNED"
 msgstr "ANCLADAS"
 
-#: ui/app.slint:394
+#: ui/app.slint:571
 msgid "PINNED · {}"
 msgstr "ANCLADAS · {}"
 
-#: ui/app.slint:402 ui/strings.slint:33
+#: ui/app.slint:579 ui/strings.slint:37
 msgid "Unpin all"
 msgstr "Desanclar todas"
 
-#: ui/app.slint:444
-msgid "Nothing pinned yet"
-msgstr "Aún no hay nada anclado"
+#: ui/app.slint:609
+msgid "Keep any window on top"
+msgstr "Mantén cualquier ventana visible"
 
-#: ui/app.slint:469
+#: ui/app.slint:617
+msgid "Click the window you want to keep in view"
+msgstr "Haz clic en la ventana que quieres tener a la vista"
+
+#: ui/app.slint:621
+msgid "Press these keys to pin it, and again to unpin it"
+msgstr "Pulsa estas teclas para anclarla y otra vez para desanclarla"
+
+#: ui/app.slint:626
+msgid "Fade a pinned window to see behind it"
+msgstr "Atenúa una ventana anclada para ver lo que hay detrás"
+
+#: ui/app.slint:651
 msgid "Pin the window you're in:"
 msgstr "Anclar la ventana activa:"
 
-#: ui/app.slint:513
+#: ui/app.slint:670
+msgid "Another app uses the keys for pinning."
+msgstr "Otra aplicación usa las teclas para anclar."
+
+#: ui/app.slint:681
+msgid "Change keys"
+msgstr "Cambiar teclas"
+
+#: ui/app.slint:692
 msgid "Pin a window"
 msgstr "Anclar una ventana"
 
-#: ui/app.slint:518
+#: ui/app.slint:692
+msgid "Which window is “{}”?"
+msgstr "¿Qué ventana es “{}”?"
+
+#: ui/app.slint:705
 msgid "Search windows"
 msgstr "Buscar ventanas"
 
-#: ui/app.slint:534
+#: ui/app.slint:721
 msgid "No windows to pin. Open an app and try again."
 msgstr "No hay ventanas para anclar. Abre una aplicación y vuelve a intentarlo."
 
-#: ui/app.slint:534
+#: ui/app.slint:721
 msgid "No window matches “{}”."
 msgstr "Ninguna ventana coincide con “{}”."
 
-#: ui/app.slint:569
-msgid "Each needs Win, Ctrl or Alt."
-msgstr "Cada atajo necesita Win, Ctrl o Alt."
+#: ui/app.slint:754
+msgid "Esc keeps the old keys. Backspace turns the shortcut off."
+msgstr "Esc conserva las teclas anteriores. Retroceso desactiva el atajo."
 
-#: ui/app.slint:588
-msgid "· in use by another app"
-msgstr "· en uso por otra aplicación"
+#: ui/app.slint:754
+msgid "Click a shortcut, then press the keys you want."
+msgstr "Haz clic en un atajo y pulsa las teclas que quieras."
 
-#: ui/app.slint:630
+#: ui/app.slint:793
 msgid "Defaults"
 msgstr "Predeterminados"
 
-#: ui/app.slint:636
-msgid "Cancel"
-msgstr "Cancelar"
+#: ui/app.slint:833
+msgid "Show a border around pinned windows"
+msgstr "Mostrar un borde alrededor de las ventanas ancladas"
 
-#: ui/app.slint:642
-msgid "Save"
-msgstr "Guardar"
-
-#: ui/app.slint:658
+#: ui/app.slint:838
 msgid "Play a sound when pinning"
 msgstr "Reproducir un sonido al anclar"
 
-#: ui/app.slint:663
+#: ui/app.slint:843
 msgid "Show a notification when pinning"
 msgstr "Mostrar una notificación al anclar"
 
-#: ui/app.slint:668
+#: ui/app.slint:848
 msgid "Start PinIt with Windows"
 msgstr "Iniciar PinIt con Windows"
 
-#: ui/app.slint:680
+#: ui/app.slint:860
 msgid "About PinIt"
 msgstr "Acerca de PinIt"
 
-#: ui/app.slint:692
+#: ui/app.slint:872
 msgid "About"
 msgstr "Acerca de"
 
-#: ui/app.slint:716
+#: ui/app.slint:896
 msgid "by {} · Apache-2.0"
 msgstr "por {} · Apache-2.0"
 
-#: ui/app.slint:728
+#: ui/app.slint:908
 msgid "Website"
 msgstr "Sitio web"
 
-#: ui/app.slint:733
+#: ui/app.slint:913
 msgid "Source code"
 msgstr "Código fuente"
 
-#: ui/controls.slint:374
-msgid "Shortcut"
-msgstr "Atajo de teclado"
+#: ui/app.slint:918
+msgid "Check for updates"
+msgstr "Buscar actualizaciones"
 
-#: ui/controls.slint:517
+#: ui/app.slint:971
+msgid "Undo"
+msgstr "Deshacer"
+
+#: ui/controls.slint:587
 msgid "Close"
 msgstr "Cerrar"
 
-#: ui/strings.slint:16
+#: ui/strings.slint:20
 msgid "Pin / unpin window"
 msgstr "Anclar o desanclar ventana"
 
-#: ui/strings.slint:17
+#: ui/strings.slint:21
 msgid "Increase opacity"
 msgstr "Aumentar opacidad"
 
-#: ui/strings.slint:18
+#: ui/strings.slint:22
 msgid "Decrease opacity"
 msgstr "Reducir opacidad"
 
-#: ui/strings.slint:19
+#: ui/strings.slint:23
 msgid "Show / hide PinIt"
 msgstr "Mostrar u ocultar PinIt"
 
-#: ui/strings.slint:23
+#: ui/strings.slint:27
 msgctxt "list separator"
 msgid ", "
 msgstr ", "
 
-#: ui/strings.slint:26
+#: ui/strings.slint:30
 msgid "PinIt is still running"
 msgstr "PinIt sigue en ejecución"
 
-#: ui/strings.slint:28
+#: ui/strings.slint:32
 msgid "Your pins stay active. Find PinIt in the tray to open it again."
 msgstr "Tus ventanas siguen ancladas. Abre PinIt de nuevo desde la bandeja del sistema."
 
-#: ui/strings.slint:31
+#: ui/strings.slint:35
 msgid "Show PinIt"
 msgstr "Mostrar PinIt"
 
-#: ui/strings.slint:34
+#: ui/strings.slint:40
 msgid "Quit PinIt"
 msgstr "Salir de PinIt"
 
-#: ui/strings.slint:36
+#: ui/strings.slint:40
+msgid "Quit and unpin {n} window"
+msgid_plural "Quit and unpin {n} windows"
+msgstr[0] "Salir y desanclar {n} ventana"
+msgstr[1] "Salir y desanclar {n} ventanas"
+
+#: ui/strings.slint:43
 msgid "PinIt: {n} window pinned"
 msgid_plural "PinIt: {n} windows pinned"
 msgstr[0] "PinIt: {n} ventana anclada"
 msgstr[1] "PinIt: {n} ventanas ancladas"
 
-#: ui/strings.slint:40
+#: ui/strings.slint:47
 msgctxt "toast"
 msgid "Pinned"
 msgstr "Anclada"
 
-#: ui/strings.slint:40
+#: ui/strings.slint:47
 msgid "Pinned: {}"
 msgstr "Anclada: {}"
 
-#: ui/strings.slint:43
+#: ui/strings.slint:50
 msgctxt "toast"
 msgid "Unpinned"
 msgstr "Desanclada"
 
-#: ui/strings.slint:43
+#: ui/strings.slint:50
 msgid "Unpinned: {}"
 msgstr "Desanclada: {}"
 
-#: ui/strings.slint:46
+#: ui/strings.slint:53
 msgid "Nothing to unpin."
 msgstr "No hay nada que desanclar."
 
-#: ui/strings.slint:46
+#: ui/strings.slint:53
 msgid "Unpinned {n} window."
 msgid_plural "Unpinned {n} windows."
 msgstr[0] "Se desancló {n} ventana."
 msgstr[1] "Se desanclaron {n} ventanas."
 
-#: ui/strings.slint:49
+#: ui/strings.slint:56
 msgid "Clicks now pass through this window."
 msgstr "Ahora los clics atraviesan esta ventana."
 
-#: ui/strings.slint:49
+#: ui/strings.slint:56
 msgid "Clicks reach this window again."
 msgstr "Los clics vuelven a llegar a esta ventana."
 
-#: ui/strings.slint:51
+#: ui/strings.slint:58
 msgid "Couldn't change the startup setting."
 msgstr "No se pudo cambiar la configuración de inicio."
 
-#: ui/strings.slint:54
+#: ui/strings.slint:61
 msgid "No window to pin. Click a window first."
 msgstr "No hay ninguna ventana para anclar. Haz clic primero en una ventana."
 
-#: ui/strings.slint:55
+#: ui/strings.slint:62
 msgid "That window no longer exists."
 msgstr "Esa ventana ya no existe."
 
-#: ui/strings.slint:56
+#: ui/strings.slint:63
 msgid "That window can't be pinned."
 msgstr "Esa ventana no se puede anclar."
 
-#: ui/strings.slint:58
+#: ui/strings.slint:65
 msgid "Can't pin this window. It may be running as administrator."
 msgstr "No se puede anclar esta ventana. Puede que se esté ejecutando como administrador."
 
-#: ui/strings.slint:59
+#: ui/strings.slint:66
 msgid "Can't pin {}. It may be running as administrator."
 msgstr "No se puede anclar {}. Puede que se esté ejecutando como administrador."
 
-#: ui/strings.slint:61
+#: ui/strings.slint:68
 msgid "Pin this window first to change its opacity."
 msgstr "Ancla primero esta ventana para cambiar su opacidad."
 
-#: ui/strings.slint:64
+#: ui/strings.slint:70
+msgid "{} isn't responding. Try again in a moment."
+msgstr "{} no responde. Inténtalo de nuevo en un momento."
+
+#: ui/strings.slint:72
+msgid "This window can't be made see-through."
+msgstr "Esta ventana no se puede hacer transparente."
+
+#: ui/strings.slint:75
 msgid "“{}” needs Win, Ctrl or Alt."
 msgstr "“{}” necesita Win, Ctrl o Alt."
 
-#: ui/strings.slint:65
-msgid "Two actions can't share the same keys."
-msgstr "Dos acciones no pueden usar las mismas teclas."
+#: ui/strings.slint:76
+msgid "These keys are already used for “{}”."
+msgstr "Estas teclas ya se usan para “{}”."
 
-#: ui/strings.slint:67
-msgid "Another app already uses the keys for: {}. Pick different ones."
-msgstr "Otra aplicación ya usa las teclas de: {}. Elige otras."
-
-#: ui/strings.slint:69
-msgid "Shortcuts saved."
-msgstr "Atajos guardados."
+#: ui/strings.slint:78
+msgid "Another app already uses {}. Pick different keys."
+msgstr "Otra aplicación ya usa {}. Elige otras teclas."

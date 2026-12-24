@@ -6,7 +6,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.0]
+
+### Upgrade notes
+- Pinned windows now have a thin border. To go without, clear **Show a border
+  around pinned windows** in Settings.
+- Pins and settings carry over. `pinned.json` gains `show_border`, `window` and,
+  per pin, `app`; older versions ignore them.
+
 ### Added
+- A border around every pinned window, so you can tell what is pinned.
+- A badge on the window says what happened: "Pinned", "Unpinned", the new
+  opacity while you press the opacity keys, or why something didn't work.
+- **Undo** after unpinning a window, unpinning all, or forgetting a waiting pin.
+- Change a shortcut by clicking it and pressing the new keys. Backspace switches
+  a shortcut off. Number pad keys work too.
+- A waiting pin whose window has a new title can be pointed at the right window
+  with the magnifier on its row.
+- Click a row to switch to its window.
+- The empty list explains how to pin, unpin and fade, with your own keys.
+- Tooltips on every icon, and the full title on every row.
+- Apps go by their names ("Google Chrome", not "chrome.exe").
+- Pick a window with the arrow keys and Enter. Esc closes any panel.
+- PinIt remembers its place and size, and its window can be made wider.
+- "Check for updates" in About opens the download page.
 - PinIt is translated into Simplified Chinese, Spanish, French, Brazilian
   Portuguese, Russian, Hindi, Bengali, Arabic and Urdu. It follows your
   Windows display language and falls back to English. The Simplified Chinese
@@ -15,7 +38,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The installer speaks Chinese, Spanish, Brazilian Portuguese, Russian, French
   and Arabic too, where Inno Setup ships that language.
 
+### Changed
+- Larger text and controls, and a slightly larger window.
+- If another app owns the keys for pinning, the main window says so; for the
+  other shortcuts, a dot marks the keyboard button.
+
 ### Fixed
+- A pin saved while the title had a mark such as `*` (unsaved changes), `●` or
+  `(3)` waited forever after a restart.
+- PinIt disappeared behind a large window it had just pinned.
+- PinIt froze while an app it had pinned, or was asked to pin, was not
+  responding.
+- Unpinning a window that sets its own transparency left it fully solid. Fading
+  one that can't be faded said the window no longer exists.
+- Moving the opacity back to 100% leaves an ordinary window behind.
+- One unreadable value in `pinned.json`, or a moment in which another program had
+  the file open, could cost all pins and settings.
+- A shutdown or a theme change at the wrong moment could close PinIt.
+- Windows 10 showed PinIt in Arial instead of Segoe UI.
+- The tray icon hid a PinIt window that was behind others instead of bringing it
+  forward.
+- "Start PinIt with Windows" ignored that Task Manager had switched it off, and
+  a portable copy that was moved no longer started.
+- The outline flashed on every row the pointer passed, and could stay on screen
+  when the window closed.
+- Tab no longer reaches controls hidden behind a panel.
+- Store apps show their own name instead of "ApplicationFrameHost.exe".
+- PinIt running as administrator reacts to a second launch and puts its tray icon
+  back after Explorer restarts.
 - Swapping keys between two shortcuts, or pressing **Defaults** after changing
   one, no longer says another app already uses the keys.
 - PinIt could close itself when Windows began shutting down or signing out
@@ -200,6 +250,7 @@ Rust + Tauri implementation is archived on the `legacy-tauri` branch).
 - Version is single-sourced from CMake into the app, the installer, and the exe
   metadata.
 
+[3.1.0]: https://github.com/Razee4315/Pin-It/releases/tag/v3.1.0
 [3.0.0]: https://github.com/Razee4315/Pin-It/releases/tag/v3.0.0
 [2.2.0]: https://github.com/Razee4315/Pin-It/releases/tag/v2.2.0
 [2.1.1]: https://github.com/Razee4315/Pin-It/releases/tag/v2.1.1

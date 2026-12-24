@@ -146,6 +146,41 @@ mod tests {
         }
     }
 
+    /// Every text in the UI is in the template and translated in every
+    /// language. A missing one would silently show in English.
+    #[test]
+    fn nothing_is_left_untranslated() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let msgids = |file: std::path::PathBuf| -> Vec<(String, bool)> {
+            let text = std::fs::read_to_string(&file).unwrap().replace("\r\n", "\n");
+            text.split("\n\n")
+                .filter_map(|entry| {
+                    let id = entry.lines().find_map(|l| l.strip_prefix("msgid \""))?.strip_suffix('"')?;
+                    let translated = !entry.lines().any(|l| l.starts_with("msgstr") && l.ends_with(" \"\""));
+                    (!id.is_empty()).then(|| (id.to_string(), translated))
+                })
+                .collect()
+        };
+        let template: Vec<String> = msgids(root.join("lang/pinit.pot")).into_iter().map(|(id, _)| id).collect();
+        for ui in ["app", "controls", "strings"] {
+            let source = std::fs::read_to_string(root.join(format!("ui/{ui}.slint"))).unwrap();
+            for call in source.split("@tr(\"").skip(1) {
+                // Either the text, or a context followed by => and the text.
+                let (first, rest) = call.split_once('"').unwrap();
+                let id = match rest.trim_start().strip_prefix("=>") {
+                    Some(rest) => rest.trim_start()[1..].split('"').next().unwrap(),
+                    None => first,
+                };
+                assert!(template.iter().any(|t| t == id), "not in pinit.pot: {id}");
+            }
+        }
+        for (code, _) in LANGUAGES {
+            let ids = msgids(root.join(format!("lang/{code}/LC_MESSAGES/pinit.po")));
+            assert_eq!(ids.iter().map(|(id, _)| id.clone()).collect::<Vec<_>>(), template, "{code}");
+            assert_eq!(ids.iter().find(|(_, translated)| !translated), None, "{code}");
+        }
+    }
+
     #[test]
     fn chinese_gets_a_chinese_font() {
         assert_eq!(pick(&["zh-CN".into()]).font(), "Microsoft YaHei UI");

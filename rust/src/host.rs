@@ -170,7 +170,14 @@ pub fn create(handler: impl Fn(Event) + 'static) -> Hwnd {
         )
         .expect("could not create PinIt's helper window");
         HOST.with(|h| *h.borrow_mut() = hwnd);
-        TASKBAR_CREATED.with(|t| *t.borrow_mut() = RegisterWindowMessageW(w!("TaskbarCreated")));
+        let taskbar_created = RegisterWindowMessageW(w!("TaskbarCreated"));
+        TASKBAR_CREATED.with(|t| *t.borrow_mut() = taskbar_created);
+        // When PinIt runs as administrator (to pin windows that do), Windows
+        // drops messages from ordinary processes unless told otherwise:
+        // Explorer's "the taskbar is back" and a second launch's "show".
+        for msg in [taskbar_created, WM_SHOW_REQUEST] {
+            let _ = ChangeWindowMessageFilterEx(hwnd, msg, MSGFLT_ALLOW, None);
+        }
         hwnd.0 as Hwnd
     }
 }
@@ -203,7 +210,8 @@ unsafe extern "system" fn on_foreground(_: HWINEVENTHOOK, _: u32, _: HWND, _: i3
 
 /// Hear about every foreground change while windows are pinned. Out of
 /// context: nothing is injected into other apps; Windows queues the event to
-/// this thread.
+/// this thread. PinIt's own window counts too: it must know when it comes
+/// to the front.
 pub fn watch_foreground(on: bool) {
     HOOK.with(|hook| {
         let mut hook = hook.borrow_mut();
@@ -216,7 +224,7 @@ pub fn watch_foreground(on: bool) {
                     Some(on_foreground),
                     0,
                     0,
-                    WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
+                    WINEVENT_OUTOFCONTEXT,
                 );
                 if !h.is_invalid() {
                     *hook = Some(h);

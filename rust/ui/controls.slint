@@ -20,6 +20,61 @@ export component Glyph inherits Path {
     stroke-line-cap: round;
 }
 
+// The tooltip on show. The window draws it, above everything else and kept
+// inside its edges; Slint's own tooltips are cut off there.
+export global TipState {
+    in-out property <string> text;
+    in-out property <Point> at;          // top left corner of the control
+    in-out property <length> control-width;
+    in-out property <length> control-height;
+}
+
+// Put this in a control to give it a tooltip.
+export component Hint {
+    in property <string> text;
+    in property <bool> hovered;
+    property <bool> showing;
+    width: 100%;
+    height: 100%;
+    Timer {
+        interval: 500ms;
+        running: root.hovered && root.text != "";
+        triggered => {
+            self.running = false;
+            root.showing = true;
+            TipState.at = root.absolute-position;
+            TipState.control-width = root.width;
+            TipState.control-height = root.height;
+            TipState.text = root.text;
+        }
+    }
+    changed hovered => {
+        if (!hovered && showing) {
+            showing = false;
+            TipState.text = "";
+        }
+    }
+}
+
+// What a tooltip looks like. Wraps long text such as window titles.
+export component Tip inherits Rectangle {
+    in property <string> text;
+    width: min(280px, label.preferred-width + 16px);
+    height: label.preferred-height + 10px;
+    background: Theme.toast-bg;
+    border-radius: 6px;
+    label := Text {
+        x: 8px;
+        width: parent.width - 16px;
+        text: root.text;
+        wrap: word-wrap;
+        horizontal-alignment: Locale.start;
+        font-family: Theme.font;
+        font-size: Theme.tiny;
+        color: Theme.toast-text;
+    }
+}
+
 export enum ButtonKind { primary, secondary, ghost, danger-ghost }
 
 export component Button {
@@ -31,6 +86,9 @@ export component Button {
     in property <length> font-size: Theme.small;
     in property <string> tooltip;
     in property <length> icon-size: text == "" ? 14px : 13px;
+    // False while a sheet covers the button: Tab then skips it, but it keeps
+    // its looks.
+    in property <bool> reachable: true;
     callback clicked;
 
     out property <bool> has-hover: touch.has-hover;
@@ -88,6 +146,11 @@ export component Button {
         }
     }
 
+    Hint {
+        text: root.tooltip;
+        hovered: touch.has-hover && !touch.pressed;
+    }
+
     // Focus ring, drawn just outside the button so nothing shifts.
     Rectangle {
         x: -3px;
@@ -95,13 +158,12 @@ export component Button {
         width: parent.width + 6px;
         height: parent.height + 6px;
         border-radius: root.radius + 3px;
-        border-width: focus.has-focus && focus.focus-visible ? 2px : 0px;
+        border-width: focus.has-focus ? 2px : 0px;
         border-color: Theme.focus;
     }
 
     focus := FocusScope {
-        enabled: root.enabled;
-        property <bool> focus-visible: true;
+        enabled: root.enabled && root.reachable;
         key-pressed(event) => {
             if (event.text == " " || event.text == "\n") {
                 root.clicked();
@@ -118,10 +180,11 @@ export component Button {
     }
 }
 
-// A square icon-only button (row actions, sheet close).
+// A square icon-only button (row actions, sheet close). Its tooltip says what
+// the icon means.
 export component IconButton inherits Button {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     radius: 6px;
     kind: ghost;
 }
@@ -131,7 +194,7 @@ export component CheckBox {
     in-out property <bool> checked;
     callback toggled(bool);
 
-    min-height: 26px;
+    min-height: 30px;
     accessible-role: checkbox;
     accessible-label: text;
     accessible-checkable: true;
@@ -151,8 +214,8 @@ export component CheckBox {
         box := Rectangle {
             layout-order: Locale.rtl ? 1 : 0;
             y: (parent.height - self.height) / 2;
-            width: 15px;
-            height: 15px;
+            width: 16px;
+            height: 16px;
             border-radius: 4px;
             background: checked ? (touch.has-hover ? Theme.accent-hover : Theme.accent-strong) : Theme.card;
             border-width: checked ? 0px : 1.5px;
@@ -183,14 +246,14 @@ export component CheckBox {
             text: root.text;
             vertical-alignment: center;
             font-family: Theme.font;
-            font-size: Theme.small;
+            font-size: Theme.body;
             color: Theme.text;
         }
     }
 
     focus := FocusScope {
         key-pressed(event) => {
-            if (event.text == " ") {
+            if (event.text == " " || event.text == "\n") {
                 root.toggle();
                 return accept;
             }
@@ -212,6 +275,7 @@ export component Slider {
     in property <int> maximum: 100;
     in property <int> step: 5;
     in property <string> label;
+    in property <bool> reachable: true;
     callback changed(int);
 
     min-width: 60px;
@@ -281,13 +345,18 @@ export component Slider {
             width: parent.width + 6px;
             height: parent.height + 6px;
             border-radius: self.width / 2;
-            border-width: focus.has-focus ? 2px : 0px;
+            border-width: focus.has-focus && focus.by-keyboard ? 2px : 0px;
             border-color: Theme.focus;
         }
     }
 
     focus := FocusScope {
+        enabled: root.reachable;
+        // A ring around the thumb while dragging it would only be in the way.
+        property <bool> by-keyboard;
+        focus-gained(reason) => { self.by-keyboard = reason == FocusReason.tab-navigation; }
         key-pressed(event) => {
+            self.by-keyboard = true;
             // Up always raises the value; Right raises it when the slider
             // runs left to right, Left when it runs right to left.
             if (event.text == Key.UpArrow || event.text == (Locale.rtl ? Key.LeftArrow : Key.RightArrow)) {
@@ -342,8 +411,8 @@ export component Slider {
 export component KeyCap inherits Rectangle {
     in property <string> text;
     in property <bool> active: true;
-    min-width: 20px;
-    height: 19px;
+    min-width: 21px;
+    height: 21px;
     border-radius: 5px;
     background: active ? Theme.raised : transparent;
     border-width: 1px;
@@ -359,8 +428,8 @@ export component KeyCap inherits Rectangle {
             horizontal-alignment: center;
             vertical-alignment: center;
             font-family: Theme.font;
-            font-size: 10px;
-            font-weight: 650;
+            font-size: 11px;
+            font-weight: 600;
             color: active ? Theme.text : Theme.text-subtle;
         }
     }
@@ -369,9 +438,6 @@ export component KeyCap inherits Rectangle {
 // Keys joined by "+", e.g. [Win] + [Ctrl] + [T].
 export component KeyCombo {
     in property <[string]> keys;
-    in property <string> alt-key;   // shown as " / [key]" after the last key
-    accessible-role: text;
-    accessible-label: alt-key == "" ? @tr("Shortcut") : @tr("Shortcuts");
 
     HorizontalLayout {
         spacing: 3px;
@@ -384,15 +450,8 @@ export component KeyCombo {
                 font-size: Theme.tiny;
                 color: Theme.text-subtle;
             }
-            KeyCap { text: key; }
+            KeyCap { y: (parent.height - self.height) / 2; text: key; }
         }
-        if alt-key != "": Text {
-            text: "/";
-            vertical-alignment: center;
-            font-size: Theme.tiny;
-            color: Theme.text-subtle;
-        }
-        if alt-key != "": KeyCap { text: alt-key; }
     }
 }
 
@@ -411,7 +470,7 @@ export component Card inherits Rectangle {
 
 export component SectionTitle inherits Text {
     font-family: Theme.font;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.8px;
     color: Theme.text-muted;
@@ -424,16 +483,16 @@ export component AppAvatar inherits Rectangle {
     in property <bool> has-icon;
     in property <string> initial;
     in property <color> tint;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: 7px;
     background: has-icon ? Theme.raised : tint;
     clip: true;
 
     if has-icon: Image {
         source: icon;
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
         image-rendering: smooth;
     }
     if !has-icon: Text {
@@ -452,6 +511,14 @@ export component Sheet {
     in property <string> title;
     in property <length> sheet-height: 520px;
     callback close();
+    // Sees every key before the control that has the focus.
+    callback key-filter(KeyEvent) -> EventResult;
+    key-filter(_) => { reject }
+
+    // Take the focus when opening, so that Escape and Tab work inside the
+    // sheet from the start. Off for a sheet that focuses one of its controls.
+    in property <bool> takes-focus: true;
+    changed open => { if (open && takes-focus) { keys.focus(); } }
 
     // Covers whatever it is placed in.
     x: 0;
@@ -485,7 +552,9 @@ export component Sheet {
 
         TouchArea { }   // keep clicks on the sheet from closing it
 
-        FocusScope {
+        keys := FocusScope {
+            focus-on-tab-navigation: false;
+            capture-key-pressed(event) => { root.key-filter(event) }
             key-pressed(event) => {
                 if (event.text == Key.Escape) {
                     root.close();
@@ -506,7 +575,8 @@ export component Sheet {
                         horizontal-alignment: Locale.start;
                         vertical-alignment: center;
                         font-family: Theme.display-font;
-                        font-size: 14px;
+                        font-size: 15px;
+                        overflow: elide;
                         font-weight: 650;
                         color: Theme.text;
                         accessible-role: text;

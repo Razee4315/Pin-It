@@ -1,18 +1,18 @@
 // The PinIt window: a compact list of pinned windows with opacity sliders,
 // plus four sheets (window picker, shortcut editor, settings, about).
 
-import { ScrollView, LineEdit, ComboBox, AboutSlint } from "std-widgets.slint";
+import { ScrollView, LineEdit, AboutSlint } from "std-widgets.slint";
 import { Theme, Icons } from "theme.slint";
 import { Locale, Tr } from "strings.slint";
 import {
-    Glyph, Button, ButtonKind, IconButton, CheckBox, Slider, KeyCombo, Card, SectionTitle, AppAvatar, Sheet
+    Glyph, Button, ButtonKind, IconButton, CheckBox, Slider, KeyCombo, Card, SectionTitle, AppAvatar, Sheet, Tip, Hint, TipState
 } from "controls.slint";
 
-export { Theme, Locale, Tr }
+export { Theme, Locale, Tr, TipState }
 
 export struct PinRow {
     title: string,
-    process: string,
+    app: string,
     opacity: int,
     click-through: bool,
     icon: image,
@@ -24,7 +24,7 @@ export struct PinRow {
 
 export struct PickItem {
     title: string,
-    process: string,
+    app: string,
     icon: image,
     has-icon: bool,
     initial: string,
@@ -34,118 +34,152 @@ export struct PickItem {
 
 export struct ShortcutEdit {
     label: string,
-    win: bool,
-    ctrl: bool,
-    alt: bool,
-    shift: bool,
-    key-index: int,
+    keys: [string],      // empty: switched off
+    spoken: string,      // the same for screen readers
     unavailable: bool,   // Windows refused it: another app owns these keys
 }
 
 component PinCard {
     in property <PinRow> pin;
+    in property <bool> reachable;
     callback opacity-changed(int);
     callback toggle-click-through();
     callback unpin();
+    callback activate();
+    callback choose-window();
     callback hovered(bool);
 
     property <bool> hover: touch.has-hover;
-    changed hover => { root.hovered(hover); }
+    changed hover => { if (!hover) { root.hovered(false); } }
+    // Outline the window once the pointer rests on the row, not when it only
+    // passes over.
+    Timer {
+        interval: 300ms;
+        running: hover && !pin.waiting;
+        triggered => {
+            self.running = false;
+            root.hovered(true);
+        }
+    }
 
-    height: 44px;
+    height: 48px;
     // Fade in when the row first appears.
     property <bool> shown: false;
     init => { shown = true; }
     opacity: shown ? 1 : 0;
     animate opacity { duration: Theme.medium; easing: ease-out; }
 
-    touch := TouchArea { }
+    touch := TouchArea {
+        mouse-cursor: pin.waiting ? default : pointer;
+        clicked => { if (!pin.waiting) { root.activate(); } }
 
-    Card {
-        hover-lift: !pin.waiting;
-        hovered: hover;
-        background: pin.waiting ? Theme.window : (hover ? Theme.card-hover : Theme.card);
-        border-color: pin.waiting ? Theme.border : Theme.card-border;
+        Card {
+            hover-lift: !pin.waiting;
+            hovered: hover;
+            background: pin.waiting ? Theme.window : (hover ? Theme.card-hover : Theme.card);
+            border-color: pin.waiting ? Theme.border : Theme.card-border;
 
-        HorizontalLayout {
-            padding-left: Locale.rtl ? 5px : 8px;
-            padding-right: Locale.rtl ? 8px : 5px;
-            spacing: 7px;
+            HorizontalLayout {
+                padding-left: Locale.rtl ? 6px : 9px;
+                padding-right: Locale.rtl ? 9px : 6px;
+                spacing: 7px;
 
-            AppAvatar {
-                layout-order: Locale.rtl ? 5 : 0;
-                y: (parent.height - self.height) / 2;
-                icon: pin.icon;
-                has-icon: pin.has-icon;
-                initial: pin.initial;
-                tint: pin.tint;
-                opacity: pin.waiting ? 0.55 : 1;
-            }
-
-            VerticalLayout {
-                layout-order: Locale.rtl ? 4 : 1;
-                alignment: center;
-                horizontal-stretch: 1;
-                min-width: 50px;
-                Text {
-                    text: pin.title;
-                    horizontal-alignment: Locale.start;
-                    overflow: elide;
-                    font-size: Theme.body;
-                    font-weight: 600;
-                    color: pin.waiting ? Theme.text-muted : Theme.text;
+                AppAvatar {
+                    layout-order: Locale.rtl ? 6 : 0;
+                    y: (parent.height - self.height) / 2;
+                    icon: pin.icon;
+                    has-icon: pin.has-icon;
+                    initial: pin.initial;
+                    tint: pin.tint;
+                    opacity: pin.waiting ? 0.55 : 1;
                 }
-                Text {
-                    text: pin.waiting ? @tr("Waiting for {}", pin.process) : pin.process;
-                    horizontal-alignment: Locale.start;
-                    overflow: elide;
+
+                Rectangle {
+                    layout-order: Locale.rtl ? 5 : 1;
+                    horizontal-stretch: 1;
+                    min-width: 50px;
+                    VerticalLayout {
+                        alignment: center;
+                        Text {
+                            text: pin.title;
+                            horizontal-alignment: Locale.start;
+                            overflow: elide;
+                            font-size: Theme.body;
+                            font-weight: 600;
+                            color: pin.waiting ? Theme.text-muted : Theme.text;
+                        }
+                        Text {
+                            text: pin.waiting ? @tr("Waiting for {}", pin.app) : pin.app;
+                            horizontal-alignment: Locale.start;
+                            overflow: elide;
+                            font-size: Theme.tiny;
+                            color: Theme.text-muted;
+                        }
+                    }
+                    Hint {
+                        hovered: hover && touch.mouse-x > self.x + parent.x && touch.mouse-x < self.x + parent.x + self.width && !touch.pressed;
+                        text: pin.title + "\n" + (pin.waiting ? @tr("Pinned again as soon as this window opens.") : @tr("Click to switch to this window."));
+                    }
+                }
+
+                if !pin.waiting: Slider {
+                    layout-order: Locale.rtl ? 4 : 2;
+                    y: (parent.height - self.height) / 2;
+                    width: 84px;
+                    value: pin.opacity;
+                    minimum: 20;
+                    maximum: 100;
+                    label: @tr("Opacity of {}", pin.title);
+                    reachable: root.reachable;
+                    changed(v) => { root.opacity-changed(v); }
+                }
+                if !pin.waiting: Text {
+                    layout-order: Locale.rtl ? 3 : 3;
+                    text: pin.opacity + "%";
+                    width: 32px;
+                    vertical-alignment: center;
+                    horizontal-alignment: Locale.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right;
                     font-size: Theme.tiny;
                     color: Theme.text-muted;
                 }
-            }
-
-            if !pin.waiting: Slider {
-                layout-order: Locale.rtl ? 3 : 2;
-                y: (parent.height - self.height) / 2;
-                width: 60px;
-                value: pin.opacity;
-                minimum: 20;
-                maximum: 100;
-                label: @tr("Opacity of {}", pin.title);
-                changed(v) => { root.opacity-changed(v); }
-            }
-            if !pin.waiting: Text {
-                layout-order: Locale.rtl ? 2 : 3;
-                text: pin.opacity + "%";
-                width: 27px;
-                vertical-alignment: center;
-                horizontal-alignment: Locale.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right;
-                font-size: Theme.tiny;
-                color: Theme.text-muted;
-            }
-            if !pin.waiting: Rectangle {
-                layout-order: Locale.rtl ? 1 : 4;
-                y: (parent.height - self.height) / 2;
-                width: 24px;
-                height: 24px;
-                border-radius: 6px;
-                background: pin.click-through ? Theme.accent-soft : transparent;
-                IconButton {
-                    icon: Icons.pointer;
-                    tooltip: pin.click-through ? @tr("Clicks pass through (on)") : @tr("Clicks pass through (off)");
-                    accessible-role: checkbox;
-                    accessible-checkable: true;
-                    accessible-checked: pin.click-through;
-                    clicked => { root.toggle-click-through(); }
+                if !pin.waiting: Rectangle {
+                    layout-order: Locale.rtl ? 2 : 4;
+                    y: (parent.height - self.height) / 2;
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 6px;
+                    background: pin.click-through ? Theme.accent-soft : transparent;
+                    border-width: pin.click-through ? 1px : 0px;
+                    border-color: Theme.accent;
+                    IconButton {
+                        icon: Icons.pointer;
+                        icon-size: 17px;
+                        tooltip: pin.click-through ? @tr("Clicks go through this window. Click here to turn that off.") : @tr("Let clicks go through this window");
+                        reachable: root.reachable;
+                        accessible-role: checkbox;
+                        accessible-checkable: true;
+                        accessible-checked: pin.click-through;
+                        clicked => { root.toggle-click-through(); }
+                    }
                 }
-            }
-            IconButton {
-                layout-order: Locale.rtl ? 0 : 5;
-                y: (parent.height - self.height) / 2;
-                icon: Icons.close;
-                kind: danger-ghost;
-                tooltip: pin.waiting ? @tr("Forget {}", pin.title) : @tr("Unpin {}", pin.title);
-                clicked => { root.unpin(); }
+                if pin.waiting: IconButton {
+                    layout-order: Locale.rtl ? 1 : 5;
+                    y: (parent.height - self.height) / 2;
+                    icon: Icons.search;
+                    icon-size: 16px;
+                    tooltip: @tr("Already open? Choose its window");
+                    reachable: root.reachable;
+                    clicked => { root.choose-window(); }
+                }
+                IconButton {
+                    layout-order: Locale.rtl ? 0 : 6;
+                    y: (parent.height - self.height) / 2;
+                    icon: Icons.close;
+                    kind: danger-ghost;
+                    tooltip: pin.waiting ? @tr("Forget {}", pin.title) : @tr("Unpin {}", pin.title);
+                    reachable: root.reachable;
+                    clicked => { root.unpin(); }
+                }
             }
         }
     }
@@ -153,16 +187,17 @@ component PinCard {
 
 component PickRow {
     in property <PickItem> item;
+    in property <bool> selected;   // by the arrow keys
     callback picked();
 
-    height: 38px;
+    height: 42px;
     accessible-role: button;
-    accessible-label: (item.pinned ? @tr("Unpin {}", item.title) : @tr("Pin {}", item.title)) + Tr.list-separator() + item.process;
+    accessible-label: (item.pinned ? @tr("Unpin {}", item.title) : @tr("Pin {}", item.title)) + Tr.list-separator() + item.app;
     accessible-action-default => { root.picked(); }
 
     Rectangle {
         border-radius: 7px;
-        background: touch.has-hover ? Theme.raised : transparent;
+        background: selected ? Theme.accent-soft : touch.has-hover ? Theme.raised : transparent;
         animate background { duration: Theme.fast; }
 
         HorizontalLayout {
@@ -172,8 +207,6 @@ component PickRow {
             AppAvatar {
                 layout-order: Locale.rtl ? 2 : 0;
                 y: (parent.height - self.height) / 2;
-                width: 24px;
-                height: 24px;
                 icon: item.icon;
                 has-icon: item.has-icon;
                 initial: item.initial;
@@ -191,7 +224,7 @@ component PickRow {
                     color: Theme.text;
                 }
                 Text {
-                    text: item.process;
+                    text: item.app;
                     horizontal-alignment: Locale.start;
                     overflow: elide;
                     font-size: Theme.tiny;
@@ -235,34 +268,123 @@ component PickRow {
     }
 }
 
-component ModifierChip {
-    in property <string> text;
-    in property <bool> on;
-    callback toggled();
-    width: 38px;
-    height: 24px;
-    accessible-role: checkbox;
-    accessible-label: text;
-    accessible-checkable: true;
-    accessible-checked: on;
-    accessible-action-default => { root.toggled(); }
+// One line of the shortcut editor: what it does, its keys, and while it is
+// being changed the keys held down so far.
+component ShortcutRow {
+    in property <ShortcutEdit> edit;
+    in property <bool> recording;
+    in property <[string]> recorded;
+    callback clicked();
+
+    height: 46px;
+    accessible-role: button;
+    accessible-label: edit.label + ": " + (recording ? @tr("Press the new keys…") : edit.spoken != "" ? edit.spoken : @tr("shortcut" => "Off"));
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
 
     Rectangle {
-        border-radius: 6px;
-        background: on ? Theme.accent-strong : touch.has-hover ? Theme.raised : Theme.card;
-        border-width: on ? 0px : 1px;
-        border-color: Theme.border;
+        border-radius: 8px;
+        background: recording ? Theme.accent-soft : touch.has-hover ? Theme.card-hover : Theme.card;
+        border-width: focus.has-focus ? 2px : 1px;
+        border-color: focus.has-focus ? Theme.focus : recording ? Theme.accent : Theme.card-border;
         animate background { duration: Theme.fast; }
-        Text {
-            text: root.text;
-            font-size: Theme.tiny;
-            font-weight: 600;
-            color: on ? Theme.on-accent : Theme.text-muted;
+
+        HorizontalLayout {
+            padding-left: 10px;
+            padding-right: 10px;
+            spacing: 8px;
+            VerticalLayout {
+                layout-order: Locale.rtl ? 1 : 0;
+                alignment: center;
+                horizontal-stretch: 1;
+                Text {
+                    text: edit.label;
+                    horizontal-alignment: Locale.start;
+                    wrap: edit.unavailable ? no-wrap : word-wrap;
+                    overflow: elide;
+                    font-size: Theme.body;
+                    color: Theme.text;
+                }
+                if edit.unavailable && !recording: Text {
+                    text: @tr("In use by another app");
+                    horizontal-alignment: Locale.start;
+                    overflow: elide;
+                    font-size: Theme.tiny;
+                    color: Theme.danger;
+                }
+            }
+            if recording && recorded.length == 0: Text {
+                layout-order: Locale.rtl ? 0 : 1;
+                text: @tr("Press the new keys…");
+                vertical-alignment: center;
+                font-size: Theme.small;
+                color: Theme.accent-hover;
+            }
+            if !recording && edit.keys.length == 0: Text {
+                layout-order: Locale.rtl ? 0 : 1;
+                text: @tr("shortcut" => "Off");
+                vertical-alignment: center;
+                font-size: Theme.small;
+                color: Theme.text-muted;
+            }
+            KeyCombo {
+                layout-order: Locale.rtl ? 0 : 1;
+                keys: recording ? recorded : edit.keys;
+                opacity: edit.unavailable && !recording ? 0.6 : 1;
+            }
+        }
+    }
+    focus := FocusScope {
+        key-pressed(event) => {
+            if (event.text == " " || event.text == "\n") {
+                root.clicked();
+                return accept;
+            }
+            reject
         }
     }
     touch := TouchArea {
         mouse-cursor: pointer;
-        clicked => { root.toggled(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+// A numbered line of the "how it works" card.
+component Step {
+    in property <string> number;
+    in property <string> text;
+    in property <[string]> keys;
+    HorizontalLayout {
+        spacing: 8px;
+        Rectangle {
+            layout-order: Locale.rtl ? 2 : 0;
+            y: (parent.height - self.height) / 2;
+            width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            background: Theme.accent-soft;
+            Text {
+                text: number;
+                font-size: Theme.tiny;
+                font-weight: 700;
+                color: Theme.accent-hover;
+            }
+        }
+        Text {
+            layout-order: Locale.rtl ? 1 : 1;
+            text: root.text;
+            horizontal-alignment: Locale.start;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            wrap: word-wrap;
+            font-size: Theme.small;
+            color: Theme.text;
+        }
+        KeyCombo {
+            layout-order: Locale.rtl ? 0 : 2;
+            height: 24px;
+            keys: root.keys;
+        }
     }
 }
 
@@ -272,17 +394,21 @@ export component AppWindow inherits Window {
     background: Theme.window;
     default-font-family: Theme.font;
     default-font-size: Theme.body;
-    preferred-width: 340px;
-    min-width: 340px;
-    max-width: 340px;
-    preferred-height: 350px;
-    min-height: 260px;
+    preferred-width: 400px;
+    min-width: 360px;
+    max-width: 640px;
+    preferred-height: 430px;
+    min-height: 320px;
 
     // State from Rust
     in property <[PinRow]> pins;
-    in property <[string]> pin-keys;           // the pin shortcut, for the hint line
+    in property <[string]> pin-keys;           // the pin and fade shortcuts, for the hints
+    in property <[string]> fade-keys;
+    in property <bool> pin-keys-taken;         // another app owns the pin shortcut
+    in property <bool> keys-taken;             // ... or any of them
     in-out property <bool> sound;
     in-out property <bool> notifications;
+    in-out property <bool> border;
     in-out property <bool> autostart;
     in property <string> version;
     in property <bool> animations <=> Theme.animations;
@@ -294,9 +420,12 @@ export component AppWindow inherits Window {
     in property <[PickItem]> pick-items;
     in-out property <string> pick-filter;
     in-out property <bool> picker-open;
+    in property <string> picking-for;          // title of the waiting pin to find, or ""
+    property <int> pick-index;                 // the row Enter picks
 
     in property <[ShortcutEdit]> shortcut-edits;
-    in property <[string]> key-labels;
+    in property <int> recording: -1;           // the row whose new keys are being pressed
+    in property <[string]> recorded-keys;
     in-out property <string> shortcut-error;
     in-out property <bool> shortcuts-open;
 
@@ -306,6 +435,12 @@ export component AppWindow inherits Window {
     // Toast
     in-out property <string> toast-text;
     in-out property <bool> toast-visible;
+    in property <bool> toast-can-undo;
+
+    // A sheet covers the main view.
+    property <bool> modal: picker-open || shortcuts-open || settings-open || about-open;
+    // Don't leave the focus in a closed sheet.
+    changed modal => { if (!modal) { home.focus(); } }
 
     // Callbacks to Rust
     callback open-picker();
@@ -314,24 +449,51 @@ export component AppWindow inherits Window {
     callback set-opacity(int, int);
     callback toggle-click-through(int);
     callback unpin(int);
+    callback activate(int);
+    callback choose-window(int);
     callback row-hovered(int, bool);
     callback unpin-all();
     callback setting-changed(string, bool);
+    callback open-settings();
     callback open-shortcuts();
-    callback shortcut-chip(int, string);
-    callback shortcut-key(int, int);
-    callback save-shortcuts();
+    callback toast-action();
+    callback record(int);
+    callback keys-pressed();
+    callback stop-recording();
+    callback clear-shortcut();
     callback restore-default-shortcuts();
     callback open-url(string);
 
     public function focus-search() {
         search.focus();
     }
+    public function close-sheets() {
+        root.picker-open = false;
+        root.shortcuts-open = false;
+        root.settings-open = false;
+        root.about-open = false;
+    }
+    // Called when the list of windows to pick from has changed.
+    public function first-pick() {
+        root.pick-index = 0;
+        pick-list.content-y = 0;
+    }
+    function move-pick(by: int) {
+        root.pick-index = max(0, min(root.pick-items.length - 1, root.pick-index + by));
+        let top = root.pick-index * 42px;
+        if (top < -pick-list.content-y) {
+            pick-list.content-y = -top;
+        } else if (top + 42px > pick-list.visible-height - pick-list.content-y) {
+            pick-list.content-y = pick-list.visible-height - top - 42px;
+        }
+    }
+
+    home := FocusScope { focus-on-tab-navigation: false; }
 
     VerticalLayout {
-        padding: 12px;
+        padding: 14px;
         padding-top: 10px;
-        spacing: 8px;
+        spacing: 9px;
 
         // Header: logo, name, shortcuts, settings
         HorizontalLayout {
@@ -356,23 +518,37 @@ export component AppWindow inherits Window {
                 color: Theme.text;
                 accessible-role: text;
             }
-            IconButton {
+            Rectangle {
                 layout-order: Locale.rtl ? 1 : 2;
-                width: 28px;
-                height: 28px;
-                icon-size: 17px;
-                icon: Icons.keyboard;
-                tooltip: @tr("Shortcuts");
-                clicked => { root.open-shortcuts(); }
+                width: 30px;
+                height: 30px;
+                IconButton {
+                    width: 30px;
+                    height: 30px;
+                    icon-size: 18px;
+                    icon: Icons.keyboard;
+                    tooltip: keys-taken ? @tr("Shortcuts: another app uses some of the keys") : @tr("Shortcuts");
+                    reachable: !root.modal;
+                    clicked => { root.open-shortcuts(); }
+                }
+                if keys-taken: Rectangle {
+                    x: 20px;
+                    y: 5px;
+                    width: 7px;
+                    height: 7px;
+                    border-radius: 3.5px;
+                    background: Theme.danger;
+                }
             }
             IconButton {
                 layout-order: Locale.rtl ? 0 : 3;
-                width: 28px;
-                height: 28px;
-                icon-size: 16px;
+                width: 30px;
+                height: 30px;
+                icon-size: 17px;
                 icon: Icons.settings;
                 tooltip: @tr("Settings");
-                clicked => { root.settings-open = true; }
+                reachable: !root.modal;
+                clicked => { root.open-settings(); }
             }
         }
 
@@ -381,14 +557,15 @@ export component AppWindow inherits Window {
             icon: Icons.plus;
             text: @tr("Pin a window…");
             font-size: Theme.body;
-            height: 30px;
+            height: 34px;
             horizontal-stretch: 1;
+            reachable: !root.modal;
             clicked => { root.open-picker(); }
         }
 
         // Pinned windows
         HorizontalLayout {
-            height: 18px;
+            height: 22px;
             SectionTitle {
                 layout-order: Locale.rtl ? 1 : 0;
                 text: pins.length == 0 ? @tr("PINNED") : @tr("PINNED · {}", pins.length);
@@ -401,8 +578,9 @@ export component AppWindow inherits Window {
                 kind: ghost;
                 text: @tr("Unpin all");
                 font-size: Theme.tiny;
-                height: 18px;
+                height: 22px;
                 radius: 5px;
+                reachable: !root.modal;
                 clicked => { root.unpin-all(); }
             }
         }
@@ -412,46 +590,50 @@ export component AppWindow inherits Window {
             min-height: 96px;
 
             VerticalLayout {
-                spacing: 5px;
+                spacing: 6px;
                 padding-bottom: 3px;
                 padding-left: 1px;
                 padding-right: 1px;
                 alignment: start;
 
+                // Nothing pinned: say how it works, right where the pins
+                // will appear.
                 if pins.length == 0: Rectangle {
-                    height: 92px;
-                    border-radius: 9px;
+                    border-radius: 10px;
                     border-width: 1px;
                     border-color: Theme.border;
                     VerticalLayout {
-                        alignment: center;
-                        spacing: 6px;
-                        HorizontalLayout {
-                            alignment: center;
-                            Rectangle {
-                                width: 30px;
-                                height: 30px;
-                                border-radius: 15px;
-                                background: Theme.accent-soft;
-                                Glyph {
-                                    icon: Icons.pin;
-                                    size: 15px;
-                                    color: Theme.accent-hover;
-                                }
-                            }
-                        }
+                        padding: 16px;
+                        spacing: 9px;
                         Text {
-                            text: @tr("Nothing pinned yet");
-                            horizontal-alignment: center;
+                            text: @tr("Keep any window on top");
+                            horizontal-alignment: Locale.start;
                             font-size: Theme.body;
                             font-weight: 600;
                             color: Theme.text;
+                        }
+                        Step {
+                            number: "1";
+                            text: @tr("Click the window you want to keep in view");
+                        }
+                        Step {
+                            number: "2";
+                            text: @tr("Press these keys to pin it, and again to unpin it");
+                            keys: pin-keys;
+                        }
+                        Step {
+                            number: "3";
+                            text: @tr("Fade a pinned window to see behind it");
+                            keys: fade-keys;
                         }
                     }
                 }
 
                 for p[i] in pins: PinCard {
                     pin: p;
+                    reachable: !root.modal;
+                    activate => { root.activate(i); }
+                    choose-window => { root.choose-window(i); }
                     opacity-changed(v) => { root.set-opacity(i, v); }
                     toggle-click-through => { root.toggle-click-through(i); }
                     unpin => { root.unpin(i); }
@@ -461,9 +643,9 @@ export component AppWindow inherits Window {
         }
 
         // How to pin without opening PinIt
-        HorizontalLayout {
+        if pins.length > 0 && !pin-keys-taken && pin-keys.length > 0: HorizontalLayout {
             alignment: center;
-            spacing: 5px;
+            spacing: 6px;
             Text {
                 layout-order: Locale.rtl ? 1 : 0;
                 text: @tr("Pin the window you're in:");
@@ -473,46 +655,51 @@ export component AppWindow inherits Window {
             }
             KeyCombo { layout-order: Locale.rtl ? 0 : 1; keys: pin-keys; }
         }
-    }
-
-    // Toast
-    toast := Rectangle {
-        property <bool> show: root.toast-visible && root.toast-text != "";
-        x: (parent.width - self.width) / 2;
-        y: show ? parent.height - self.height - 40px : parent.height - self.height - 28px;
-        opacity: show ? 1 : 0;
-        visible: self.opacity > 0.01;
-        animate y, opacity { duration: Theme.medium; easing: ease-out; }
-        width: min(parent.width - 32px, toast-label.preferred-width + 22px);
-        height: toast-label.preferred-height + 12px;
-        border-radius: 8px;
-        background: Theme.toast-bg;
-        drop-shadow-blur: 12px;
-        drop-shadow-offset-y: 3px;
-        drop-shadow-color: #00000040;
-        toast-label := Text {
-            width: parent.width - 22px;
-            text: root.toast-text;
-            wrap: word-wrap;
-            horizontal-alignment: center;
-            font-size: Theme.small;
-            font-weight: 500;
-            color: Theme.toast-text;
-            accessible-role: text;
-        }
-        Timer {
-            interval: 3200ms;
-            running: toast.show;
-            triggered => { root.toast-visible = false; }
+        // The one shortcut PinIt is hard to use without
+        if pin-keys-taken: Rectangle {
+            border-radius: 8px;
+            background: Theme.danger-soft;
+            HorizontalLayout {
+                padding-left: 10px;
+                padding-right: 6px;
+                padding-top: 4px;
+                padding-bottom: 4px;
+                spacing: 6px;
+                Text {
+                    layout-order: Locale.rtl ? 1 : 0;
+                    text: @tr("Another app uses the keys for pinning.");
+                    horizontal-alignment: Locale.start;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    wrap: word-wrap;
+                    font-size: Theme.small;
+                    color: Theme.text;
+                }
+                Button {
+                    layout-order: Locale.rtl ? 0 : 1;
+                    kind: ghost;
+                    text: @tr("Change keys");
+                    reachable: !root.modal;
+                    clicked => { root.open-shortcuts(); }
+                }
+            }
         }
     }
 
     // Window picker
     Sheet {
         open: root.picker-open;
-        title: @tr("Pin a window");
-        sheet-height: 420px;
+        title: picking-for == "" ? @tr("Pin a window") : @tr("Which window is “{}”?", picking-for);
+        sheet-height: 520px;
+        takes-focus: false;   // the search box has it
         close => { root.picker-open = false; }
+        key-filter(event) => {
+            if (event.text == Key.DownArrow) { root.move-pick(1); return accept; }
+            if (event.text == Key.UpArrow) { root.move-pick(-1); return accept; }
+            if (event.text == Key.PageDown) { root.move-pick(6); return accept; }
+            if (event.text == Key.PageUp) { root.move-pick(-6); return accept; }
+            reject
+        }
 
         search := LineEdit {
             placeholder-text: @tr("Search windows");
@@ -522,30 +709,32 @@ export component AppWindow inherits Window {
             edited(t) => { root.filter-changed(t); }
             accepted => {
                 if (root.pick-items.length > 0) {
-                    root.pick(0);
+                    root.pick(root.pick-index);
                 }
             }
         }
 
-        if pick-items.length == 0: VerticalLayout {
-            alignment: center;
+        Rectangle {
             vertical-stretch: 1;
-            Text {
+            if pick-items.length == 0: Text {
+                width: parent.width - 24px;
                 text: root.pick-filter == "" ? @tr("No windows to pin. Open an app and try again.") : @tr("No window matches “{}”.", root.pick-filter);
                 horizontal-alignment: center;
                 wrap: word-wrap;
                 font-size: Theme.small;
                 color: Theme.text-muted;
             }
-        }
-
-        if pick-items.length > 0: ScrollView {
-            vertical-stretch: 1;
-            VerticalLayout {
-                alignment: start;
-                for item[i] in pick-items: PickRow {
-                    item: item;
-                    picked => { root.pick(i); }
+            pick-list := ScrollView {
+                visible: pick-items.length > 0;
+                VerticalLayout {
+                    width: pick-list.visible-width;
+                    padding-right: 8px;
+                    alignment: start;
+                    for item[i] in pick-items: PickRow {
+                        item: item;
+                        selected: i == root.pick-index;
+                        picked => { root.pick(i); }
+                    }
                 }
             }
         }
@@ -555,59 +744,34 @@ export component AppWindow inherits Window {
     Sheet {
         open: root.shortcuts-open;
         title: @tr("Shortcuts");
-        sheet-height: 420px;
-        close => { root.shortcuts-open = false; }
+        sheet-height: 380px;
+        close => {
+            root.stop-recording();
+            root.shortcuts-open = false;
+        }
+
+        Text {
+            text: recording >= 0 ? @tr("Esc keeps the old keys. Backspace turns the shortcut off.") : @tr("Click a shortcut, then press the keys you want.");
+            horizontal-alignment: Locale.start;
+            wrap: word-wrap;
+            font-size: Theme.small;
+            color: Theme.text-muted;
+        }
 
         editor-scroll := ScrollView {
             vertical-stretch: 1;
             VerticalLayout {
                 // Fit the sheet's width; only scroll vertically.
-                width: editor-scroll.visible-width - 10px;
-                spacing: 9px;
+                width: editor-scroll.visible-width;
+                spacing: 6px;
                 alignment: start;
-                Text {
-                    text: @tr("Each needs Win, Ctrl or Alt.");
-                    horizontal-alignment: Locale.start;
-                    wrap: word-wrap;
-                    font-size: Theme.tiny;
-                    color: Theme.text-muted;
-                }
-                for edit[i] in shortcut-edits: VerticalLayout {
-                    spacing: 4px;
-                    HorizontalLayout {
-                        spacing: 6px;
-                        Text {
-                            layout-order: Locale.rtl ? 1 : 0;
-                            text: edit.label;
-                            font-size: Theme.small;
-                            font-weight: 600;
-                            color: Theme.text;
-                        }
-                        if edit.unavailable: Text {
-                            layout-order: Locale.rtl ? 0 : 1;
-                            text: @tr("· in use by another app");
-                            horizontal-alignment: Locale.start;
-                            vertical-alignment: center;
-                            horizontal-stretch: 1;
-                            overflow: elide;
-                            font-size: Theme.tiny;
-                            color: Theme.danger;
-                        }
-                    }
-                    HorizontalLayout {
-                        spacing: 4px;
-                        ModifierChip { layout-order: Locale.rtl ? 4 : 0; y: (parent.height - self.height) / 2; text: "Win"; on: edit.win; toggled => { root.shortcut-chip(i, "win"); } }
-                        ModifierChip { layout-order: Locale.rtl ? 3 : 1; y: (parent.height - self.height) / 2; text: "Ctrl"; on: edit.ctrl; toggled => { root.shortcut-chip(i, "ctrl"); } }
-                        ModifierChip { layout-order: Locale.rtl ? 2 : 2; y: (parent.height - self.height) / 2; text: "Alt"; on: edit.alt; toggled => { root.shortcut-chip(i, "alt"); } }
-                        ModifierChip { layout-order: Locale.rtl ? 1 : 3; y: (parent.height - self.height) / 2; text: "Shift"; on: edit.shift; toggled => { root.shortcut-chip(i, "shift"); } }
-                        ComboBox {
-                            layout-order: Locale.rtl ? 0 : 4;
-                            horizontal-stretch: 1;
-                            min-width: 70px;
-                            model: root.key-labels;
-                            current-index: edit.key-index;
-                            selected => { root.shortcut-key(i, self.current-index); }
-                        }
+                for edit[i] in shortcut-edits: ShortcutRow {
+                    edit: edit;
+                    recording: root.recording == i;
+                    recorded: root.recorded-keys;
+                    clicked => {
+                        root.record(i);
+                        recorder.focus();
                     }
                 }
             }
@@ -623,25 +787,36 @@ export component AppWindow inherits Window {
         }
 
         HorizontalLayout {
-            spacing: 6px;
+            alignment: Locale.pack-start;
             Button {
-                layout-order: Locale.rtl ? 3 : 0;
                 kind: ghost;
                 text: @tr("Defaults");
                 clicked => { root.restore-default-shortcuts(); }
             }
-            Rectangle { layout-order: Locale.rtl ? 2 : 1; horizontal-stretch: 1; }
-            Button {
-                layout-order: Locale.rtl ? 1 : 2;
-                text: @tr("Cancel");
-                clicked => { root.shortcuts-open = false; }
+        }
+
+        // Has the focus while new keys are being pressed.
+        recorder := FocusScope {
+            height: 0px;
+            focus-on-tab-navigation: false;
+            focus-on-click: false;
+            key-pressed(event) => {
+                if (root.recording < 0) { return reject; }
+                if (event.text == Key.Escape) {
+                    root.stop-recording();
+                } else if (event.text == Key.Backspace) {
+                    root.clear-shortcut();
+                } else {
+                    root.keys-pressed();
+                }
+                accept
             }
-            Button {
-                layout-order: Locale.rtl ? 0 : 3;
-                kind: primary;
-                text: @tr("Save");
-                clicked => { root.save-shortcuts(); }
+            key-released(event) => {
+                if (root.recording < 0) { return reject; }
+                root.keys-pressed();
+                accept
             }
+            focus-lost => { root.stop-recording(); }
         }
     }
 
@@ -649,11 +824,16 @@ export component AppWindow inherits Window {
     Sheet {
         open: root.settings-open;
         title: @tr("Settings");
-        sheet-height: 196px;
+        sheet-height: 236px;
         close => { root.settings-open = false; }
 
         VerticalLayout {
             spacing: 0px;
+            CheckBox {
+                text: @tr("Show a border around pinned windows");
+                checked <=> root.border;
+                toggled(on) => { root.setting-changed("border", on); }
+            }
             CheckBox {
                 text: @tr("Play a sound when pinning");
                 checked <=> root.sound;
@@ -690,7 +870,7 @@ export component AppWindow inherits Window {
     Sheet {
         open: root.about-open;
         title: @tr("About");
-        sheet-height: 236px;
+        sheet-height: 262px;
         close => { root.about-open = false; }
 
         HorizontalLayout {
@@ -708,8 +888,8 @@ export component AppWindow inherits Window {
                     text: "PinIt " + root.version;
                     horizontal-alignment: Locale.start;
                     font-family: Theme.display-font;
-                    font-size: 13px;
-                    font-weight: 650;
+                    font-size: 15px;
+                    font-weight: 600;
                     color: Theme.text;
                 }
                 Text {
@@ -724,14 +904,19 @@ export component AppWindow inherits Window {
             spacing: 6px;
             alignment: Locale.pack-start;
             Button {
-                layout-order: Locale.rtl ? 1 : 0;
+                layout-order: Locale.rtl ? 2 : 0;
                 text: @tr("Website");
                 clicked => { root.open-url("https://razee4315.github.io/Pin-It/"); }
             }
             Button {
-                layout-order: Locale.rtl ? 0 : 1;
+                layout-order: Locale.rtl ? 1 : 1;
                 text: @tr("Source code");
                 clicked => { root.open-url("https://github.com/Razee4315/Pin-It"); }
+            }
+            Button {
+                layout-order: Locale.rtl ? 0 : 2;
+                text: @tr("Check for updates");
+                clicked => { root.open-url("https://github.com/Razee4315/Pin-It/releases/latest"); }
             }
         }
         // Slint's royalty-free licence asks for this credit in the About box.
@@ -742,5 +927,72 @@ export component AppWindow inherits Window {
                 height: 64px;
             }
         }
+    }
+
+    // Toast. Last, so that it shows above an open sheet too.
+    toast := Rectangle {
+        property <bool> show: root.toast-visible && root.toast-text != "";
+        x: (parent.width - self.width) / 2;
+        y: parent.height - self.height - (show ? 14px : 4px);
+        opacity: show ? 1 : 0;
+        visible: self.opacity > 0.01;
+        animate y, opacity { duration: Theme.medium; easing: ease-out; }
+        width: min(parent.width - 28px, toast-label.preferred-width + 28px + (root.toast-can-undo ? undo.width + 6px : 0px));
+        height: max(38px, toast-label.preferred-height + 16px);
+        border-radius: 9px;
+        background: Theme.toast-bg;
+        drop-shadow-blur: 12px;
+        drop-shadow-offset-y: 3px;
+        drop-shadow-color: #00000040;
+        toast-label := Text {
+            x: Locale.rtl && root.toast-can-undo ? undo.width + 20px : 14px;
+            width: parent.width - 28px - (root.toast-can-undo ? undo.width + 6px : 0px);
+            text: root.toast-text;
+            wrap: word-wrap;
+            horizontal-alignment: root.toast-can-undo ? Locale.start : TextHorizontalAlignment.center;
+            font-size: Theme.small;
+            font-weight: 500;
+            color: Theme.toast-text;
+            accessible-role: text;
+        }
+        undo := Rectangle {
+            visible: root.toast-can-undo;
+            x: Locale.rtl ? 8px : parent.width - self.width - 8px;
+            width: undo-label.preferred-width + 18px;
+            height: 26px;
+            border-radius: 6px;
+            background: undo-touch.has-hover ? Theme.toast-text.with-alpha(0.12) : transparent;
+            border-width: undo-focus.has-focus ? 2px : 0px;
+            border-color: Theme.toast-text;
+            accessible-role: button;
+            accessible-label: undo-label.text;
+            accessible-action-default => { root.toast-action(); }
+            undo-label := Text {
+                text: @tr("Undo");
+                font-size: Theme.small;
+                font-weight: 700;
+                color: Theme.toast-action;
+            }
+            undo-focus := FocusScope {
+                key-pressed(event) => {
+                    if (event.text == " " || event.text == "\n") {
+                        root.toast-action();
+                        return accept;
+                    }
+                    reject
+                }
+            }
+            undo-touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.toast-action(); }
+            }
+        }
+    }
+
+    // Tooltip: under its control, or above it when there is no room.
+    if TipState.text != "": Tip {
+        text: TipState.text;
+        x: max(6px, min(root.width - self.width - 6px, TipState.at.x + (TipState.control-width - self.width) / 2));
+        y: TipState.at.y + TipState.control-height + self.height + 10px < root.height ? TipState.at.y + TipState.control-height + 4px : TipState.at.y - self.height - 4px;
     }
 }

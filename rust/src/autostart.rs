@@ -4,33 +4,89 @@
 //! drift out of step).
 
 use windows::Win32::System::Registry::{
-    RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ,
+    RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_BINARY, RRF_RT_REG_SZ,
 };
-use windows::core::{w, HSTRING};
+use windows::core::{w, HSTRING, PCWSTR};
 
 fn value_name() -> HSTRING {
     HSTRING::from(format!("PinIt{}", crate::instance_suffix()))
 }
 
-const RUN_KEY: windows::core::PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
+const RUN_KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
+/// Where Task Manager and Settings > Startup note that the user switched an
+/// entry off. The Run value stays, but Windows ignores it.
+const APPROVED_KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run");
 
-pub fn is_enabled() -> bool {
+/// The command Windows runs at login, if there is one.
+fn command() -> Option<String> {
     let mut size = 0u32;
     unsafe {
-        RegGetValueW(HKEY_CURRENT_USER, RUN_KEY, &value_name(), RRF_RT_REG_SZ, None, None, Some(&mut size)).is_ok()
+        let r = RegGetValueW(HKEY_CURRENT_USER, RUN_KEY, &value_name(), RRF_RT_REG_SZ, None, None, Some(&mut size));
+        r.is_ok().then_some(())?;
+        let mut buf = vec![0u16; size as usize / 2 + 1];
+        size = (buf.len() * 2) as u32;
+        let r = RegGetValueW(
+            HKEY_CURRENT_USER,
+            RUN_KEY,
+            &value_name(),
+            RRF_RT_REG_SZ,
+            None,
+            Some(buf.as_mut_ptr() as *mut _),
+            Some(&mut size),
+        );
+        r.is_ok().then_some(())?;
+        let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+        Some(String::from_utf16_lossy(&buf[..len]))
+    }
+}
+
+/// Switched off in Task Manager: the first byte is odd.
+fn switched_off_in_windows() -> bool {
+    let mut data = [0u8; 64];
+    let mut size = data.len() as u32;
+    let r = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            APPROVED_KEY,
+            &value_name(),
+            RRF_RT_REG_BINARY,
+            None,
+            Some(data.as_mut_ptr() as *mut _),
+            Some(&mut size),
+        )
+    };
+    r.is_ok() && size > 0 && data[0] & 1 == 1
+}
+
+pub fn is_enabled() -> bool {
+    command().is_some() && !switched_off_in_windows()
+}
+
+/// The exe in `"C:\\x\\PinIt.exe" --minimized`.
+fn exe_in(command: &str) -> &str {
+    match command.strip_prefix('"') {
+        Some(rest) => rest.split('"').next().unwrap_or(rest),
+        None => command.split(" --").next().unwrap_or(command).trim(),
+    }
+}
+
+/// A portable PinIt that was moved leaves its startup entry pointing at
+/// nothing. Point it at this copy; an entry whose exe still exists is left be.
+pub fn repair() {
+    if let Some(command) = command()
+        && !std::path::Path::new(exe_in(&command)).exists()
+        && write_command()
+    {
+        crate::logfile::info!("Startup entry pointed at a missing file; updated it");
     }
 }
 
 /// Launch hidden in the tray at login, not with the window open.
-pub fn set_enabled(enabled: bool) -> bool {
+fn write_command() -> bool {
+    let Ok(exe) = std::env::current_exe() else { return false };
+    let command = format!("\"{}\" --minimized", exe.display());
+    let wide: Vec<u16> = command.encode_utf16().chain(std::iter::once(0)).collect();
     unsafe {
-        if !enabled {
-            let r = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, &value_name());
-            return r.is_ok() || !is_enabled();
-        }
-        let Ok(exe) = std::env::current_exe() else { return false };
-        let command = format!("\"{}\" --minimized", exe.display());
-        let wide: Vec<u16> = command.encode_utf16().chain(std::iter::once(0)).collect();
         RegSetKeyValueW(
             HKEY_CURRENT_USER,
             RUN_KEY,
@@ -40,5 +96,32 @@ pub fn set_enabled(enabled: bool) -> bool {
             (wide.len() * 2) as u32,
         )
         .is_ok()
+    }
+}
+
+pub fn set_enabled(enabled: bool) -> bool {
+    unsafe {
+        if !enabled {
+            let r = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, &value_name());
+            return r.is_ok() || command().is_none();
+        }
+        // The user is switching it on here, which outranks an earlier "off"
+        // in Task Manager; without this the check box would do nothing.
+        if switched_off_in_windows() {
+            let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, APPROVED_KEY, &value_name());
+        }
+    }
+    write_command()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::exe_in;
+
+    #[test]
+    fn finds_the_exe_in_a_startup_command() {
+        assert_eq!(exe_in(r#""C:\Program Files\PinIt.exe" --minimized"#), r"C:\Program Files\PinIt.exe");
+        assert_eq!(exe_in(r"C:\Tools\PinIt.exe --minimized"), r"C:\Tools\PinIt.exe");
+        assert_eq!(exe_in(r"C:\Tools\PinIt.exe"), r"C:\Tools\PinIt.exe");
     }
 }

@@ -7,6 +7,7 @@
 #![windows_subsystem = "windows"]
 
 mod autostart;
+mod border;
 mod flash;
 mod host;
 mod lang;
@@ -24,7 +25,7 @@ use std::time::Duration;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::{CloseRequestResponse, ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel};
 
-use crate::pins::{PinError, Pins};
+use crate::pins::{PinError, Pins, Removed};
 use crate::win::Hwnd;
 
 slint::include_modules!();
@@ -43,6 +44,10 @@ const HOTKEY_OPACITY_DOWN: i32 = 3;
 const HOTKEY_WINDOW: i32 = 4;
 const OPACITY_STEP: i32 = 10;
 const ICON_PX: u32 = 32;
+
+const TOAST_TIME: Duration = Duration::from_millis(3200);
+/// With an Undo button: time to notice it, read it and reach it.
+const UNDO_TIME: Duration = Duration::from_secs(8);
 
 const MENU_SHOW: u32 = 1;
 const MENU_PICK: u32 = 2;
@@ -74,12 +79,31 @@ struct App {
     edit_model: Rc<VecModel<ShortcutEdit>>,
     /// Actions (indexes into ACTIONS) whose keys Windows refused.
     hotkey_problems: Vec<usize>,
+    /// The action whose new keys the user is pressing in the shortcut editor.
+    recording: Option<usize>,
+    /// The waiting pin the open window picker is choosing a window for.
+    adopting: Option<usize>,
+    /// What the toast's Undo button brings back.
+    undo: Option<Removed>,
     visible: bool,
     reenforce_timer: slint::Timer,
     save_timer: slint::Timer,
+    toast_timer: slint::Timer,
 }
 
 type Shared = Rc<RefCell<App>>;
+
+/// Run `f` on the app. While PinIt waits on another app's window (a
+/// SetWindowPos or WM_GETICON call), Windows can deliver messages to PinIt
+/// that end up here with the app already in use; `f` then runs as soon as
+/// that call has returned. Borrowing it a second time would end PinIt.
+fn with(app: &Shared, f: impl FnOnce(&mut App) + 'static) {
+    if let Ok(mut a) = app.try_borrow_mut() {
+        return f(&mut a);
+    }
+    let app = app.clone();
+    slint::Timer::single_shot(Duration::ZERO, move || with(&app, f));
+}
 
 fn main() {
     logfile::init();
@@ -97,7 +121,13 @@ fn main() {
     match slint::select_bundled_translation(language.code) {
         Ok(()) => {
             ui.global::<Locale>().set_rtl(language.rtl);
-            ui.global::<Locale>().set_font(language.font().into());
+            // Segoe UI Variable came with Windows 11. Without it Windows 10
+            // would show PinIt in Arial.
+            let font = match language.font() {
+                "" if !win::is_windows_11() => "Segoe UI",
+                font => font,
+            };
+            ui.global::<Locale>().set_font(font.into());
         }
         Err(e) => logfile::warning!("Couldn't switch to language {:?}: {e}", language.code),
     }
@@ -115,9 +145,13 @@ fn main() {
         pick_model: Rc::new(VecModel::default()),
         edit_model: Rc::new(VecModel::default()),
         hotkey_problems: Vec::new(),
+        recording: None,
+        adopting: None,
+        undo: None,
         visible: false,
         reenforce_timer: slint::Timer::default(),
         save_timer: slint::Timer::default(),
+        toast_timer: slint::Timer::default(),
     }));
 
     {
@@ -125,15 +159,12 @@ fn main() {
         ui.set_pins(ModelRc::from(a.row_model.clone()));
         ui.set_pick_items(ModelRc::from(a.pick_model.clone()));
         ui.set_shortcut_edits(ModelRc::from(a.edit_model.clone()));
-        ui.set_key_labels(ModelRc::new(VecModel::from(
-            shortcuts::key_labels().into_iter().map(SharedString::from).collect::<Vec<_>>(),
-        )));
         ui.set_version(env!("CARGO_PKG_VERSION").into());
-        ui.set_animations(win::animations_enabled());
         ui.set_sound(a.state.settings.enable_sound);
         ui.set_notifications(a.state.settings.show_notifications);
-        ui.set_autostart(autostart::is_enabled());
+        ui.set_border(a.state.settings.show_border);
     }
+    autostart::repair();
 
     {
         let app = app.clone();
@@ -156,7 +187,6 @@ fn main() {
         a.save_now();
         a.pins_changed();
         a.refresh_shortcut_views();
-        a.refresh_status();
     }
 
     connect_ui(&ui, &app);
@@ -164,15 +194,7 @@ fn main() {
     {
         let app = app.clone();
         ui.window().on_close_requested(move || {
-            let mut a = app.borrow_mut();
-            a.visible = false;
-            flash::hide();
-            if !a.state.settings.has_seen_tray_notice {
-                a.state.settings.has_seen_tray_notice = true;
-                a.save_now();
-                let (title, body) = a.tr(|t| (t.invoke_still_running_title(), t.invoke_still_running_body()));
-                host::notify(&title, &body);
-            }
+            with(&app, App::window_closed);
             CloseRequestResponse::HideWindow
         });
     }
@@ -185,219 +207,128 @@ fn main() {
 }
 
 fn connect_ui(ui: &AppWindow, app: &Shared) {
-    let a = app.clone();
-    ui.on_open_picker(move || a.borrow_mut().open_picker());
+    /// `ui.on_x(|args| app.method(args))`, with the app borrowed safely.
+    macro_rules! on {
+        ($event:ident($($arg:ident),*) => $body:expr) => {{
+            let app = app.clone();
+            ui.$event(move |$($arg),*| {
+                #[allow(clippy::redundant_closure_call)]
+                with(&app, move |a: &mut App| ($body)(a))
+            });
+        }};
+    }
 
-    let a = app.clone();
-    ui.on_filter_changed(move |_| a.borrow_mut().filter_picker());
-
-    let a = app.clone();
-    ui.on_pick(move |i| {
-        let mut app = a.borrow_mut();
-        let Some(&index) = app.picker_shown.get(i as usize) else { return };
-        let hwnd = app.picker[index].0.hwnd;
-        if let Some(ui) = app.ui.upgrade() {
-            ui.set_picker_open(false);
-        }
-        app.toggle(hwnd, false);
-    });
-
-    let a = app.clone();
-    ui.on_set_opacity(move |i, v| {
-        let mut app = a.borrow_mut();
-        if let Some(RowKey::Live(hwnd)) = app.rows.get(i as usize).copied()
-            && app.pins.set_opacity(hwnd, v).is_ok()
-        {
-            app.update_rows_in_place();
-            app.save_soon();
+    on!(on_open_picker() => |a: &mut App| a.open_picker(None));
+    on!(on_filter_changed(_text) => |a: &mut App| a.filter_picker());
+    on!(on_pick(i) => |a: &mut App| a.pick(i as usize));
+    on!(on_choose_window(i) => |a: &mut App| a.choose_window(i as usize));
+    on!(on_set_opacity(i, v) => |a: &mut App| {
+        if let Some(RowKey::Live(hwnd)) = a.row(i) {
+            let result = a.pins.set_opacity(hwnd, v).map(|_| ());
+            a.after_look_change(result);
         }
     });
-
-    let a = app.clone();
-    ui.on_toggle_click_through(move |i| {
-        let mut app = a.borrow_mut();
-        if let Some(RowKey::Live(hwnd)) = app.rows.get(i as usize).copied() {
-            let on = app.pins.pinned().iter().find(|p| p.hwnd == hwnd).is_some_and(|p| p.click_through);
-            match app.pins.set_click_through(hwnd, !on) {
-                Ok(()) => {
-                    app.update_rows_in_place();
-                    app.save_soon();
-                    let text = app.tr(|t| t.invoke_clicks(!on));
-                    app.toast(&text);
-                }
-                Err(e) => {
-                    let text = app.error_text(&e);
-                    app.toast(&text);
-                }
+    on!(on_toggle_click_through(i) => |a: &mut App| {
+        if let Some(RowKey::Live(hwnd)) = a.row(i) {
+            let on = !a.pins.get(hwnd).is_some_and(|p| p.click_through);
+            let result = a.pins.set_click_through(hwnd, on);
+            let ok = result.is_ok();
+            a.after_look_change(result);
+            if ok {
+                a.toast(&a.tr(|t| t.invoke_clicks(on)));
             }
         }
     });
-
-    let a = app.clone();
-    ui.on_unpin(move |i| {
-        let mut app = a.borrow_mut();
-        match app.rows.get(i as usize).copied() {
-            Some(RowKey::Live(hwnd)) => {
-                flash::hide();
-                app.toggle(hwnd, false);
-            }
-            Some(RowKey::Waiting(p)) => {
-                app.pins.forget_pending(p);
-                app.save_now();
-                app.pins_changed();
-            }
-            None => {}
+    on!(on_unpin(i) => |a: &mut App| a.unpin_row(i));
+    on!(on_activate(i) => |a: &mut App| {
+        if let Some(RowKey::Live(hwnd)) = a.row(i) {
+            flash::hide();
+            win::activate(hwnd);
         }
     });
-
-    let a = app.clone();
-    ui.on_row_hovered(move |i, hovered| {
-        let app = a.borrow();
-        match (hovered, app.rows.get(i as usize)) {
-            (true, Some(RowKey::Live(hwnd))) => flash::show(*hwnd, flash::Kind::Hover),
-            _ => flash::hide(),
+    on!(on_row_hovered(i, hovered) => |a: &mut App| match (hovered, a.row(i)) {
+        (true, Some(RowKey::Live(hwnd))) => flash::show(hwnd, flash::Kind::Hover),
+        _ => flash::end_hover(),
+    });
+    on!(on_unpin_all() => |a: &mut App| a.unpin_all());
+    on!(on_toast_action() => |a: &mut App| a.undo());
+    on!(on_setting_changed(name, on) => |a: &mut App| a.change_setting(name.as_str(), on));
+    on!(on_open_settings() => |a: &mut App| {
+        // It can be changed outside PinIt, in Task Manager for one.
+        if let Some(ui) = a.ui() {
+            ui.set_autostart(autostart::is_enabled());
+            ui.set_settings_open(true);
         }
     });
-
-    let a = app.clone();
-    ui.on_unpin_all(move || a.borrow_mut().unpin_all());
-
-    let a = app.clone();
-    ui.on_setting_changed(move |name, on| {
-        let mut app = a.borrow_mut();
-        match name.as_str() {
-            "sound" => app.state.settings.enable_sound = on,
-            "notifications" => app.state.settings.show_notifications = on,
-            "autostart" => {
-                if !autostart::set_enabled(on) {
-                    let text = app.tr(|t| t.invoke_autostart_failed());
-                    app.toast(&text);
-                }
-                if let Some(ui) = app.ui.upgrade() {
-                    ui.set_autostart(autostart::is_enabled());
-                }
-            }
-            _ => {}
-        }
-        app.save_now();
-    });
-
-    let a = app.clone();
-    ui.on_open_shortcuts(move || a.borrow_mut().open_shortcut_editor());
-
-    let a = app.clone();
-    ui.on_shortcut_chip(move |i, which| {
-        let app = a.borrow();
-        if let Some(mut edit) = app.edit_model.row_data(i as usize) {
-            match which.as_str() {
-                "win" => edit.win = !edit.win,
-                "ctrl" => edit.ctrl = !edit.ctrl,
-                "alt" => edit.alt = !edit.alt,
-                _ => edit.shift = !edit.shift,
-            }
-            app.edit_model.set_row_data(i as usize, edit);
-        }
-    });
-
-    let a = app.clone();
-    ui.on_shortcut_key(move |i, key| {
-        let app = a.borrow();
-        if let Some(mut edit) = app.edit_model.row_data(i as usize) {
-            edit.key_index = key;
-            app.edit_model.set_row_data(i as usize, edit);
-        }
-    });
-
-    let a = app.clone();
-    ui.on_save_shortcuts(move || a.borrow_mut().save_shortcut_editor());
-
-    let a = app.clone();
-    ui.on_restore_default_shortcuts(move || a.borrow_mut().fill_shortcut_editor(&store::Shortcuts::default()));
-
+    on!(on_open_shortcuts() => |a: &mut App| a.open_shortcut_editor());
+    on!(on_record(i) => |a: &mut App| a.start_recording(i as usize));
+    on!(on_keys_pressed() => |a: &mut App| a.keys_pressed());
+    on!(on_stop_recording() => |a: &mut App| a.stop_recording());
+    on!(on_clear_shortcut() => |a: &mut App| a.change_shortcut(String::new()));
+    on!(on_restore_default_shortcuts() => |a: &mut App| a.restore_default_shortcuts());
+    on!(on_theme_changed() => |a: &mut App| a.style_title_bar());
     ui.on_open_url(|url| host::open_url(&url));
-
-    let a = app.clone();
-    ui.on_theme_changed(move || a.borrow().style_title_bar());
 }
 
 fn on_host_event(app: &Shared, event: host::Event) {
     use host::Event::*;
-    match event {
-        Hotkey(HOTKEY_PIN) => {
-            let fg = win::foreground_window();
-            app.borrow_mut().toggle(fg, true);
-        }
+    if let TrayMenu { x, y } = event {
+        return tray_menu(app, x, y);
+    }
+    with(app, move |a| match event {
+        Hotkey(HOTKEY_PIN) => a.toggle(win::foreground_window(), true),
         Hotkey(id @ (HOTKEY_OPACITY_UP | HOTKEY_OPACITY_DOWN)) => {
             let delta = if id == HOTKEY_OPACITY_UP { OPACITY_STEP } else { -OPACITY_STEP };
-            let mut a = app.borrow_mut();
             let fg = win::foreground_window();
             match a.pins.adjust_opacity(fg, delta) {
-                Ok(_) => {
+                Ok(percent) => {
+                    flash::badge(fg, flash::Kind::Pinned, &format!("{percent}%"));
                     a.update_rows_in_place();
                     a.save_soon();
                 }
-                Err(e) => {
-                    let text = a.error_text(&e);
-                    a.message(&text, true);
-                }
+                Err(e) => a.explain(fg, &e),
             }
         }
-        Hotkey(HOTKEY_WINDOW) => {
-            let mut a = app.borrow_mut();
-            let ours = a.main_hwnd();
-            if a.visible && ours.is_some() && ours == Some(win::foreground_window()) {
+        // The hotkey and the tray icon do the same: bring PinIt up, or put it
+        // away when it is already in front.
+        Hotkey(HOTKEY_WINDOW) | TrayActivate => {
+            let in_front = a.visible && a.main_hwnd().is_some_and(win::is_in_front);
+            if in_front {
                 a.hide_window();
             } else {
                 a.show_window();
             }
         }
-        Hotkey(_) => {}
-        TrayActivate => {
-            let mut a = app.borrow_mut();
-            if a.visible {
-                a.hide_window();
-            } else {
-                a.show_window();
-            }
-        }
-        TrayMenu { x, y } => tray_menu(app, x, y),
-        ShowRequested => app.borrow_mut().show_window(),
-        ForegroundChanged => app.borrow_mut().reenforce(),
-        // Session-end messages are delivered at once, and Windows can deliver
-        // them while PinIt is itself waiting on another app's window (a
-        // SetWindowPos or WM_GETICON call pumps sent messages). The app is
-        // borrowed then, and borrowing it again would abort PinIt; handle the
-        // message as soon as that call returns instead.
-        SessionEnding | SessionEndCancelled | SessionEnded if app.try_borrow_mut().is_err() => {
-            let app = app.clone();
-            slint::Timer::single_shot(Duration::ZERO, move || on_host_event(&app, event));
+        Hotkey(_) | TrayMenu { .. } => {}
+        ShowRequested => a.show_window(),
+        ForegroundChanged => {
+            a.reenforce();
+            a.stay_in_front();
+            border::refresh();
         }
         SessionEnding => {
-            let mut a = app.borrow_mut();
             a.pins.set_session_ending(true);
             a.save_now();
         }
-        SessionEndCancelled => app.borrow_mut().pins.set_session_ending(false),
+        SessionEndCancelled => a.pins.set_session_ending(false),
         SessionEnded => {
-            let mut a = app.borrow_mut();
             // Normally set by SessionEnding already; set it again in case that
             // one had to wait, so release_all keeps the pins for next login.
             a.pins.set_session_ending(true);
             logfile::info!("Session ending: restored {} window(s), keeping pins for next login", a.pins.pinned().len());
-            a.pins.release_all();
-            a.save_now();
-            host::remove_tray();
+            a.shut_down();
         }
-    }
+    });
 }
 
 fn tray_menu(app: &Shared, x: i32, y: i32) {
     // Build the menu, then let go of the app: the menu runs a modal loop.
     let (items, pinned, rtl): (Vec<host::MenuItem>, Vec<Hwnd>, bool) = {
-        let a = app.borrow();
-        let [show, pick, unpin_all, quit] =
-            a.tr(|t| [t.invoke_tray_show(), t.invoke_tray_pick(), t.invoke_tray_unpin_all(), t.invoke_tray_quit()])
-                .map(String::from);
+        let Ok(a) = app.try_borrow() else { return };
+        let count = a.pins.pinned().len() as i32;
+        let [show, pick, unpin_all, quit] = a
+            .tr(|t| [t.invoke_tray_show(), t.invoke_tray_pick(), t.invoke_tray_unpin_all(), t.invoke_tray_quit(count)])
+            .map(String::from);
         let mut items = vec![
             host::MenuItem::Command { id: MENU_SHOW, text: show, checked: false, enabled: true },
             host::MenuItem::Separator,
@@ -428,20 +359,17 @@ fn tray_menu(app: &Shared, x: i32, y: i32) {
     let (x, y) = if x == 0 && y == 0 { host::cursor_pos() } else { (x, y) };
     let Some(choice) = host::popup_menu(&items, x, y, MENU_SHOW, rtl) else { return };
 
-    let mut a = app.borrow_mut();
-    match choice {
+    with(app, move |a| match choice {
         MENU_SHOW => a.show_window(),
         MENU_PICK => {
             a.show_window();
-            a.open_picker();
+            a.open_picker(None);
         }
         MENU_UNPIN_ALL => a.unpin_all(),
         MENU_QUIT => {
             logfile::info!("Restored and cleared {} pinned window(s) on manual quit", a.pins.pinned().len());
-            a.pins.release_all();
-            a.save_now();
-            host::remove_tray();
-            flash::hide();
+            a.remember_placement();
+            a.shut_down();
             let _ = slint::quit_event_loop();
         }
         id if id >= MENU_PINNED => {
@@ -450,28 +378,30 @@ fn tray_menu(app: &Shared, x: i32, y: i32) {
             }
         }
         _ => {}
+    });
+}
+
+/// Let go of every hotkey, so all keys reach the shortcut editor.
+fn release_shortcuts() {
+    for id in [HOTKEY_PIN, HOTKEY_OPACITY_UP, HOTKEY_OPACITY_DOWN, HOTKEY_WINDOW] {
+        host::unregister_hotkey(id);
     }
 }
 
 /// Make a shortcut set live. Returns the actions (indexes into ACTIONS)
-/// Windows refused (another app owns the keys) or that aren't valid.
+/// Windows refused (another app owns the keys) or that aren't valid. An
+/// action without keys is switched off, which is fine.
 fn apply_shortcuts(s: &store::Shortcuts) -> Vec<usize> {
-    let set = [
-        (HOTKEY_PIN, &s.toggle_pin, 0),
-        (HOTKEY_OPACITY_UP, &s.opacity_up, 1),
-        (HOTKEY_OPACITY_DOWN, &s.opacity_down, 2),
-        (HOTKEY_WINDOW, &s.toggle_window, 3),
-    ];
     // Let go of every key first. Registering one action at a time fails when
     // two actions swap keys (or Defaults puts back keys another action now
     // uses): its new keys are still held by the other action, and Windows
     // reports them as taken by "another app".
-    for (id, _, _) in set {
-        host::unregister_hotkey(id);
-    }
+    release_shortcuts();
+    let ids = [HOTKEY_PIN, HOTKEY_OPACITY_UP, HOTKEY_OPACITY_DOWN, HOTKEY_WINDOW];
     let mut failed = Vec::new();
-    for (id, keys, action) in set {
+    for (action, (id, keys)) in ids.into_iter().zip(s.all()).enumerate() {
         let ok = match shortcuts::parse(keys) {
+            _ if keys.is_empty() => true,
             Some((mods, vk)) if shortcuts::has_safe_modifier(mods) => host::register_hotkey(id, mods, vk),
             _ => false,
         };
@@ -482,16 +412,21 @@ fn apply_shortcuts(s: &store::Shortcuts) -> Vec<usize> {
     failed
 }
 
+fn key_model(keys: Vec<String>) -> ModelRc<SharedString> {
+    ModelRc::new(VecModel::from(keys.into_iter().map(SharedString::from).collect::<Vec<_>>()))
+}
+
 fn to_image(rgba: Vec<u8>, size: u32) -> Image {
     let buffer = SharedPixelBuffer::<Rgba8Pixel>::clone_from_slice(&rgba, size, size);
     Image::from_rgba8_premultiplied(buffer)
 }
 
-fn initial_and_tint(process: &str) -> (SharedString, slint::Color) {
+fn initial_and_tint(app: &str, process: &str) -> (SharedString, slint::Color) {
     const TINTS: [u32; 6] = [0xd8c6f0, 0xffe08a, 0xc3e4cf, 0xf6cab8, 0xbedcf2, 0xf2cfe2];
-    let initial = process.chars().find(|c| c.is_alphanumeric()).map(|c| c.to_uppercase().to_string()).unwrap_or("?".into());
+    let initial = app.chars().find(|c| c.is_alphanumeric()).map(|c| c.to_uppercase().to_string()).unwrap_or("?".into());
     let hash = process.to_lowercase().bytes().fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(b as u32));
-    (initial.into(), slint::Color::from_rgb_u8((TINTS[hash as usize % 6] >> 16) as u8, (TINTS[hash as usize % 6] >> 8) as u8, TINTS[hash as usize % 6] as u8))
+    let [_, r, g, b] = TINTS[hash as usize % TINTS.len()].to_be_bytes();
+    (initial.into(), slint::Color::from_rgb_u8(r, g, b))
 }
 
 impl App {
@@ -511,16 +446,14 @@ impl App {
             PinError::NotPinnable => t.invoke_not_pinnable(),
             PinError::Blocked(app) => t.invoke_blocked(app.as_str().into()),
             PinError::NotPinned => t.invoke_not_pinned(),
+            PinError::NotResponding(app) => t.invoke_not_responding(app.as_str().into()),
+            PinError::CannotFade => t.invoke_cannot_fade(),
         })
         .into()
     }
 
-    /// The names of `actions`, joined into one line.
-    fn action_list(&self, actions: &[usize]) -> String {
-        self.tr(|t| {
-            let names: Vec<String> = actions.iter().map(|&i| t.invoke_action(i as i32).into()).collect();
-            names.join(t.invoke_list_separator().as_str())
-        })
+    fn row(&self, i: i32) -> Option<RowKey> {
+        self.rows.get(usize::try_from(i).ok()?).copied()
     }
 
     fn main_hwnd(&self) -> Option<Hwnd> {
@@ -541,40 +474,160 @@ impl App {
 
     fn show_window(&mut self) {
         let Some(ui) = self.ui() else { return };
+        // These can change while PinIt sits in the tray.
+        ui.set_animations(win::animations_enabled());
+        if !self.hotkey_problems.is_empty() && self.recording.is_none() {
+            self.register_shortcuts(); // the app that had the keys may be gone
+        }
+        if !self.visible
+            && let Some(p) = self.state.settings.window
+        {
+            ui.window().set_size(slint::LogicalSize::new(p.width, p.height));
+            // A monitor that is gone would leave the window out of reach.
+            if win::is_on_a_monitor(p.x + 60, p.y + 10) {
+                ui.window().set_position(slint::PhysicalPosition::new(p.x, p.y));
+            }
+        }
         let _ = ui.show();
         self.visible = true;
         self.style_title_bar();
         if let Some(hwnd) = self.main_hwnd() {
+            win::disable_maximize(hwnd);
             win::force_foreground(hwnd);
         }
+        self.stay_in_front();
     }
 
     fn hide_window(&mut self) {
-        flash::hide();
+        self.remember_placement();
+        self.put_away();
         if let Some(ui) = self.ui() {
             let _ = ui.hide();
         }
-        self.visible = false;
+        self.save_now();
     }
 
-    /// A short message: in the window while the user is looking at it, as a
-    /// notification otherwise. `important` messages (errors) always show;
-    /// the rest only when "Show a notification" is on.
-    fn message(&mut self, text: &str, important: bool) {
-        let looking = self.visible && self.main_hwnd() == Some(win::foreground_window());
-        if looking {
-            self.toast(text);
-        } else if important || self.state.settings.show_notifications {
-            host::notify("PinIt", text);
+    /// The user closed the window. PinIt itself goes on in the tray.
+    fn window_closed(&mut self) {
+        self.remember_placement();
+        self.put_away();
+        if !self.state.settings.has_seen_tray_notice {
+            self.state.settings.has_seen_tray_notice = true;
+            let (title, body) = self.tr(|t| (t.invoke_still_running_title(), t.invoke_still_running_body()));
+            host::notify(&title, &body);
+        }
+        self.save_now();
+    }
+
+    /// Leave nothing half done in a hidden window.
+    fn put_away(&mut self) {
+        self.visible = false;
+        flash::end_hover();
+        self.hide_tip();
+        self.stop_recording();
+        if let Some(ui) = self.ui() {
+            ui.invoke_close_sheets();
         }
     }
 
-    fn toast(&self, text: &str) {
+    fn hide_tip(&self) {
+        if let Some(ui) = self.ui() {
+            ui.global::<TipState>().set_text("".into());
+        }
+    }
+
+    fn remember_placement(&mut self) {
+        let (Some(ui), Some(hwnd)) = (self.ui(), self.main_hwnd()) else { return };
+        if !self.visible || win::is_minimized(hwnd) {
+            return;
+        }
+        let window = ui.window();
+        let (at, size) = (window.position(), window.size().to_logical(window.scale_factor()));
+        self.state.settings.window = Some(store::Placement { x: at.x, y: at.y, width: size.width, height: size.height });
+    }
+
+    /// Pinned windows are above all others, PinIt's window included. While
+    /// the user works in PinIt, keep it above them.
+    fn stay_in_front(&self) {
+        let Some(ours) = self.main_hwnd().filter(|_| self.visible) else { return };
+        let fg = win::foreground_window();
+        if fg == ours {
+            if !self.pins.pinned().is_empty() {
+                win::set_own_topmost(ours, true, None);
+            }
+        } else if win::is_topmost(ours) && !win::is_own(fg) {
+            win::set_own_topmost(ours, false, Some(fg));
+        }
+    }
+
+    /// Give every window back and take PinIt off the screen.
+    fn shut_down(&mut self) {
+        border::set(&[]);
+        flash::hide_all();
+        self.pins.release_all();
+        self.save_now();
+        host::remove_tray();
+    }
+
+    fn is_looking(&self) -> bool {
+        self.visible && self.main_hwnd() == Some(win::foreground_window())
+    }
+
+    /// Say why something didn't work, where the user is looking: in PinIt, or
+    /// on the window they pressed the shortcut in.
+    fn explain(&mut self, hwnd: Hwnd, e: &PinError) {
+        let text = self.error_text(e);
+        if self.is_looking() {
+            self.toast(&text);
+        } else if win::is_valid_window(hwnd) {
+            flash::badge(hwnd, flash::Kind::Unpinned, &text);
+        } else {
+            host::notify("PinIt", &text);
+        }
+    }
+
+    fn toast(&mut self, text: &str) {
+        self.undo = None;
+        self.show_toast(text, false);
+    }
+
+    fn toast_with_undo(&mut self, text: &str, removed: Removed) {
+        self.undo = Some(removed);
+        self.show_toast(text, true);
+    }
+
+    fn show_toast(&mut self, text: &str, can_undo: bool) {
+        let Some(ui) = self.ui() else { return };
+        ui.set_toast_text(text.into());
+        ui.set_toast_can_undo(can_undo);
+        ui.set_toast_visible(true);
+        let me = self.me.clone();
+        // Restarting the timer gives each message its full time.
+        self.toast_timer.start(
+            slint::TimerMode::SingleShot,
+            if can_undo { UNDO_TIME } else { TOAST_TIME },
+            move || {
+                if let Some(app) = me.upgrade() {
+                    with(&app, App::hide_toast);
+                }
+            },
+        );
+    }
+
+    fn hide_toast(&mut self) {
+        self.undo = None;
         if let Some(ui) = self.ui() {
             ui.set_toast_visible(false);
-            ui.set_toast_text(text.into());
-            ui.set_toast_visible(true);
         }
+    }
+
+    fn undo(&mut self) {
+        if let Some(removed) = self.undo.take() {
+            self.pins.bring_back(removed);
+            self.save_now();
+            self.pins_changed();
+        }
+        self.hide_toast();
     }
 
     /// Pin or unpin `hwnd`. `from_hotkey`: the user is looking at that window,
@@ -582,44 +635,116 @@ impl App {
     fn toggle(&mut self, hwnd: Hwnd, from_hotkey: bool) {
         let title = win::window_title(hwnd);
         match self.pins.toggle(hwnd) {
-            Ok(pinned) => {
-                flash::show(hwnd, if pinned { flash::Kind::Pinned } else { flash::Kind::Unpinned });
-                if pinned && self.state.settings.enable_sound {
-                    win::play_pin_sound();
+            Ok(removed) => self.announce(hwnd, &title, removed, from_hotkey),
+            Err(e) => self.explain(hwnd, &e),
+        }
+    }
+
+    /// Show that `hwnd` was pinned, or unpinned if there is something `removed`.
+    fn announce(&mut self, hwnd: Hwnd, title: &str, removed: Option<Removed>, from_hotkey: bool) {
+        let pinned = removed.is_none();
+        let kind = if pinned { flash::Kind::Pinned } else { flash::Kind::Unpinned };
+        flash::show(hwnd, kind);
+        if pinned && self.state.settings.enable_sound {
+            win::play_pin_sound();
+        }
+        let say = |title: &str| self.tr(|t| if pinned { t.invoke_pinned(title.into()) } else { t.invoke_unpinned(title.into()) });
+        flash::badge(hwnd, kind, &say(""));
+        let text = say(title);
+        match removed {
+            _ if from_hotkey => {
+                if self.state.settings.show_notifications {
+                    host::notify("PinIt", &text);
                 }
-                let title = SharedString::from(title);
-                let text: String =
-                    self.tr(|t| if pinned { t.invoke_pinned(title) } else { t.invoke_unpinned(title) }).into();
-                if from_hotkey {
-                    if self.state.settings.show_notifications {
-                        host::notify("PinIt", &text);
-                    }
-                } else {
-                    self.toast(&text);
+            }
+            Some(removed) => self.toast_with_undo(&text, removed),
+            None => self.toast(&text),
+        }
+        self.save_now();
+        self.pins_changed();
+    }
+
+    fn unpin_row(&mut self, i: i32) {
+        match self.row(i) {
+            Some(RowKey::Live(hwnd)) => self.toggle(hwnd, false),
+            Some(RowKey::Waiting(p)) => {
+                let title = self.pins.pending().get(p).map(|s| s.title.clone()).unwrap_or_default();
+                if let Some(removed) = self.pins.forget_pending(p) {
+                    let text = self.tr(|t| t.invoke_unpinned(title.into()));
+                    self.toast_with_undo(&text, removed);
+                    self.save_now();
+                    self.pins_changed();
                 }
-                self.save_now();
-                self.pins_changed();
             }
-            Err(e) => {
-                let text = self.error_text(&e);
-                self.message(&text, true);
-            }
+            None => {}
         }
     }
 
     fn unpin_all(&mut self) {
-        flash::hide();
-        let n = self.pins.unpin_all();
+        let (count, removed) = self.pins.unpin_all();
         self.save_now();
         self.pins_changed();
-        let text = self.tr(|t| t.invoke_unpinned_count(n as i32));
-        self.toast(&text);
+        let text = self.tr(|t| t.invoke_unpinned_count(count as i32));
+        if count == 0 {
+            self.toast(&text);
+        } else {
+            self.toast_with_undo(&text, removed);
+        }
+    }
+
+    /// The opacity or click-through of a row was changed, or couldn't be.
+    fn after_look_change(&mut self, result: Result<(), PinError>) {
+        // Also on failure: it puts the slider back where the window is.
+        self.update_rows_in_place();
+        match result {
+            Ok(()) => self.save_soon(),
+            Err(e) => {
+                let text = self.error_text(&e);
+                self.toast(&text);
+            }
+        }
+    }
+
+    fn change_setting(&mut self, name: &str, on: bool) {
+        match name {
+            "sound" => {
+                self.state.settings.enable_sound = on;
+                if on {
+                    win::play_pin_sound(); // so you know what you get
+                }
+            }
+            "notifications" => self.state.settings.show_notifications = on,
+            "border" => {
+                self.state.settings.show_border = on;
+                self.update_borders();
+            }
+            "autostart" => {
+                if !autostart::set_enabled(on) {
+                    let text = self.tr(|t| t.invoke_autostart_failed());
+                    self.toast(&text);
+                }
+                if let Some(ui) = self.ui() {
+                    ui.set_autostart(autostart::is_enabled());
+                }
+            }
+            _ => {}
+        }
+        self.save_now();
+    }
+
+    fn update_borders(&self) {
+        let targets: Vec<Hwnd> = match self.state.settings.show_border {
+            true => self.pins.pinned().iter().map(|p| p.hwnd).collect(),
+            false => Vec::new(),
+        };
+        border::set(&targets);
     }
 
     fn reenforce(&mut self) {
         let r = self.pins.reenforce();
         for &hwnd in &r.restored {
             flash::show(hwnd, flash::Kind::Pinned);
+            flash::badge(hwnd, flash::Kind::Pinned, &self.tr(|t| t.invoke_pinned("".into())));
         }
         if r.list_changed {
             self.save_now();
@@ -645,8 +770,12 @@ impl App {
         self.save_timer.start(slint::TimerMode::SingleShot, Duration::from_millis(600), move || store::save(&state));
     }
 
-    /// The pin list changed: rebuild the rows, the timers and the tray.
+    /// The pin list changed: update the rows, the borders, the timers and the
+    /// tray.
     fn pins_changed(&mut self) {
+        // The row under the pointer may be another one now, or gone.
+        flash::end_hover();
+        self.hide_tip();
         let mut keys: Vec<RowKey> = self.pins.pinned().iter().map(|p| RowKey::Live(p.hwnd)).collect();
         keys.extend((0..self.pins.pending().len()).map(RowKey::Waiting));
         let live: Vec<Hwnd> = self.pins.pinned().iter().map(|p| p.hwnd).collect();
@@ -655,17 +784,31 @@ impl App {
             self.icons.entry(h).or_insert_with(|| win::window_icon_rgba(h, ICON_PX).map(|px| to_image(px, ICON_PX)));
         }
 
-        let rows: Vec<PinRow> = keys.iter().map(|k| self.row_for(*k)).collect();
-        if keys == self.rows {
-            for (i, row) in rows.into_iter().enumerate() {
-                if self.row_model.row_data(i).as_ref() != Some(&row) {
-                    self.row_model.set_row_data(i, row);
-                }
+        // Take out and add single rows, so the others keep their place, their
+        // keyboard focus and a slider being dragged.
+        let mut i = 0;
+        while i < self.rows.len() {
+            if keys.contains(&self.rows[i]) {
+                i += 1;
+            } else {
+                self.rows.remove(i);
+                self.row_model.remove(i);
             }
-        } else {
-            self.row_model.set_vec(rows);
-            self.rows = keys;
         }
+        for (i, &key) in keys.iter().enumerate() {
+            if self.rows.get(i) != Some(&key) {
+                self.rows.insert(i, key);
+                self.row_model.insert(i, self.row_for(key));
+            }
+        }
+        // Rows left behind by a change of order.
+        while self.rows.len() > keys.len() {
+            self.rows.pop();
+            self.row_model.remove(self.rows.len());
+        }
+        self.update_rows_in_place();
+        self.update_borders();
+        self.stay_in_front();
 
         let active = self.pins.is_active();
         host::watch_foreground(active);
@@ -673,7 +816,10 @@ impl App {
             let me = self.me.clone();
             self.reenforce_timer.start(slint::TimerMode::Repeated, Duration::from_secs(2), move || {
                 if let Some(app) = me.upgrade() {
-                    app.borrow_mut().reenforce();
+                    with(&app, |a| {
+                        a.reenforce();
+                        border::refresh();
+                    });
                 }
             });
         } else if !active {
@@ -694,12 +840,13 @@ impl App {
     fn row_for(&self, key: RowKey) -> PinRow {
         match key {
             RowKey::Live(hwnd) => {
-                let p = self.pins.pinned().iter().find(|p| p.hwnd == hwnd).expect("row for a pinned window");
-                let (initial, tint) = initial_and_tint(&p.process);
+                let p = self.pins.get(hwnd).expect("row for a pinned window");
+                let app = if p.app.is_empty() { &p.process } else { &p.app };
+                let (initial, tint) = initial_and_tint(app, &p.process);
                 let icon = self.icons.get(&hwnd).cloned().flatten();
                 PinRow {
                     title: p.title.as_str().into(),
-                    process: p.process.as_str().into(),
+                    app: app.as_str().into(),
                     opacity: p.opacity,
                     click_through: p.click_through,
                     has_icon: icon.is_some(),
@@ -711,10 +858,11 @@ impl App {
             }
             RowKey::Waiting(i) => {
                 let s = &self.pins.pending()[i];
-                let (initial, tint) = initial_and_tint(&s.process_name);
+                let app = if s.app.is_empty() { win::file_stem(&s.process_name) } else { s.app.clone() };
+                let (initial, tint) = initial_and_tint(&app, &s.process_name);
                 PinRow {
                     title: s.title.as_str().into(),
-                    process: s.process_name.as_str().into(),
+                    app: app.into(),
                     opacity: win::alpha_to_percent(s.opacity),
                     click_through: s.click_through,
                     icon: Image::default(),
@@ -727,26 +875,52 @@ impl App {
         }
     }
 
-    /// The tray tooltip. (A shortcut Windows refused is only pointed out in
-    /// the shortcut editor, next to that shortcut.)
     fn refresh_status(&self) {
         let count = self.pins.pinned().len() as i32;
         let tip = self.tr(|t| t.invoke_tray_tip(count));
         host::set_tray_tip(if tip.is_empty() { "PinIt" } else { &tip });
     }
 
-    /// The pin shortcut, shown under the list.
+    /// Everything in the window that shows a shortcut.
     fn refresh_shortcut_views(&self) {
         let Some(ui) = self.ui() else { return };
-        let keys = shortcuts::display_tokens(&self.state.settings.shortcuts.toggle_pin);
-        ui.set_pin_keys(ModelRc::new(VecModel::from(keys.into_iter().map(SharedString::from).collect::<Vec<_>>())));
+        let labels = |keys: &str| shortcuts::display_tokens(keys, win::key_label);
+        let s = &self.state.settings.shortcuts;
+        ui.set_pin_keys(key_model(labels(&s.toggle_pin)));
+        ui.set_fade_keys(key_model(labels(&s.opacity_down)));
+        ui.set_pin_keys_taken(self.hotkey_problems.contains(&0));
+        ui.set_keys_taken(!self.hotkey_problems.is_empty());
+        for (action, keys) in s.all().into_iter().enumerate() {
+            let edit = ShortcutEdit {
+                label: self.tr(|t| t.invoke_action(action as i32)),
+                keys: key_model(labels(keys)),
+                spoken: labels(keys).join(" ").into(),
+                unavailable: self.hotkey_problems.contains(&action),
+            };
+            if action < self.edit_model.row_count() {
+                self.edit_model.set_row_data(action, edit);
+            } else {
+                self.edit_model.push(edit);
+            }
+        }
     }
 
     // ---- Window picker ------------------------------------------------------
 
-    fn open_picker(&mut self) {
+    /// `adopting`: choose the window a waiting pin belongs to.
+    fn open_picker(&mut self, adopting: Option<usize>) {
         let Some(ui) = self.ui() else { return };
-        self.picker = win::enumerate_windows()
+        ui.invoke_close_sheets();
+        self.adopting = adopting;
+        let waiting = adopting.and_then(|i| self.pins.pending().get(i)).cloned();
+        ui.set_picking_for(waiting.as_ref().map(|s| s.title.as_str()).unwrap_or_default().into());
+        let mut windows = win::enumerate_windows();
+        if let Some(saved) = &waiting {
+            // Pinned windows have their pin already; the same app goes first.
+            windows.retain(|w| !self.pins.is_pinned(w.hwnd));
+            windows.sort_by_key(|w| !w.process.eq_ignore_ascii_case(&saved.process_name));
+        }
+        self.picker = windows
             .into_iter()
             .map(|w| {
                 let icon = win::window_icon_rgba(w.hwnd, ICON_PX).map(|px| to_image(px, ICON_PX));
@@ -766,6 +940,7 @@ impl App {
             .filter(|&i| {
                 let w = &self.picker[i].0;
                 filter.is_empty() || w.title.to_lowercase().contains(&filter) || w.process.to_lowercase().contains(&filter)
+                    || w.app.to_lowercase().contains(&filter)
             })
             .collect();
         let items: Vec<PickItem> = self
@@ -773,10 +948,11 @@ impl App {
             .iter()
             .map(|&i| {
                 let (w, icon) = &self.picker[i];
-                let (initial, tint) = initial_and_tint(&w.process);
+                let app = if w.app.is_empty() { &w.process } else { &w.app };
+                let (initial, tint) = initial_and_tint(app, &w.process);
                 PickItem {
                     title: w.title.as_str().into(),
-                    process: w.process.as_str().into(),
+                    app: app.as_str().into(),
                     has_icon: icon.is_some(),
                     icon: icon.clone().unwrap_or_default(),
                     initial,
@@ -786,109 +962,115 @@ impl App {
             })
             .collect();
         self.pick_model.set_vec(items);
+        ui.invoke_first_pick();
+    }
+
+    fn pick(&mut self, i: usize) {
+        let Some(&index) = self.picker_shown.get(i) else { return };
+        let hwnd = self.picker[index].0.hwnd;
+        if let Some(ui) = self.ui() {
+            ui.invoke_close_sheets();
+        }
+        let Some(waiting) = self.adopting.take() else {
+            return self.toggle(hwnd, false);
+        };
+        let title = win::window_title(hwnd);
+        match self.pins.adopt(waiting, hwnd) {
+            Ok(()) => self.announce(hwnd, &title, None, false),
+            Err(e) => self.explain(hwnd, &e),
+        }
+    }
+
+    fn choose_window(&mut self, i: usize) {
+        if let Some(&RowKey::Waiting(p)) = self.rows.get(i) {
+            self.open_picker(Some(p));
+        }
     }
 
     // ---- Shortcut editor ----------------------------------------------------
 
     fn open_shortcut_editor(&mut self) {
-        let current = self.state.settings.shortcuts.clone();
-        self.fill_shortcut_editor(&current);
-        if let Some(ui) = self.ui() {
-            ui.set_shortcut_error("".into());
-            ui.set_shortcuts_open(true);
-        }
-    }
-
-    fn fill_shortcut_editor(&mut self, s: &store::Shortcuts) {
-        let labels = shortcuts::key_labels();
-        let edit = |action: usize, keys: &str| {
-            let p = shortcuts::split(keys);
-            ShortcutEdit {
-                label: self.tr(|t| t.invoke_action(action as i32)),
-                unavailable: self.hotkey_problems.contains(&action),
-                win: p.win,
-                ctrl: p.ctrl,
-                alt: p.alt,
-                shift: p.shift,
-                key_index: labels.iter().position(|l| l.eq_ignore_ascii_case(&p.key)).map_or(0, |i| i as i32),
-            }
-        };
-        self.edit_model.set_vec(vec![
-            edit(0, &s.toggle_pin),
-            edit(1, &s.opacity_up),
-            edit(2, &s.opacity_down),
-            edit(3, &s.toggle_window),
-        ]);
-        if let Some(ui) = self.ui() {
-            ui.set_shortcut_error("".into());
-        }
-    }
-
-    /// Nothing is accepted until Windows has registered the whole new set.
-    fn save_shortcut_editor(&mut self) {
         let Some(ui) = self.ui() else { return };
-        let labels = shortcuts::key_labels();
-        let strings: Vec<String> = self
-            .edit_model
-            .iter()
-            .map(|e| {
-                shortcuts::build(&shortcuts::Parts {
-                    win: e.win,
-                    ctrl: e.ctrl,
-                    alt: e.alt,
-                    shift: e.shift,
-                    key: labels.get(e.key_index as usize).cloned().unwrap_or_default(),
-                })
-            })
-            .collect();
-        for (action, s) in strings.iter().enumerate() {
-            match shortcuts::parse(s) {
-                Some((mods, _)) if shortcuts::has_safe_modifier(mods) => {}
-                _ => {
-                    let tr = ui.global::<Tr>();
-                    ui.set_shortcut_error(tr.invoke_needs_modifier(tr.invoke_action(action as i32)));
-                    return;
-                }
-            }
-        }
-        if strings.iter().enumerate().any(|(i, s)| strings[..i].contains(s)) {
-            ui.set_shortcut_error(ui.global::<Tr>().invoke_same_keys());
-            return;
-        }
+        self.register_shortcuts(); // so the "in use" marks are up to date
+        ui.set_shortcut_error("".into());
+        ui.set_shortcuts_open(true);
+    }
 
-        let mut candidate = self.state.settings.shortcuts.clone();
-        candidate.toggle_pin = strings[0].clone();
-        candidate.opacity_up = strings[1].clone();
-        candidate.opacity_down = strings[2].clone();
-        candidate.toggle_window = strings[3].clone();
-
-        let old = self.state.settings.shortcuts.clone();
-        let unchanged = |action: usize| match action {
-            0 => candidate.toggle_pin == old.toggle_pin,
-            1 => candidate.opacity_up == old.opacity_up,
-            2 => candidate.opacity_down == old.opacity_down,
-            _ => candidate.toggle_window == old.toggle_window,
-        };
-        let failed = apply_shortcuts(&candidate);
-        // A shortcut that was already unavailable and wasn't touched doesn't
-        // block saving the others.
-        let newly_failed: Vec<usize> =
-            failed.iter().copied().filter(|&a| !(unchanged(a) && self.hotkey_problems.contains(&a))).collect();
-        if !newly_failed.is_empty() {
-            let failed = newly_failed;
-            // Put the working set back and say which one Windows refused.
-            self.hotkey_problems = apply_shortcuts(&old);
-            let names = self.action_list(&failed);
-            ui.set_shortcut_error(ui.global::<Tr>().invoke_keys_taken(names.into()));
-            return;
-        }
-        self.state.settings.shortcuts = candidate;
-        self.hotkey_problems = failed;
-        self.save_now();
+    /// Put the saved shortcuts to work and show how that went.
+    fn register_shortcuts(&mut self) {
+        self.hotkey_problems = apply_shortcuts(&self.state.settings.shortcuts);
         self.refresh_shortcut_views();
-        self.refresh_status();
-        ui.set_shortcuts_open(false);
-        let text = self.tr(|t| t.invoke_shortcuts_saved());
-        self.toast(&text);
+    }
+
+    fn start_recording(&mut self, action: usize) {
+        let Some(ui) = self.ui() else { return };
+        release_shortcuts();
+        self.recording = Some(action);
+        ui.set_shortcut_error("".into());
+        ui.set_recorded_keys(key_model(Vec::new()));
+        ui.set_recording(action as i32);
+    }
+
+    fn stop_recording(&mut self) {
+        if self.recording.take().is_some() {
+            if let Some(ui) = self.ui() {
+                ui.set_recording(-1);
+            }
+            self.register_shortcuts();
+        }
+    }
+
+    /// A key went down or up while recording.
+    fn keys_pressed(&mut self) {
+        let (Some(action), Some(ui)) = (self.recording, self.ui()) else { return };
+        let (mods, key) = win::pressed_keys();
+        ui.set_recorded_keys(key_model(shortcuts::modifier_labels(mods)));
+        let Some(keys) = key.and_then(|vk| shortcuts::build(mods, vk)) else { return };
+        if shortcuts::has_safe_modifier(mods) {
+            self.change_shortcut(keys);
+        } else {
+            let tr = ui.global::<Tr>();
+            ui.set_shortcut_error(tr.invoke_needs_modifier(tr.invoke_action(action as i32)));
+        }
+    }
+
+    /// Give the action being recorded new keys ("" switches it off). They are
+    /// kept only if Windows lets PinIt have them.
+    fn change_shortcut(&mut self, keys: String) {
+        let (Some(action), Some(ui)) = (self.recording, self.ui()) else { return };
+        let current = &self.state.settings.shortcuts;
+        let taken_by = current
+            .all()
+            .iter()
+            .enumerate()
+            .find(|&(i, other)| i != action && !keys.is_empty() && shortcuts::parse(other) == shortcuts::parse(&keys))
+            .map(|(i, _)| i);
+        if let Some(other) = taken_by {
+            let tr = ui.global::<Tr>();
+            ui.set_shortcut_error(tr.invoke_already_used(tr.invoke_action(other as i32)));
+            return self.stop_recording();
+        }
+        let mut candidate = current.clone();
+        *candidate.all_mut()[action] = keys.clone();
+        if apply_shortcuts(&candidate).contains(&action) {
+            let shown = shortcuts::display_tokens(&keys, win::key_label).join(" + ");
+            ui.set_shortcut_error(ui.global::<Tr>().invoke_keys_taken(shown.into()));
+        } else {
+            self.state.settings.shortcuts = candidate;
+            self.save_now();
+            ui.set_shortcut_error("".into());
+        }
+        self.stop_recording();
+    }
+
+    fn restore_default_shortcuts(&mut self) {
+        self.stop_recording();
+        let extra = std::mem::take(&mut self.state.settings.shortcuts.extra);
+        self.state.settings.shortcuts = store::Shortcuts { extra, ..Default::default() };
+        self.save_now();
+        self.register_shortcuts();
+        if let Some(ui) = self.ui() {
+            ui.set_shortcut_error("".into());
+        }
     }
 }

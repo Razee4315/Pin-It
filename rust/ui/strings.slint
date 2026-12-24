@@ -22,7 +22,7 @@ export global Tr {
         if (index == 2) { return @tr("Decrease opacity"); }
         @tr("Show / hide PinIt")
     }
-    // Joins the items of a short list, like the actions Windows refused.
+    // Joins the items of a short list.
     public pure function list-separator() -> string {
         @tr("list separator" => ", ")
     }
@@ -35,7 +35,10 @@ export global Tr {
     public pure function tray-show() -> string { @tr("Show PinIt") }
     public pure function tray-pick() -> string { @tr("Pin a window…") }
     public pure function tray-unpin-all() -> string { @tr("Unpin all") }
-    public pure function tray-quit() -> string { @tr("Quit PinIt") }
+    // Quitting lets go of every pin, so it says so.
+    public pure function tray-quit(count: int) -> string {
+        count == 0 ? @tr("Quit PinIt") : @tr("Quit and unpin {n} window" | "Quit and unpin {n} windows" % count)
+    }
     public pure function tray-tip(count: int) -> string {
         count == 0 ? "PinIt" : @tr("PinIt: {n} window pinned" | "PinIt: {n} windows pinned" % count)
     }
@@ -63,12 +66,15 @@ export global Tr {
             : @tr("Can't pin {}. It may be running as administrator.", app)
     }
     public pure function not-pinned() -> string { @tr("Pin this window first to change its opacity.") }
+    public pure function not-responding(app: string) -> string {
+        @tr("{} isn't responding. Try again in a moment.", app)
+    }
+    public pure function cannot-fade() -> string { @tr("This window can't be made see-through.") }
 
     // Shortcut editor
     public pure function needs-modifier(action: string) -> string { @tr("“{}” needs Win, Ctrl or Alt.", action) }
-    public pure function same-keys() -> string { @tr("Two actions can't share the same keys.") }
-    public pure function keys-taken(actions: string) -> string {
-        @tr("Another app already uses the keys for: {}. Pick different ones.", actions)
+    public pure function already-used(action: string) -> string { @tr("These keys are already used for “{}”.", action) }
+    public pure function keys-taken(keys: string) -> string {
+        @tr("Another app already uses {}. Pick different keys.", keys)
     }
-    public pure function shortcuts-saved() -> string { @tr("Shortcuts saved.") }
 }

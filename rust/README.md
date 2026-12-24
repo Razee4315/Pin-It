@@ -39,13 +39,16 @@ unavailable while the installed copy holds them; pick spare ones in
 | File | What it does |
 |---|---|
 | `ui/theme.slint` | Colours, type and motion for light and dark mode |
-| `ui/controls.slint` | Branded button, check box, slider, key caps, sheet |
+| `ui/controls.slint` | Branded button, check box, slider, key caps, tooltip, sheet |
+| `ui/strings.slint` | Text shown from Rust: tray, toasts, badges, errors |
 | `ui/app.slint` | The window, the window picker, the shortcut editor, About |
 | `src/main.rs` | Wires the UI, the pins, the tray and the hotkeys together |
 | `src/pins.rs` | Which windows are pinned; re-applying topmost; restoring saved pins |
 | `src/win.rs` | Every Win32 call on other apps' windows |
 | `src/host.rs` | Hidden helper window: tray icon and menu, hotkeys, shutdown, second launch |
-| `src/flash.rs` | The outline drawn around a window when it is pinned |
+| `src/flash.rs` | The outline and badge shown on a window when it is pinned, unpinned or faded |
+| `src/border.rs` | The lasting border around pinned windows |
+| `src/lang.rs` | Which translation to use |
 | `src/store.rs` | `pinned.json` |
 | `src/shortcuts.rs` | Shortcut strings such as `super+ctrl+KeyT` |
 | `src/autostart.rs` | The HKCU Run key |
@@ -54,4 +57,3 @@ unavailable while the installed copy holds them; pick spare ones in
 ## Not done yet
 
 - Mica backdrop on Windows 11
-- The maximize button: the window has a fixed width, but Windows still shows it

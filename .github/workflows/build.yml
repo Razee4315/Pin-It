@@ -42,7 +42,7 @@ jobs:
       # Windows SDK (rc.exe for the exe's icon and version resource).
       - name: Install Rust (stable)
         run: |
-          rustup toolchain install stable --profile minimal --no-self-update
+          rustup toolchain install stable --profile minimal --component clippy --no-self-update
           rustup default stable
           rustc --version
 
@@ -55,6 +55,10 @@ jobs:
         working-directory: rust
         run: cargo test --locked
 
+      - name: Lint
+        working-directory: rust
+        run: cargo clippy --locked --all-targets -- -D warnings
+
       - name: Build
         working-directory: rust
         run: cargo build --release --locked
@@ -64,6 +68,23 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist\PinIt | Out-Null
           Copy-Item rust\target\release\pinit.exe dist\PinIt\PinIt.exe
           (Get-Item dist\PinIt\PinIt.exe).VersionInfo | Format-List FileVersion, ProductVersion
+
+      # The tests above never start the app. Check that the exe about to be
+      # shipped comes up, stays up and hands a second launch over.
+      - name: Start the exe
+        run: |
+          $env:PINIT_DEV = '1'
+          $exe = (Resolve-Path dist\PinIt\PinIt.exe).Path
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 5
+          if ($app.HasExited) { throw "PinIt exited with code $($app.ExitCode)" }
+          $second = Start-Process $exe -PassThru
+          if (-not $second.WaitForExit(10000)) { throw 'A second launch kept running' }
+          if ($app.HasExited) { throw 'The first PinIt did not survive a second launch' }
+          Stop-Process -Id $app.Id
+          $log = Get-Content "$env:LOCALAPPDATA\PinIt-dev\pinit.log"
+          $log
+          if ($log -match '\[F\]') { throw 'PinIt logged a crash' }
 
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
