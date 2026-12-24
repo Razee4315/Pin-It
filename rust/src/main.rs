@@ -571,14 +571,24 @@ impl App {
     }
 
     /// Windows can announce a switch before it reports the new window as the
-    /// one in front: follow once more when things have settled.
+    /// one in front, and a switch made by a program sometimes isn't announced
+    /// at all. So look again shortly, and keep looking for as long as PinIt
+    /// holds itself above other windows.
     fn look_again(&self) {
         let me = self.me.clone();
-        self.settle_timer.start(slint::TimerMode::SingleShot, Duration::from_millis(120), move || {
+        self.settle_timer.start(slint::TimerMode::Repeated, Duration::from_millis(150), move || {
             if let Some(app) = me.upgrade() {
-                with(&app, |a| a.follow_foreground());
+                with(&app, App::settle);
             }
         });
+    }
+
+    fn settle(&mut self) {
+        let holding = self.is_looking() && self.main_hwnd().is_some_and(win::is_topmost);
+        if !holding {
+            self.settle_timer.stop();
+            self.follow_foreground();
+        }
     }
 
     /// Give every window back and take PinIt off the screen.
@@ -830,6 +840,7 @@ impl App {
         self.update_rows_in_place();
         self.update_borders();
         self.stay_in_front();
+        self.look_again();
 
         let active = self.pins.is_active();
         host::watch_foreground(active);

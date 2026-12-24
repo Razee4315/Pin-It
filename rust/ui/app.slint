@@ -968,6 +968,9 @@ export component AppWindow inherits Window {
             accessible-label: undo-label.text;
             accessible-action-default => { root.toast-action(); }
             undo-label := Text {
+                // The full width: some scripts draw a little past their measure.
+                width: parent.width;
+                horizontal-alignment: center;
                 text: @tr("Undo");
                 font-size: Theme.small;
                 font-weight: 700;
