@@ -89,6 +89,7 @@ struct App {
     reenforce_timer: slint::Timer,
     save_timer: slint::Timer,
     toast_timer: slint::Timer,
+    settle_timer: slint::Timer,
 }
 
 type Shared = Rc<RefCell<App>>;
@@ -152,6 +153,7 @@ fn main() {
         reenforce_timer: slint::Timer::default(),
         save_timer: slint::Timer::default(),
         toast_timer: slint::Timer::default(),
+        settle_timer: slint::Timer::default(),
     }));
 
     {
@@ -303,8 +305,8 @@ fn on_host_event(app: &Shared, event: host::Event) {
         ShowRequested => a.show_window(),
         ForegroundChanged => {
             a.reenforce();
-            a.stay_in_front();
-            border::refresh();
+            a.follow_foreground();
+            a.look_again();
         }
         SessionEnding => {
             a.pins.set_session_ending(true);
@@ -496,6 +498,7 @@ impl App {
             win::force_foreground(hwnd);
         }
         self.stay_in_front();
+        self.look_again();
     }
 
     fn hide_window(&mut self) {
@@ -558,6 +561,24 @@ impl App {
         } else if win::is_topmost(ours) && !win::is_own(fg) {
             win::set_own_topmost(ours, false, Some(fg));
         }
+    }
+
+    /// Another window may have come to the front: put PinIt's own windows
+    /// where they belong.
+    fn follow_foreground(&self) {
+        self.stay_in_front();
+        border::refresh();
+    }
+
+    /// Windows can announce a switch before it reports the new window as the
+    /// one in front: follow once more when things have settled.
+    fn look_again(&self) {
+        let me = self.me.clone();
+        self.settle_timer.start(slint::TimerMode::SingleShot, Duration::from_millis(120), move || {
+            if let Some(app) = me.upgrade() {
+                with(&app, |a| a.follow_foreground());
+            }
+        });
     }
 
     /// Give every window back and take PinIt off the screen.
@@ -818,7 +839,7 @@ impl App {
                 if let Some(app) = me.upgrade() {
                     with(&app, |a| {
                         a.reenforce();
-                        border::refresh();
+                        a.follow_foreground();
                     });
                 }
             });
