@@ -554,6 +554,9 @@ impl App {
     fn stay_in_front(&self) {
         let Some(ours) = self.main_hwnd().filter(|_| self.visible) else { return };
         let fg = win::foreground_window();
+        if fg == 0 {
+            return; // in the middle of a switch; `settle` looks again
+        }
         if fg == ours {
             if !self.pins.pinned().is_empty() {
                 win::set_own_topmost(ours, true, None);
@@ -585,7 +588,7 @@ impl App {
 
     fn settle(&mut self) {
         let holding = self.is_looking() && self.main_hwnd().is_some_and(win::is_topmost);
-        if !holding {
+        if !holding && win::foreground_window() != 0 {
             self.settle_timer.stop();
             self.follow_foreground();
         }
