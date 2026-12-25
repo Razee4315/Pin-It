@@ -112,7 +112,6 @@ details p{padding-right:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
-/* B: following a lesson, with the lesson still in view. */
 :root{--bg:#fff;--ink:#1B1B1A;--mute:#5E5D5A;--win:#fff;--paper:#FDFDFC;--line:#1b1b1a1f;--edge:#1b1b1a4d;--shade:#1b1b1a29;--press:#1b1b1a14;--film:#1B1B1A;color-scheme:light}
 :root[data-theme=dark]{--bg:#171615;--ink:#F2EFE9;--mute:#B3ADA3;--win:#262421;--paper:#1F1D1B;--line:#ffffff21;--edge:#ffffff52;--shade:#000000b3;--press:#ffffff17;--film:#0C0B0A;color-scheme:dark}
 @media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#171615;--ink:#F2EFE9;--mute:#B3ADA3;--win:#262421;--paper:#1F1D1B;--line:#ffffff21;--edge:#ffffff52;--shade:#000000b3;--press:#ffffff17;--film:#0C0B0A;color-scheme:dark}}
@@ -120,9 +119,8 @@ body{font-size:18px}
 .say{text-align:center;max-width:920px;margin-inline:auto}
 .say p{color:var(--mute);max-width:31em;margin:16px auto 0;text-wrap:balance}
 .say h1{font-size:clamp(40px,4.450vw,64px);line-height:1.08}
-.hero .say{padding:24px 24px 56px}
-.hero .press{line-height:2.400;margin:24px auto 28px;max-width:none}.press .keys{color:var(--ink)}
-.stage{position:relative;isolation:isolate;width:min(1040px,100% - 48px);height:clamp(400px,calc(100svh - 484px),480px);margin:0 auto 96px}
+.hero .press{max-width:none}.press .keys{color:var(--ink)}
+.stage{position:relative;isolation:isolate;width:min(1040px,100% - 48px);margin:0 auto}
 /* Windows filled edge to edge */
 .win.big{inset:0;overflow:hidden;background:var(--paper)}
 .row{contain:layout size;display:grid;grid-template-columns:56px 200px 144px 1fr;height:48px;border-top:1px solid var(--line)}
@@ -147,7 +145,7 @@ pre{padding:16px 24px;font:15px/1.700 Consolas,ui-monospace,Menlo,monospace;lett
 .ticks .row:first-child>:nth-child(4){padding-left:328px}
 .ticks input{appearance:none;width:22px;height:22px;margin:0;border:1.500px solid var(--ink);border-radius:5px;background:var(--win);cursor:pointer}
 .ticks input:checked{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23fff' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11.500l3.500 3.500L16 7.500'/%3E%3C/svg%3E") center/100%}
-#over{left:416px;top:88px;width:392px;z-index:3}
+#over{left:416px;width:392px;z-index:3}
 #over,#back{background:none;box-shadow:none}
 .js #over{cursor:grab;touch-action:pan-y}
 #over,.js .clicks #over{pointer-events:none}.js #demo:not(.clicks) #over{pointer-events:auto}
@@ -210,7 +208,7 @@ pre{padding:16px 24px;font:15px/1.700 Consolas,ui-monospace,Menlo,monospace;lett
 body{font-size:17px}
 .fig,.mid,.table,.faq{margin-top:48px}.fig{height:368px}
 .row{grid-template-columns:86px 70px 1fr;font-size:16px}.row>:first-child{display:none}.row>*{padding:0 10px}
-#over{left:auto;right:8px;top:100px;width:min(300px,100% - 16px)}#over .shown,#back .shown{font-size:16px}#over .said,#back .said{font-size:12px}
+#over{left:auto;right:8px}#back .shown{font-size:16px}#over .said,#back .said{font-size:12px}
 .ticks .row>:nth-child(4){padding-left:0;padding-right:28px;justify-content:flex-end}.ticks .row:first-child>:nth-child(4){padding-left:0;padding-right:20px}
 #back{right:12px;top:auto;bottom:16px;width:min(300px,100% - 24px)}
 .kd{height:328px}pre{padding:12px 16px;font-size:13px}#target{right:12px;bottom:16px}#target pre{padding:4px 20px 14px 16px;font-size:12px}
@@ -304,7 +302,7 @@ html:not(.play) .hold{height:70svh}
 .glyph{background:none!important;box-shadow:none!important;z-index:1}
 .yard.pull{cursor:grabbing}.ring{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #C49464;pointer-events:none}
 .tip{position:absolute;top:24px;font-size:15px;color:var(--mute);display:none}.play .tip{display:block}
-.yard{touch-action:pan-y;user-select:none}.neat #imp{opacity:.0;pointer-events:none;transition:opacity .3s}#imp{transition:opacity .3s}
+.yard{touch-action:pan-y;user-select:none}.neat #imp{opacity:.0;pointer-events:none}#imp{transition:opacity .3s}
 @media(max-width:700px){#core{height:190px}#core h2{margin-top:40px;font-size:30px}.play .tunnel{height:360svh}}
 html.intro:not(.landed) #video{opacity:0}
 .far{opacity:.75;-webkit-mask-image:radial-gradient(ellipse 46% 40% at 50% 26%,#0000 55%,#000);mask-image:radial-gradient(ellipse 46% 40% at 50% 26%,#0000 55%,#000)}
