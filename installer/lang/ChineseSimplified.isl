@@ -2,5 +2,5 @@
 ; Languages\ChineseSimplified.isl supplies everything else.
 
 [CustomMessages]
-StartupTask=Windows 启动时自动运行 %1
-StartupGroup=启动：
+StartupTask=开机时自动启动 %1
+StartupGroup=启动选项：
