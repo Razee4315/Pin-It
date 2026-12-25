@@ -119,8 +119,13 @@ impl Pins {
         self.get(hwnd).is_some()
     }
 
+    /// Pinned windows and waiting pins: all that quitting lets go of.
+    pub fn count(&self) -> usize {
+        self.pinned.len() + self.pending.len()
+    }
+
     pub fn is_active(&self) -> bool {
-        !self.pinned.is_empty() || !self.pending.is_empty()
+        self.count() > 0
     }
 
     fn find(&mut self, hwnd: Hwnd) -> Result<&mut Pinned, PinError> {
@@ -439,7 +444,7 @@ impl Pins {
     /// At startup: re-pin saved windows that are open; the rest wait for
     /// their window (PinIt usually starts before the apps after a reboot).
     pub fn restore(&mut self, saved: Vec<SavedPin>) {
-        self.pending = saved;
+        self.pending.extend(saved);
         if !self.pending.is_empty() {
             self.pin_waiting(&win::titled_windows());
         }
@@ -501,6 +506,7 @@ mod tests {
     #[test]
     fn unpin_all_counts_waiting_pins_and_can_be_undone() {
         let mut pins = Pins { pending: vec![waiting("one"), waiting("two")], ..Default::default() };
+        assert_eq!(pins.count(), 2);
         let (count, removed) = pins.unpin_all();
         assert_eq!(count, 2);
         assert!(!pins.is_active());

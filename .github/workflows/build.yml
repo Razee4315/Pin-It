@@ -93,6 +93,34 @@ jobs:
         run: |
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\PinIt.iss
 
+      # Upgrading must not cost anyone their pins. 3.1.0 saves them when Setup
+      # asks it to close, but Windows then has to end it.
+      - name: Upgrade a running PinIt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v3.1.0 --pattern PinIt-setup-x64.exe --dir old
+          $new = (Get-Item release\PinIt_*_x64-setup.exe).FullName
+          $exe = "$env:LOCALAPPDATA\Programs\PinIt\PinIt.exe"
+          $pins = "$env:LOCALAPPDATA\PinIt\pinned.json"
+          function Install($setup) {
+            $options = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$PWD\setup.log"
+            $code = (Start-Process $setup $options -Wait -PassThru).ExitCode
+            if ($code) { Get-Content setup.log; throw "$setup ended with code $code" }
+          }
+          foreach ($from in "$PWD\old\PinIt-setup-x64.exe", $new) {
+            Install $from
+            New-Item -ItemType Directory -Force (Split-Path $pins) | Out-Null
+            Set-Content $pins '{"pins": {"nobody.exe:0": {"process_name": "nobody.exe", "title": "Kept"}}}'
+            $app = Start-Process $exe '--minimized' -PassThru
+            Start-Sleep 5
+            if ($app.HasExited) { throw 'PinIt did not start' }
+            Install $new
+            if (-not $app.HasExited) { throw 'PinIt is still running' }
+            if ((Get-FileHash $exe).Hash -ne (Get-FileHash dist\PinIt\PinIt.exe).Hash) { throw 'PinIt.exe was not replaced' }
+            if ((Get-Content $pins -Raw) -notmatch 'Kept') { throw 'The upgrade lost the pins' }
+          }
+
       - name: Make portable ZIP
         run: |
           New-Item -ItemType Directory -Force -Path release | Out-Null

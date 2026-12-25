@@ -15,7 +15,7 @@ use std::mem::size_of;
 
 use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::System::Threading::CreateMutexW;
+use windows::Win32::System::Threading::{CreateMutexW, SetProcessShutdownParameters};
 use windows::Win32::UI::Accessibility::{SetWinEventHook, UnhookWinEvent, HWINEVENTHOOK};
 use windows::Win32::UI::Input::KeyboardAndMouse::{RegisterHotKey, UnregisterHotKey, HOT_KEY_MODIFIERS, MOD_NOREPEAT};
 use windows::Win32::UI::Shell::{
@@ -37,6 +37,7 @@ pub enum Event {
     ForegroundChanged,
     SessionEnding,
     SessionEndCancelled,
+    /// Windows or another program, not the user, closes PinIt.
     SessionEnded,
 }
 
@@ -107,6 +108,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 emit(if wp.0 != 0 { Event::SessionEnded } else { Event::SessionEndCancelled }, true);
                 return LRESULT(0);
             }
+            // Another program asks PinIt to close. Windows' own answer would
+            // destroy this window and leave PinIt running without its tray
+            // icon and hotkeys.
+            WM_CLOSE => {
+                emit(Event::SessionEnded, true);
+                return LRESULT(0);
+            }
             _ => {
                 if msg != 0 && msg == TASKBAR_CREATED.with(|t| *t.borrow()) {
                     readd_tray();
@@ -126,7 +134,7 @@ fn class_name() -> HSTRING {
 pub fn hand_off_to_running_instance() -> bool {
     let name = HSTRING::from(format!("PinIt_SingleInstance_v2{}", crate::instance_suffix()));
     unsafe {
-        // Kept for the life of the process; the installer uses it as AppMutex.
+        // Kept for the life of the process; the uninstaller looks for it too.
         let mutex: windows::core::Result<HANDLE> = CreateMutexW(None, false, &name);
         if mutex.is_ok() && GetLastError() != ERROR_ALREADY_EXISTS {
             std::mem::forget(mutex);
@@ -142,7 +150,18 @@ pub fn hand_off_to_running_instance() -> bool {
     }
 }
 
+/// Have Windows end PinIt before the apps it pins. At logoff Windows closes
+/// one app after the other, and a pinned window that went before PinIt had
+/// heard of the logoff would look closed by the user and lose its pin.
+fn leave_first() {
+    // 0x280 is the usual level, 0x3ff the highest one meant for apps.
+    if let Err(e) = unsafe { SetProcessShutdownParameters(0x3ff, 0) } {
+        crate::logfile::warning!("Could not ask to be closed first at logoff: {e}");
+    }
+}
+
 pub fn create(handler: impl Fn(Event) + 'static) -> Hwnd {
+    leave_first();
     HANDLER.with(|h| *h.borrow_mut() = Some(Box::new(handler)));
     unsafe {
         let instance = GetModuleHandleW(None).unwrap_or_default();
@@ -384,5 +403,34 @@ pub fn cursor_pos() -> (i32, i32) {
 pub fn open_url(url: &str) {
     unsafe {
         ShellExecuteW(None, w!("open"), &HSTRING::from(url), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn windows_ends_pinit_before_other_apps() {
+        use windows::Win32::System::Threading::GetProcessShutdownParameters;
+        let level = || {
+            let (mut level, mut flags) = (0, 0);
+            unsafe { GetProcessShutdownParameters(&mut level, &mut flags) }.unwrap();
+            level
+        };
+        let usual = level();
+        leave_first();
+        assert!(level() > usual);
+    }
+
+    #[test]
+    fn a_request_to_close_reaches_the_app() {
+        let seen = std::rc::Rc::new(RefCell::new(Vec::new()));
+        let log = seen.clone();
+        HANDLER.set(Some(Box::new(move |event| log.borrow_mut().push(format!("{event:?}")))));
+        for (msg, wp) in [(WM_CLOSE, 0), (WM_ENDSESSION, 1), (WM_ENDSESSION, 0)] {
+            unsafe { wndproc(HWND::default(), msg, WPARAM(wp), LPARAM(0)) };
+        }
+        assert_eq!(*seen.borrow(), ["SessionEnded", "SessionEnded", "SessionEndCancelled"]);
     }
 }

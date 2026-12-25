@@ -4,8 +4,11 @@
 //! install's pins and settings carry straight over. Keys this build doesn't
 //! know are kept and written back untouched.
 
-use std::path::PathBuf;
+use std::cell::Cell;
+use std::io::{Error, ErrorKind};
+use std::path::{Path, PathBuf};
 
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -215,13 +218,22 @@ mod pin_map {
     }
 
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<SavedPin>, D::Error> {
-        let map = Map::<String, Value>::deserialize(d)?;
+        // An unreadable pin is an error, so that `parse` hears of it.
+        in_order(Map::deserialize(d)?, serde_json::from_value).map_err(serde::de::Error::custom)
+    }
+
+    /// The pins in `map`, each made by `read`. Without an app a pin can't be
+    /// matched to any window.
+    pub fn in_order<E>(
+        map: Map<String, Value>,
+        read: impl Fn(Value) -> Result<SavedPin, E>,
+    ) -> Result<Vec<SavedPin>, E> {
         let index = |key: &str| key.rsplit(':').next().and_then(|n| n.parse().ok()).unwrap_or(u64::MAX);
-        let mut entries: Vec<(u64, SavedPin)> = map
-            .into_iter()
-            .filter_map(|(k, v)| Some((index(&k), serde_json::from_value::<SavedPin>(v).ok()?)))
-            .filter(|(_, pin)| !pin.process_name.is_empty())
-            .collect();
+        let mut entries = Vec::new();
+        for (key, value) in map {
+            entries.push((index(&key), read(value)?));
+        }
+        entries.retain(|(_, pin)| !pin.process_name.is_empty());
         entries.sort_by_key(|(k, _)| *k);
         Ok(entries.into_iter().map(|(_, p)| p).collect())
     }
@@ -234,46 +246,68 @@ pub fn data_dir() -> PathBuf {
     base.join(format!("PinIt{}", crate::instance_suffix()))
 }
 
-fn file() -> PathBuf {
-    data_dir().join("pinned.json")
+thread_local! {
+    /// pinned.json is there but could not be read. The user's pins are still
+    /// in it, so `save` must not replace it.
+    static UNREAD: Cell<bool> = const { Cell::new(false) };
 }
 
-pub fn load() -> State {
-    let path = file();
+/// None while pinned.json can't be read. Nothing is saved until `try_load`
+/// has read it.
+pub fn load() -> Option<State> {
+    load_from(&data_dir())
+}
+
+pub fn try_load() -> Result<State, Error> {
+    read(&data_dir())
+}
+
+fn load_from(dir: &Path) -> Option<State> {
     // At login a virus scanner or a backup tool can hold the file for a
-    // moment. Starting without the pins would then save an empty list over
-    // them, so try for a little while first.
-    let mut read = std::fs::read(&path);
+    // moment, so try for a little while.
+    let mut state = read(dir);
     for _ in 0..10 {
-        match &read {
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
-                std::thread::sleep(std::time::Duration::from_millis(100));
-                read = std::fs::read(&path);
-            }
-            _ => break,
+        if state.is_ok() {
+            break;
         }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        state = read(dir);
     }
-    let bytes = match read {
-        Ok(bytes) => bytes,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return State::default(),
-        Err(e) => {
-            crate::logfile::warning!("Could not read pinned.json ({e}); keeping it as pinned.json.unread");
-            let _ = std::fs::rename(&path, data_dir().join("pinned.json.unread"));
-            return State::default();
-        }
+    let error = match state {
+        Ok(state) => return Some(state),
+        Err(e) => e,
     };
-    let (state, damaged) = parse(&bytes);
+    // Another program lets go of the file sooner or later. Any other error is
+    // likely to stay: put the file aside, so that settings can be saved again.
+    let in_use = matches!(error.raw_os_error(), Some(32 | 33)); // sharing or lock violation
+    if !in_use && std::fs::rename(dir.join("pinned.json"), dir.join("pinned.json.unread")).is_ok() {
+        crate::logfile::warning!("Could not read pinned.json ({error}); it is now pinned.json.unread");
+        UNREAD.set(false);
+        return Some(State::default());
+    }
+    crate::logfile::warning!("Could not read pinned.json ({error}); nothing is saved until that works");
+    None
+}
+
+fn read(dir: &Path) -> Result<State, Error> {
+    let path = dir.join("pinned.json");
+    let bytes = std::fs::read(&path).or_else(|e| match e.kind() {
+        ErrorKind::NotFound => Ok(b"{}".to_vec()),
+        _ => Err(e),
+    });
+    UNREAD.set(bytes.is_err());
+    let (state, damaged) = parse(&bytes?);
     if let Some(why) = damaged {
         // Keep the broken file for a look later: the next save would
         // otherwise overwrite whatever could still be recovered from it.
         crate::logfile::warning!("pinned.json is damaged ({why}); a copy is in pinned.json.corrupt");
-        let _ = std::fs::copy(&path, data_dir().join("pinned.json.corrupt"));
+        let _ = std::fs::copy(&path, dir.join("pinned.json.corrupt"));
     }
-    state
+    Ok(state)
 }
 
 /// Read as much of the file as makes sense, and say what was wrong with the
-/// rest: one bad setting must not cost the user their pins, or the reverse.
+/// rest: one bad value must not cost the user their pins or settings.
 fn parse(bytes: &[u8]) -> (State, Option<String>) {
     // Editors such as older Notepads save UTF-8 with a byte order mark.
     let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
@@ -283,34 +317,47 @@ fn parse(bytes: &[u8]) -> (State, Option<String>) {
     };
     let mut state = State::default();
     if let Ok(Value::Object(mut map)) = serde_json::from_slice(bytes) {
-        if let Some(pins) = map.remove("pins") {
-            state.pins = pin_map::deserialize(pins).unwrap_or_default();
+        if let Some(Value::Object(pins)) = map.remove("pins") {
+            state.pins = pin_map::in_order(pins, what_fits).unwrap_or_default();
         }
-        if let Some(Value::Object(settings)) = map.remove("settings") {
-            // Add the settings one at a time, leaving out those that don't fit.
-            let mut good = Map::new();
-            for (key, value) in settings {
-                let mut attempt = good.clone();
-                attempt.insert(key, value);
-                if serde_json::from_value::<Settings>(Value::Object(attempt.clone())).is_ok() {
-                    good = attempt;
-                }
-            }
-            state.settings = serde_json::from_value(Value::Object(good)).unwrap_or_default();
+        if let Some(settings) = map.remove("settings") {
+            state.settings = what_fits(settings).unwrap_or_default();
         }
         state.extra = map;
     }
     (state, Some(error))
 }
 
+/// A `T` made of the values in a JSON object, leaving out those that don't fit.
+fn what_fits<T: DeserializeOwned>(object: Value) -> serde_json::Result<T> {
+    let mut good = Map::new();
+    if let Value::Object(map) = object {
+        for (key, value) in map {
+            let mut attempt = good.clone();
+            attempt.insert(key, value);
+            if serde_json::from_value::<T>(Value::Object(attempt.clone())).is_ok() {
+                good = attempt;
+            }
+        }
+    }
+    serde_json::from_value(Value::Object(good))
+}
+
+pub fn save(state: &State) {
+    save_to(&data_dir(), state);
+}
+
 /// Write via a temporary file and rename, so a crash or power cut mid-write
 /// can't leave a half-written pinned.json.
-pub fn save(state: &State) {
+fn save_to(dir: &Path, state: &State) {
     use std::io::Write;
-    let dir = data_dir();
-    let _ = std::fs::create_dir_all(&dir);
+    if UNREAD.get() {
+        return;
+    }
+    let file = dir.join("pinned.json");
+    let _ = std::fs::create_dir_all(dir);
     let Ok(json) = serde_json::to_vec_pretty(state) else { return };
-    if std::fs::read(file()).is_ok_and(|old| old == json) {
+    if std::fs::read(&file).is_ok_and(|old| old == json) {
         return;
     }
     let tmp = dir.join("pinned.json.tmp");
@@ -319,9 +366,9 @@ pub fn save(state: &State) {
             f.write_all(&json)?;
             f.sync_all() // on disk before the rename makes it the real one
         })
-        .and_then(|()| std::fs::rename(&tmp, file()));
+        .and_then(|()| std::fs::rename(&tmp, &file));
     if let Err(e) = written {
-        crate::logfile::warning!("Could not save {}: {e}", file().display());
+        crate::logfile::warning!("Could not save {}: {e}", file.display());
     }
 }
 
@@ -419,5 +466,39 @@ mod tests {
         assert!(damaged.is_some() && state.pins.is_empty());
         let (_, damaged) = parse(b"\xef\xbb\xbf{}");
         assert!(damaged.is_none());
+    }
+
+    #[test]
+    fn a_bad_pin_is_repaired_and_reported() {
+        let json = r#"{"pins": {
+            "a.exe:0": {"process_name": "a.exe", "title": "A", "opacity": "half", "click_through": true},
+            "b.exe:1": 5,
+            "c.exe:2": {"process_name": "c.exe", "title": "C"}}}"#;
+        let (state, damaged) = parse(json.as_bytes());
+        assert!(damaged.is_some(), "otherwise there is no copy of the file");
+        let titles: Vec<&str> = state.pins.iter().map(|p| p.title.as_str()).collect();
+        assert_eq!(titles, ["A", "C"]);
+        assert!(state.pins[0].click_through);
+        assert_eq!(state.pins[0].opacity, 255, "the unreadable value falls back to its default");
+    }
+
+    #[test]
+    fn a_file_in_use_is_never_replaced() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let json = r#"{"pins": {"a.exe:0": {"process_name": "a.exe", "title": "A"}}}"#;
+        let dir = std::env::temp_dir().join(format!("pinit-store-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("pinned.json"), json).unwrap();
+        let lock = std::fs::OpenOptions::new().read(true).share_mode(0).open(dir.join("pinned.json")).unwrap();
+        assert!(load_from(&dir).is_none());
+        drop(lock);
+        save_to(&dir, &State::default());
+        assert_eq!(std::fs::read_to_string(dir.join("pinned.json")).unwrap(), json);
+
+        // Once it has been read, saving works again.
+        assert_eq!(read(&dir).unwrap().pins.len(), 1);
+        save_to(&dir, &State::default());
+        assert!(read(&dir).unwrap().pins.is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

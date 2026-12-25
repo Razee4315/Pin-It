@@ -97,6 +97,8 @@ struct App {
     /// What the toast's Undo button brings back.
     undo: Option<Removed>,
     visible: bool,
+    /// Runs until pinned.json could be read, if it was in use at the start.
+    load_timer: slint::Timer,
     reenforce_timer: slint::Timer,
     save_timer: slint::Timer,
     toast_timer: slint::Timer,
@@ -132,7 +134,9 @@ fn main() {
     let start_hidden = std::env::args().any(|a| a == "--minimized");
 
     let ui = AppWindow::new().expect("could not create the PinIt window");
-    let state = store::load();
+    let loaded = store::load();
+    let in_use = loaded.is_none();
+    let state = loaded.unwrap_or_default();
     apply_language(&ui, state.settings.language.as_deref());
     let app: Shared = Rc::new_cyclic(|me| RefCell::new(App {
         me: me.clone(),
@@ -154,6 +158,7 @@ fn main() {
         adopting: None,
         undo: None,
         visible: false,
+        load_timer: slint::Timer::default(),
         reenforce_timer: slint::Timer::default(),
         save_timer: slint::Timer::default(),
         toast_timer: slint::Timer::default(),
@@ -167,12 +172,8 @@ fn main() {
         ui.set_pick_items(ModelRc::from(a.pick_model.clone()));
         ui.set_shortcut_edits(ModelRc::from(a.edit_model.clone()));
         ui.set_version(env!("CARGO_PKG_VERSION").into());
-        ui.set_sound(a.state.settings.enable_sound);
-        ui.set_notifications(a.state.settings.show_notifications);
-        ui.set_border(a.state.settings.show_border);
         ui.set_language_names(key_model(lang::CHOICES.iter().map(|c| c.1.to_string()).collect()));
-        let chosen = a.state.settings.language.as_deref();
-        ui.set_language(lang::CHOICES.iter().position(|c| Some(c.0) == chosen).map_or(-1, |i| i as i32));
+        a.show_settings();
     }
     autostart::repair();
 
@@ -206,6 +207,13 @@ fn main() {
         ui.window().on_close_requested(move || {
             with(&app, App::window_closed);
             CloseRequestResponse::HideWindow
+        });
+    }
+
+    if in_use {
+        let again = app.clone();
+        app.borrow().load_timer.start(slint::TimerMode::Repeated, Duration::from_secs(1), move || {
+            with(&again, App::load_again);
         });
     }
 
@@ -326,10 +334,13 @@ fn on_host_event(app: &Shared, event: host::Event) {
         SessionEndCancelled => a.pins.set_session_ending(false),
         SessionEnded => {
             // Normally set by SessionEnding already; set it again in case that
-            // one had to wait, so release_all keeps the pins for next login.
+            // one had to wait, so release_all keeps the pins for next time.
             a.pins.set_session_ending(true);
-            logfile::info!("Session ending: restored {} window(s), keeping pins for next login", a.pins.pinned().len());
+            logfile::info!("Asked to close: restored {} window(s), keeping the pins", a.pins.pinned().len());
             a.shut_down();
+            // At logoff Windows ends PinIt anyway, but an installer that asks
+            // it to close (through the Restart Manager) waits for it to go.
+            let _ = slint::quit_event_loop();
         }
     });
 }
@@ -338,7 +349,7 @@ fn tray_menu(app: &Shared, x: i32, y: i32) {
     // Build the menu, then let go of the app: the menu runs a modal loop.
     let (items, pinned, rtl): (Vec<host::MenuItem>, Vec<Hwnd>, bool) = {
         let Ok(a) = app.try_borrow() else { return };
-        let count = a.pins.pinned().len() as i32;
+        let count = a.pins.count() as i32;
         let [show, pick, unpin_all, quit] = a
             .tr(|t| [t.invoke_tray_show(), t.invoke_tray_pick(), t.invoke_tray_unpin_all(), t.invoke_tray_quit(count)])
             .map(String::from);
@@ -380,7 +391,8 @@ fn tray_menu(app: &Shared, x: i32, y: i32) {
         }
         MENU_UNPIN_ALL => a.unpin_all(),
         MENU_QUIT => {
-            logfile::info!("Restored and cleared {} pinned window(s) on manual quit", a.pins.pinned().len());
+            let (live, waiting) = (a.pins.pinned().len(), a.pins.pending().len());
+            logfile::info!("Manual quit: restored {live} window(s), forgot {} pin(s)", live + waiting);
             a.remember_placement();
             a.shut_down();
             let _ = slint::quit_event_loop();
@@ -573,6 +585,34 @@ impl App {
         let c = ui.get_window_color();
         let rgb = ((c.red() as u32) << 16) | ((c.green() as u32) << 8) | c.blue() as u32;
         win::style_title_bar(hwnd, ui.get_dark(), rgb);
+    }
+
+    /// Set the switches in Settings as they were saved.
+    fn show_settings(&self) {
+        let Some(ui) = self.ui() else { return };
+        let settings = &self.state.settings;
+        ui.set_sound(settings.enable_sound);
+        ui.set_notifications(settings.show_notifications);
+        ui.set_border(settings.show_border);
+        let chosen = settings.language.as_deref();
+        ui.set_language(lang::CHOICES.iter().position(|c| Some(c.0) == chosen).map_or(-1, |i| i as i32));
+    }
+
+    /// pinned.json was in use when PinIt started. Once it can be read, go on
+    /// with the pins and settings in it.
+    fn load_again(&mut self) {
+        let Ok(mut state) = store::try_load() else { return };
+        logfile::info!("pinned.json can be read again: {} pin(s)", state.pins.len());
+        self.load_timer.stop();
+        self.pins.restore(std::mem::take(&mut state.pins));
+        self.state = state;
+        self.save_now();
+        if let Some(ui) = self.ui() {
+            apply_language(&ui, self.state.settings.language.as_deref());
+        }
+        self.show_settings();
+        self.register_shortcuts();
+        self.pins_changed();
     }
 
     fn show_window(&mut self) {

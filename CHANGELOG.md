@@ -6,7 +6,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Upgrade notes
+- Setup now offers to close a running PinIt, and your pins are kept. Closing 3.0.0
+  or 3.1.0 takes half a minute. Don't use **Quit** in the tray menu for it: that
+  forgets the pins, as before.
+
 ### Fixed
+- Upgrading while PinIt was running cost you your pins: Setup asked you to close
+  PinIt, and the only way to do that, **Quit** in the tray menu, forgets them.
+- One unreadable value in a saved pin deleted that pin without a word. Now only
+  that value falls back to its default, and the original file is kept as
+  `pinned.json.corrupt`.
+- If another program kept `pinned.json` open for more than a second while PinIt
+  started, all pins and settings were replaced with an empty list and the
+  defaults. PinIt now saves nothing until it can read the file, and then goes on
+  with the pins and settings in it.
+- When an installer asked PinIt to close, it let go of every pinned window and lost
+  its tray icon, but kept running. It now closes and keeps the pins for next time.
+- At logoff or shutdown, a pinned app that Windows closed before PinIt lost its
+  pin. PinIt now asks Windows to be closed first.
+- **Quit** in the tray menu didn't say that it also forgets the waiting pins.
 - PinIt started slowly with many pins, and the window picker opened slowly with
   many windows, most of all while an app was busy. Both now show at once, and the
   app icons follow.

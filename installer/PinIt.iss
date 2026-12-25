@@ -57,13 +57,12 @@ SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
-; Gracefully close a running PinIt before installing/uninstalling.
-CloseApplications=yes
+; Setup offers to close a running PinIt, which then keeps its pins. There is
+; no AppMutex, because that has the user close PinIt first, and Quit in the tray
+; menu forgets the pins. "force", because 3.0.0 and 3.1.0 save their pins when
+; asked to close but don't exit; Windows ends them after 30 seconds.
+CloseApplications=force
 RestartApplications=no
-; The mutex PinIt holds while it runs (see hand_off_to_running_instance in
-; rust/src/host.rs). Lets setup and the uninstaller notice a running PinIt
-; and ask to close it, instead of failing to replace or delete PinIt.exe.
-AppMutex=PinIt_SingleInstance_v2
 
 ; Ask for a language only when none matches the Windows display language.
 ShowLanguageDialog=auto
@@ -139,3 +138,15 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+{ The uninstaller can't close PinIt, so it asks the user to. PinIt holds this
+  mutex while it runs: see hand_off_to_running_instance in rust/src/host.rs. }
+function InitializeUninstall: Boolean;
+begin
+  Result := True;
+  while Result and CheckForMutexes('PinIt_SingleInstance_v2') do
+    Result := SuppressibleMsgBox(
+      FmtMessage(SetupMessage(msgUninstallAppRunningError), ['{#MyAppName}']),
+      mbError, MB_OKCANCEL, IDCANCEL) = IDOK;
+end;
