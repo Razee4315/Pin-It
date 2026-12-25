@@ -430,13 +430,18 @@ fn top_level_windows(keep: impl Fn(Hwnd) -> bool) -> Vec<Hwnd> {
 pub fn is_shown(hwnd: Hwnd) -> bool {
     let mut cloaked = 0u32;
     unsafe {
+        // Most top-level windows are hidden, and asking the compositor is slow:
+        // ask it only about the visible ones.
+        if !IsWindowVisible(h(hwnd)).as_bool() {
+            return false;
+        }
         let _ = DwmGetWindowAttribute(
             h(hwnd),
             DWMWA_CLOAKED,
             &mut cloaked as *mut _ as *mut _,
             size_of::<u32>() as u32,
         );
-        cloaked == 0 && IsWindowVisible(h(hwnd)).as_bool()
+        cloaked == 0
     }
 }
 
