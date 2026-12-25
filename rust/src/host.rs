@@ -37,6 +37,7 @@ pub enum Event {
     ForegroundChanged,
     SessionEnding,
     SessionEndCancelled,
+    /// Windows or another program, not the user, closes PinIt.
     SessionEnded,
 }
 
@@ -105,6 +106,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             }
             WM_ENDSESSION => {
                 emit(if wp.0 != 0 { Event::SessionEnded } else { Event::SessionEndCancelled }, true);
+                return LRESULT(0);
+            }
+            // Another program asks PinIt to close. Windows' own answer would
+            // destroy this window and leave PinIt running without its tray
+            // icon and hotkeys.
+            WM_CLOSE => {
+                emit(Event::SessionEnded, true);
                 return LRESULT(0);
             }
             _ => {
@@ -384,5 +392,21 @@ pub fn cursor_pos() -> (i32, i32) {
 pub fn open_url(url: &str) {
     unsafe {
         ShellExecuteW(None, w!("open"), &HSTRING::from(url), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_request_to_close_reaches_the_app() {
+        let seen = std::rc::Rc::new(RefCell::new(Vec::new()));
+        let log = seen.clone();
+        HANDLER.set(Some(Box::new(move |event| log.borrow_mut().push(format!("{event:?}")))));
+        for (msg, wp) in [(WM_CLOSE, 0), (WM_ENDSESSION, 1), (WM_ENDSESSION, 0)] {
+            unsafe { wndproc(HWND::default(), msg, WPARAM(wp), LPARAM(0)) };
+        }
+        assert_eq!(*seen.borrow(), ["SessionEnded", "SessionEnded", "SessionEndCancelled"]);
     }
 }

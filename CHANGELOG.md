@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   started, all pins and settings were replaced with an empty list and the
   defaults. PinIt now saves nothing until it can read the file, and then goes on
   with the pins and settings in it.
+- When an installer asked PinIt to close, it let go of every pinned window and lost
+  its tray icon, but kept running. It now closes and keeps the pins for next time.
 
 ## [3.1.0]
 

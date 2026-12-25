@@ -319,10 +319,13 @@ fn on_host_event(app: &Shared, event: host::Event) {
         SessionEndCancelled => a.pins.set_session_ending(false),
         SessionEnded => {
             // Normally set by SessionEnding already; set it again in case that
-            // one had to wait, so release_all keeps the pins for next login.
+            // one had to wait, so release_all keeps the pins for next time.
             a.pins.set_session_ending(true);
-            logfile::info!("Session ending: restored {} window(s), keeping pins for next login", a.pins.pinned().len());
+            logfile::info!("Asked to close: restored {} window(s), keeping the pins", a.pins.pinned().len());
             a.shut_down();
+            // At logoff Windows ends PinIt anyway, but an installer that asks
+            // it to close (through the Restart Manager) waits for it to go.
+            let _ = slint::quit_event_loop();
         }
     });
 }
