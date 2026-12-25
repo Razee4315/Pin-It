@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- PinIt started slowly with many pins, and the window picker opened slowly with
+  many windows, most of all while an app was busy. Both now show at once, and the
+  app icons follow.
+
 ## [3.1.0]
 
 ### Upgrade notes

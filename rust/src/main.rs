@@ -21,6 +21,7 @@ mod win;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -77,6 +78,12 @@ struct App {
     rows: Vec<RowKey>,
     row_model: Rc<VecModel<PinRow>>,
     icons: HashMap<Hwnd, Option<Image>>,
+    /// The pinned windows whose icon was asked for, at the present scale.
+    icons_asked: Vec<Hwnd>,
+    /// One for the list, one for the picker: a thread fetching icons ends when
+    /// its job is replaced by a new one.
+    pin_icons_job: Arc<()>,
+    picker_icons_job: Arc<()>,
     picker: Vec<(win::WindowInfo, Option<Image>)>,
     picker_shown: Vec<usize>,
     pick_model: Rc<VecModel<PickItem>>,
@@ -98,10 +105,15 @@ struct App {
 
 type Shared = Rc<RefCell<App>>;
 
+thread_local! {
+    /// The app, for what other threads send to the UI thread.
+    static APP: RefCell<std::rc::Weak<RefCell<App>>> = const { RefCell::new(std::rc::Weak::new()) };
+}
+
 /// Run `f` on the app. While PinIt waits on another app's window (a
-/// SetWindowPos or WM_GETICON call), Windows can deliver messages to PinIt
-/// that end up here with the app already in use; `f` then runs as soon as
-/// that call has returned. Borrowing it a second time would end PinIt.
+/// SetWindowPos call), Windows can deliver messages to PinIt that end up here
+/// with the app already in use; `f` then runs as soon as that call has
+/// returned. Borrowing it a second time would end PinIt.
 fn with(app: &Shared, f: impl FnOnce(&mut App) + 'static) {
     if let Ok(mut a) = app.try_borrow_mut() {
         return f(&mut a);
@@ -130,6 +142,9 @@ fn main() {
         rows: Vec::new(),
         row_model: Rc::new(VecModel::default()),
         icons: HashMap::new(),
+        icons_asked: Vec::new(),
+        pin_icons_job: Arc::default(),
+        picker_icons_job: Arc::default(),
         picker: Vec::new(),
         picker_shown: Vec::new(),
         pick_model: Rc::new(VecModel::default()),
@@ -144,6 +159,7 @@ fn main() {
         toast_timer: slint::Timer::default(),
         settle_timer: slint::Timer::default(),
     }));
+    APP.set(Rc::downgrade(&app));
 
     {
         let a = app.borrow();
@@ -179,9 +195,8 @@ fn main() {
         let saved = std::mem::take(&mut a.state.pins);
         a.pins.restore(saved);
         a.save_now();
-        a.pins_changed();
         a.refresh_shortcut_views();
-        a.scale_changed();
+        a.scale_changed(); // fills the list too
     }
 
     connect_ui(&ui, &app);
@@ -437,11 +452,6 @@ fn to_image(rgba: Vec<u8>, size: u32) -> Image {
     Image::from_rgba8_premultiplied(buffer)
 }
 
-/// A window's icon, `size` pixels a side on the screen.
-fn window_icon(hwnd: Hwnd, size: u32) -> Option<Image> {
-    win::window_icon_rgba(hwnd, size).map(|px| to_image(px, size))
-}
-
 fn initial_and_tint(app: &str, process: &str) -> (SharedString, slint::Color) {
     const TINTS: [u32; 6] = [0xd8c6f0, 0xffe08a, 0xc3e4cf, 0xf6cab8, 0xbedcf2, 0xf2cfe2];
     let initial = app.chars().find(|c| c.is_alphanumeric()).map(|c| c.to_uppercase().to_string()).unwrap_or("?".into());
@@ -503,10 +513,58 @@ impl App {
             ui.set_logo(draw(self.pixels(LOGO_SIZE)));
             ui.set_about_logo(draw(self.pixels(ABOUT_LOGO_SIZE)));
         }
-        self.icons.clear();
+        // A row keeps its old icon until the new one is there.
+        self.icons_asked.clear();
+        self.pin_icons_job = Arc::default();
         self.pins_changed();
+        if ui.get_picker_open() {
+            self.fetch_picker_icons();
+        }
         if let Some(hwnd) = self.main_hwnd() {
             win::set_own_icon(hwnd);
+        }
+    }
+
+    /// Fetch the icons of `windows` on a thread of their own, so PinIt never
+    /// waits for a busy app. Each goes to `arrived` as soon as it is there,
+    /// unless `job` has been replaced by then.
+    fn fetch_icons(&self, job: &Arc<()>, windows: Vec<Hwnd>, arrived: fn(&mut App, Hwnd, Option<Image>)) {
+        if windows.is_empty() {
+            return;
+        }
+        let size = self.pixels(ICON_SIZE);
+        let job = Arc::downgrade(job);
+        let work = move || {
+            for hwnd in windows {
+                if job.strong_count() == 0 {
+                    return;
+                }
+                let pixels = win::window_icon_rgba(hwnd, size);
+                let job = job.clone();
+                let sent = slint::invoke_from_event_loop(move || {
+                    let Some(app) = APP.with_borrow(|app| app.upgrade()) else { return };
+                    with(&app, move |a| {
+                        // At another scale `scale_changed` asks again.
+                        if job.strong_count() > 0 && a.pixels(ICON_SIZE) == size {
+                            arrived(a, hwnd, pixels.map(|px| to_image(px, size)));
+                        }
+                    });
+                });
+                if sent.is_err() {
+                    return; // PinIt is closing
+                }
+            }
+        };
+        if let Err(e) = std::thread::Builder::new().spawn(move || win::with_com(work)) {
+            logfile::warning!("Couldn't fetch the app icons: {e}");
+        }
+    }
+
+    fn pin_icon_arrived(&mut self, hwnd: Hwnd, icon: Option<Image>) {
+        let key = RowKey::Live(hwnd);
+        if self.pins.is_pinned(hwnd) && let Some(i) = self.rows.iter().position(|&row| row == key) {
+            self.icons.insert(hwnd, icon);
+            self.row_model.set_row_data(i, self.row_for(key));
         }
     }
 
@@ -873,10 +931,9 @@ impl App {
         keys.extend((0..self.pins.pending().len()).map(RowKey::Waiting));
         let live: Vec<Hwnd> = self.pins.pinned().iter().map(|p| p.hwnd).collect();
         self.icons.retain(|h, _| live.contains(h));
-        let icon_px = self.pixels(ICON_SIZE);
-        for &h in &live {
-            self.icons.entry(h).or_insert_with(|| window_icon(h, icon_px));
-        }
+        let new = live.iter().copied().filter(|h| !self.icons_asked.contains(h)).collect();
+        self.icons_asked = live;
+        self.fetch_icons(&self.pin_icons_job, new, App::pin_icon_arrived);
 
         // Take out and add single rows, so the others keep their place, their
         // keyboard focus and a slider being dragged.
@@ -1023,18 +1080,27 @@ impl App {
             windows.retain(|w| !self.pins.is_pinned(w.hwnd));
             windows.sort_by_key(|w| !w.process.eq_ignore_ascii_case(&saved.process_name));
         }
-        let icon_px = self.pixels(ICON_SIZE);
-        self.picker = windows
-            .into_iter()
-            .map(|w| {
-                let icon = window_icon(w.hwnd, icon_px);
-                (w, icon)
-            })
-            .collect();
+        self.picker = windows.into_iter().map(|w| (w, None)).collect();
+        self.fetch_picker_icons();
         ui.set_pick_filter("".into());
         self.filter_picker();
         ui.set_picker_open(true);
         ui.invoke_focus_search();
+    }
+
+    fn fetch_picker_icons(&mut self) {
+        self.picker_icons_job = Arc::default();
+        let windows = self.picker.iter().map(|(w, _)| w.hwnd).collect();
+        self.fetch_icons(&self.picker_icons_job, windows, App::picker_icon_arrived);
+    }
+
+    fn picker_icon_arrived(&mut self, hwnd: Hwnd, icon: Option<Image>) {
+        let Some(i) = self.picker.iter().position(|(w, _)| w.hwnd == hwnd) else { return };
+        self.picker[i].1 = icon;
+        // Only this row, so the list keeps its place and its selection.
+        if let Some(row) = self.picker_shown.iter().position(|&shown| shown == i) {
+            self.pick_model.set_row_data(row, self.pick_item(i));
+        }
     }
 
     fn filter_picker(&mut self) {
@@ -1047,26 +1113,24 @@ impl App {
                     || w.app.to_lowercase().contains(&filter)
             })
             .collect();
-        let items: Vec<PickItem> = self
-            .picker_shown
-            .iter()
-            .map(|&i| {
-                let (w, icon) = &self.picker[i];
-                let app = if w.app.is_empty() { &w.process } else { &w.app };
-                let (initial, tint) = initial_and_tint(app, &w.process);
-                PickItem {
-                    title: w.title.as_str().into(),
-                    app: app.as_str().into(),
-                    has_icon: icon.is_some(),
-                    icon: icon.clone().unwrap_or_default(),
-                    initial,
-                    tint,
-                    pinned: self.pins.is_pinned(w.hwnd),
-                }
-            })
-            .collect();
+        let items: Vec<PickItem> = self.picker_shown.iter().map(|&i| self.pick_item(i)).collect();
         self.pick_model.set_vec(items);
         ui.invoke_first_pick();
+    }
+
+    fn pick_item(&self, i: usize) -> PickItem {
+        let (w, icon) = &self.picker[i];
+        let app = if w.app.is_empty() { &w.process } else { &w.app };
+        let (initial, tint) = initial_and_tint(app, &w.process);
+        PickItem {
+            title: w.title.as_str().into(),
+            app: app.as_str().into(),
+            has_icon: icon.is_some(),
+            icon: icon.clone().unwrap_or_default(),
+            initial,
+            tint,
+            pinned: self.pins.is_pinned(w.hwnd),
+        }
     }
 
     fn pick(&mut self, i: usize) {
