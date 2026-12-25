@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PinIt vs PowerToys Always On Top: which one to use</title>
+<meta name="description" content="A comparison of PinIt, PowerToys Always On Top and DeskPins: restarts, fading, click-through and size, with sources.">
+<link rel="canonical" href="https://razee4315.github.io/Pin-It/pinit-vs-powertoys/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#FFFFFF"><meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article"><meta property="og:site_name" content="PinIt">
+<meta property="og:title" content="PinIt vs PowerToys Always On Top: which one to use"><meta property="og:description" content="A comparison of PinIt, PowerToys Always On Top and DeskPins: restarts, fading, click-through and size, with sources.">
+<meta property="og:url" content="https://razee4315.github.io/Pin-It/pinit-vs-powertoys/"><meta property="og:image" content="https://razee4315.github.io/Pin-It/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A video lesson pinned on top of a code window">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="64x64" href="../site/icon-64.png"><link rel="apple-touch-icon" href="../site/icon-180.png">
+<link rel="preload" href="../site/fonts/font.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../site/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"TechArticle","headline":"PinIt or PowerToys?","description":"A comparison of PinIt, PowerToys Always On Top and DeskPins: restarts, fading, click-through and size, with sources.","url":"https://razee4315.github.io/Pin-It/pinit-vs-powertoys/","image":"https://razee4315.github.io/Pin-It/assets/og-image.png","datePublished":"2026-12-25","dateModified":"2026-12-25","inLanguage":"en","author":{"@type":"Person","name":"Saqlain Abbas","url":"https://github.com/Razee4315"},"about":{"@type":"SoftwareApplication","name":"PinIt","@id":"https://razee4315.github.io/Pin-It/#app"}},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PinIt","item":"https://razee4315.github.io/Pin-It/"},{"@type":"ListItem","position":2,"name":"PinIt or PowerToys?","item":"https://razee4315.github.io/Pin-It/pinit-vs-powertoys/"}]}
+]}
+</script>
+<script>
+/* Light or dark: follows the system until the visitor chooses. */
+{const h=document.documentElement,m=matchMedia('(prefers-color-scheme: dark)');let own=null;try{own=localStorage.getItem('pinit-theme')}catch{}if(own!='dark'&&own!='light')own=null;
+const set=t=>{h.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t=='dark'?'#171615':'#FFFFFF';const b=document.getElementById('theme');if(b)b.setAttribute('aria-pressed',t=='dark');dispatchEvent(new Event('themechange'))};
+set(own||(m.matches?'dark':'light'));m.addEventListener('change',()=>{if(!own)set(m.matches?'dark':'light')});
+addEventListener('storage',e=>{if(e.key=='pinit-theme'&&/^(dark|light)$/.test(e.newValue))set(own=e.newValue)});
+document.addEventListener('DOMContentLoaded',()=>set(h.dataset.theme));
+document.addEventListener('click',e=>{if(e.target.closest('#theme')){own=h.dataset.theme=='dark'?'light':'dark';try{localStorage.setItem('pinit-theme',own)}catch{}set(own)}})}
+</script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav"><a class="mark" href="../"><img src="../site/icon-64.png" width="28" height="28" alt="">PinIt</a><nav aria-label="Main"><a href="https://github.com/Razee4315/Pin-It">GitHub</a><button type="button" id="theme" aria-label="Dark theme"><i></i></button></nav></header>
+<main id="main"><article>
+<h1>PinIt or PowerToys?</h1>
+<p class="lead">Both are free, and both keep a window on top with <kbd>Win</kbd> <kbd>Ctrl</kbd> <kbd>T</kbd>. Want many tools? Take PowerToys. Want just the pin, and want it to remember? Take PinIt.</p>
+<p>We make PinIt, so check us: the sources are listed below.</p>
+
+<div class="table"><table role="table">
+<thead role="rowgroup"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">PinIt 3.1</th><th role="columnheader" scope="col">PowerToys</th><th role="columnheader" scope="col">DeskPins 1.32</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th role="rowheader" scope="row">What you install</th><td role="cell">One small app</td><td role="cell">A suite of tools</td><td role="cell">One small app</td></tr>
+<tr role="row"><th role="rowheader" scope="row">Download size</th><td role="cell">6 MB</td><td role="cell">316 MB (0.103, x64)</td><td role="cell">0.1 MB</td></tr>
+<tr role="row"><th role="rowheader" scope="row">Pin with a shortcut</th><td role="cell">Yes</td><td role="cell">Yes</td><td role="cell">Yes</td></tr>
+<tr role="row"><th role="rowheader" scope="row">Pins come back after a restart</th><td role="cell">Yes, with their opacity, if PinIt starts with Windows and the window reopens with the same title</td><td role="cell" class="no">Not documented</td><td role="cell">Automatic pinning by rules you write</td></tr>
+<tr role="row"><th role="rowheader" scope="row">Fade the window itself</th><td role="cell">Keys or slider</td><td role="cell">Keys, since 0.98</td><td role="cell" class="no">Not documented</td></tr>
+<tr role="row"><th role="rowheader" scope="row">Let clicks go through</th><td role="cell">Yes</td><td role="cell" class="no">Not documented</td><td role="cell" class="no">Not documented</td></tr>
+<tr role="row"><th role="rowheader" scope="row">Border around pinned windows</th><td role="cell">Yes</td><td role="cell">Yes, with colour and thickness</td><td role="cell">A pin on the window</td></tr>
+<tr role="row"><th role="rowheader" scope="row">Leave chosen apps out</th><td role="cell" class="no">No</td><td role="cell">Yes</td><td role="cell" class="no">Not documented</td></tr>
+<tr role="row"><th role="rowheader" scope="row">Pin from the title bar menu</th><td role="cell" class="no">No</td><td role="cell">Yes, if you turn it on</td><td role="cell" class="no">Not documented</td></tr>
+<tr role="row"><th role="rowheader" scope="row">Latest version</th><td role="cell">2026</td><td role="cell">2026</td><td role="cell">2015</td></tr>
+</tbody></table></div>
+<p class="small">&ldquo;Not documented&rdquo; means the tool&rsquo;s own pages don&rsquo;t mention it. Checked on 25 December 2026. PinIt&rsquo;s installer isn&rsquo;t code-signed yet, so Windows may warn you.</p>
+
+<h2>Choose PowerToys if</h2>
+<p>you also want its other tools, you want to choose the border&rsquo;s colour or leave some apps out, or you prefer software from Microsoft.</p>
+
+<h2>Choose PinIt if</h2>
+<p>you only want pinning, you restart often and don&rsquo;t want to pin everything again, or you like to click straight through a faded window.</p>
+
+<h2>Can I run both?</h2>
+<p>Yes, but both start with <kbd>Win</kbd> <kbd>Ctrl</kbd> <kbd>T</kbd>. Give one of them different keys: in PinIt, click the shortcut and press new ones.</p>
+
+<h2>Sources</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/windows/powertoys/always-on-top">PowerToys: Always On Top</a></li>
+<li><a href="https://github.com/microsoft/PowerToys/releases/tag/v0.98.0">PowerToys 0.98 release notes</a></li>
+<li><a href="https://github.com/microsoft/PowerToys/releases/tag/v0.103.3551">PowerToys 0.103 release and download size</a></li>
+<li><a href="https://efotinis.neocities.org/deskpins/">DeskPins</a></li>
+<li><a href="https://github.com/Razee4315/Pin-It/blob/main/README.md">PinIt</a></li>
+</ul>
+<p><a class="btn" href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">Download for Windows</a><small>Free, 6 MB, for Windows 10 and 11</small></p>
+</article></main>
+<footer class="links"><a href="../">PinIt home</a><a href="../always-on-top-windows-11/">Five ways to pin a window</a><a href="https://github.com/Razee4315/Pin-It">Source code</a></footer>
+</body>
+</html>

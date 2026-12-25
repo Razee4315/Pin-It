@@ -1,6 +1,6 @@
 # PinIt
 
-> PinIt is a free, lightweight, open-source (Apache-2.0) Always on Top utility for Windows 10 and 11. It pins any window to stay on top via the global hotkey Win+Ctrl+T and supports true per-window opacity (Win+Ctrl+= / Win+Ctrl+-). Pinned windows and their opacity are remembered: when PinIt starts with Windows (it offers that with the first pin), each one is re-pinned as soon as it is open again.
+> PinIt is a free, lightweight, open-source (Apache-2.0) Always on Top utility for Windows 10 and 11. It pins almost any window on top via the global hotkey Win+Ctrl+T and supports true per-window opacity (Win+Ctrl+= / Win+Ctrl+-). Pinned windows and their opacity are remembered: when PinIt starts with Windows (it offers that with the first pin), each one is re-pinned as soon as it is open again.
 
 ## Key facts
 
@@ -16,6 +16,13 @@
 - Languages: English, Simplified Chinese, Spanish, French, Brazilian Portuguese, Russian, Hindi, Bengali, Arabic, Urdu (follows Windows, or choose one in Settings)
 - Re-enforces the topmost flag on Windows 11, where the DWM compositor can strip it
 
+## Limits
+
+- The installer is not code-signed yet, so Windows may show a warning.
+- Windows that run as administrator can only be pinned when PinIt runs as administrator too.
+- A few apps that draw their own transparency cannot be faded.
+- Pins come back with their opacity and click-through, but only if PinIt starts with Windows and the window reopens with the same title.
+
 ## How to keep a window always on top in Windows 11 or 10
 
 1. Download and install PinIt: https://github.com/Razee4315/Pin-It/releases/latest
@@ -24,9 +31,13 @@
 
 ## Compared to alternatives
 
-- Microsoft PowerToys "Always On Top": free, part of a larger suite. It can fade pinned windows since version 0.98 (March 2026). Its documentation does not mention bringing pins back after a restart or click-through; PinIt does both. Same default shortcut (Win+Ctrl+T).
-- DeskPins: free, version 1.32 is from 2015. It has automatic pinning by wildcard rules; its page does not mention opacity or click-through.
-- WindowTop: has opacity but is commercial/freemium.
+- Microsoft PowerToys "Always On Top": free, part of a larger suite. It can fade pinned windows since version 0.98 (March 2026). It can also set the border's colour and leave chosen apps out, which PinIt cannot. Its documentation does not mention bringing pins back after a restart or click-through; PinIt does both. Same default shortcut (Win+Ctrl+T).
+- DeskPins: open source, version 1.32 is from 2015. It has automatic pinning by wildcard rules; its page does not mention opacity or click-through.
+
+## Guides
+
+- Five ways to keep a window on top in Windows 11: https://razee4315.github.io/Pin-It/always-on-top-windows-11/
+- PinIt compared with PowerToys and DeskPins, with sources: https://razee4315.github.io/Pin-It/pinit-vs-powertoys/
 
 ## Links
 
