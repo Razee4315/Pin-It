@@ -6,6 +6,7 @@
 
 use std::path::PathBuf;
 
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -215,13 +216,22 @@ mod pin_map {
     }
 
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<SavedPin>, D::Error> {
-        let map = Map::<String, Value>::deserialize(d)?;
+        // An unreadable pin is an error, so that `parse` hears of it.
+        in_order(Map::deserialize(d)?, serde_json::from_value).map_err(serde::de::Error::custom)
+    }
+
+    /// The pins in `map`, each made by `read`. Without an app a pin can't be
+    /// matched to any window.
+    pub fn in_order<E>(
+        map: Map<String, Value>,
+        read: impl Fn(Value) -> Result<SavedPin, E>,
+    ) -> Result<Vec<SavedPin>, E> {
         let index = |key: &str| key.rsplit(':').next().and_then(|n| n.parse().ok()).unwrap_or(u64::MAX);
-        let mut entries: Vec<(u64, SavedPin)> = map
-            .into_iter()
-            .filter_map(|(k, v)| Some((index(&k), serde_json::from_value::<SavedPin>(v).ok()?)))
-            .filter(|(_, pin)| !pin.process_name.is_empty())
-            .collect();
+        let mut entries = Vec::new();
+        for (key, value) in map {
+            entries.push((index(&key), read(value)?));
+        }
+        entries.retain(|(_, pin)| !pin.process_name.is_empty());
         entries.sort_by_key(|(k, _)| *k);
         Ok(entries.into_iter().map(|(_, p)| p).collect())
     }
@@ -273,7 +283,7 @@ pub fn load() -> State {
 }
 
 /// Read as much of the file as makes sense, and say what was wrong with the
-/// rest: one bad setting must not cost the user their pins, or the reverse.
+/// rest: one bad value must not cost the user their pins or settings.
 fn parse(bytes: &[u8]) -> (State, Option<String>) {
     // Editors such as older Notepads save UTF-8 with a byte order mark.
     let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
@@ -283,24 +293,30 @@ fn parse(bytes: &[u8]) -> (State, Option<String>) {
     };
     let mut state = State::default();
     if let Ok(Value::Object(mut map)) = serde_json::from_slice(bytes) {
-        if let Some(pins) = map.remove("pins") {
-            state.pins = pin_map::deserialize(pins).unwrap_or_default();
+        if let Some(Value::Object(pins)) = map.remove("pins") {
+            state.pins = pin_map::in_order(pins, what_fits).unwrap_or_default();
         }
-        if let Some(Value::Object(settings)) = map.remove("settings") {
-            // Add the settings one at a time, leaving out those that don't fit.
-            let mut good = Map::new();
-            for (key, value) in settings {
-                let mut attempt = good.clone();
-                attempt.insert(key, value);
-                if serde_json::from_value::<Settings>(Value::Object(attempt.clone())).is_ok() {
-                    good = attempt;
-                }
-            }
-            state.settings = serde_json::from_value(Value::Object(good)).unwrap_or_default();
+        if let Some(settings) = map.remove("settings") {
+            state.settings = what_fits(settings).unwrap_or_default();
         }
         state.extra = map;
     }
     (state, Some(error))
+}
+
+/// A `T` made of the values in a JSON object, leaving out those that don't fit.
+fn what_fits<T: DeserializeOwned>(object: Value) -> serde_json::Result<T> {
+    let mut good = Map::new();
+    if let Value::Object(map) = object {
+        for (key, value) in map {
+            let mut attempt = good.clone();
+            attempt.insert(key, value);
+            if serde_json::from_value::<T>(Value::Object(attempt.clone())).is_ok() {
+                good = attempt;
+            }
+        }
+    }
+    serde_json::from_value(Value::Object(good))
 }
 
 /// Write via a temporary file and rename, so a crash or power cut mid-write
@@ -419,5 +435,19 @@ mod tests {
         assert!(damaged.is_some() && state.pins.is_empty());
         let (_, damaged) = parse(b"\xef\xbb\xbf{}");
         assert!(damaged.is_none());
+    }
+
+    #[test]
+    fn a_bad_pin_is_repaired_and_reported() {
+        let json = r#"{"pins": {
+            "a.exe:0": {"process_name": "a.exe", "title": "A", "opacity": "half", "click_through": true},
+            "b.exe:1": 5,
+            "c.exe:2": {"process_name": "c.exe", "title": "C"}}}"#;
+        let (state, damaged) = parse(json.as_bytes());
+        assert!(damaged.is_some(), "otherwise there is no copy of the file");
+        let titles: Vec<&str> = state.pins.iter().map(|p| p.title.as_str()).collect();
+        assert_eq!(titles, ["A", "C"]);
+        assert!(state.pins[0].click_through);
+        assert_eq!(state.pins[0].opacity, 255, "the unreadable value falls back to its default");
     }
 }

@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- One unreadable value in a saved pin deleted that pin without a word. Now only
+  that value falls back to its default, and the original file is kept as
+  `pinned.json.corrupt`.
+
 ## [3.1.0]
 
 ### Upgrade notes
