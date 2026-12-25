@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   its tray icon, but kept running. It now closes and keeps the pins for next time.
 - At logoff or shutdown, a pinned app that Windows closed before PinIt lost its
   pin. PinIt now asks Windows to be closed first.
+- **Quit** in the tray menu didn't say that it also forgets the waiting pins.
 
 ## [3.1.0]
 

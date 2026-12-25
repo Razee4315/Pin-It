@@ -334,7 +334,7 @@ fn tray_menu(app: &Shared, x: i32, y: i32) {
     // Build the menu, then let go of the app: the menu runs a modal loop.
     let (items, pinned, rtl): (Vec<host::MenuItem>, Vec<Hwnd>, bool) = {
         let Ok(a) = app.try_borrow() else { return };
-        let count = a.pins.pinned().len() as i32;
+        let count = a.pins.count() as i32;
         let [show, pick, unpin_all, quit] = a
             .tr(|t| [t.invoke_tray_show(), t.invoke_tray_pick(), t.invoke_tray_unpin_all(), t.invoke_tray_quit(count)])
             .map(String::from);
@@ -376,7 +376,8 @@ fn tray_menu(app: &Shared, x: i32, y: i32) {
         }
         MENU_UNPIN_ALL => a.unpin_all(),
         MENU_QUIT => {
-            logfile::info!("Restored and cleared {} pinned window(s) on manual quit", a.pins.pinned().len());
+            let (live, waiting) = (a.pins.pinned().len(), a.pins.pending().len());
+            logfile::info!("Manual quit: restored {live} window(s), forgot {} pin(s)", live + waiting);
             a.remember_placement();
             a.shut_down();
             let _ = slint::quit_event_loop();

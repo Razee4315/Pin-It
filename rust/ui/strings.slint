@@ -35,7 +35,7 @@ export global Tr {
     public pure function tray-show() -> string { @tr("Show PinIt") }
     public pure function tray-pick() -> string { @tr("Pin a window…") }
     public pure function tray-unpin-all() -> string { @tr("Unpin all") }
-    // Quitting lets go of every pin, so it says so.
+    // Quitting lets go of every pin, the waiting ones too, so it says so.
     public pure function tray-quit(count: int) -> string {
         count == 0 ? @tr("Quit PinIt") : @tr("Quit and unpin {n} window" | "Quit and unpin {n} windows" % count)
     }
