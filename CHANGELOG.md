@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   with the pins and settings in it.
 - When an installer asked PinIt to close, it let go of every pinned window and lost
   its tray icon, but kept running. It now closes and keeps the pins for next time.
+- At logoff or shutdown, a pinned app that Windows closed before PinIt lost its
+  pin. PinIt now asks Windows to be closed first.
 
 ## [3.1.0]
 
