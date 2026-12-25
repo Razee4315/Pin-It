@@ -26,7 +26,7 @@ msgstr "等待窗口：{}"
 
 #: ui/app.slint:132
 msgid "Opacity of {}"
-msgstr "窗口透明度：{}"
+msgstr "窗口不透明度：{}"
 
 #: ui/app.slint:167
 msgid "Clicks go through this window. Click here to turn that off."
@@ -354,7 +354,7 @@ msgstr "无法置顶 {}。它可能正以管理员身份运行。"
 
 #: ui/strings.slint:68
 msgid "Pin this window first to change its opacity."
-msgstr "请先置顶此窗口，再调整透明度。"
+msgstr "请先置顶此窗口，再调整不透明度。"
 
 #: ui/strings.slint:70
 msgid "{} isn't responding. Try again in a moment."
