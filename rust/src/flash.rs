@@ -16,7 +16,7 @@ use windows::Win32::Graphics::Gdi::{
     CreateCompatibleDC, CreateDIBSection, CreateFontW, DeleteDC, DeleteObject, DrawTextW, GdiFlush, GetDC, ReleaseDC,
     SelectObject, SetBkMode, SetTextColor, AC_SRC_ALPHA, AC_SRC_OVER, ANTIALIASED_QUALITY, BITMAPINFO,
     BITMAPINFOHEADER, BI_RGB, BLENDFUNCTION, CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DIB_RGB_COLORS, DT_CALCRECT,
-    DT_NOPREFIX, DT_SINGLELINE, FW_SEMIBOLD, HBITMAP, HDC, OUT_DEFAULT_PRECIS, TRANSPARENT,
+    DT_NOPREFIX, DT_SINGLELINE, FW_SEMIBOLD, HDC, OUT_DEFAULT_PRECIS, TRANSPARENT,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
@@ -43,11 +43,6 @@ const FADE: Duration = Duration::from_millis(250);
 
 struct Overlay {
     hwnd: HWND,
-    dc: HDC,
-    bitmap: HBITMAP,
-    old: windows::Win32::Graphics::Gdi::HGDIOBJ,
-    pos: POINT,
-    size: SIZE,
     started: Instant,
     /// None: stays until `hide()`.
     hold: Option<Duration>,
@@ -57,9 +52,6 @@ impl Drop for Overlay {
     fn drop(&mut self) {
         unsafe {
             let _ = DestroyWindow(self.hwnd);
-            SelectObject(self.dc, self.old);
-            let _ = DeleteObject(self.bitmap.into());
-            let _ = DeleteDC(self.dc);
         }
     }
 }
@@ -308,17 +300,22 @@ impl Overlay {
             let old = SelectObject(dc, bitmap.into());
             paint(dc, std::slice::from_raw_parts_mut(bits as *mut u8, (w * h * 4) as usize));
 
-            let overlay = Overlay {
+            let overlay = Overlay { hwnd, started: Instant::now(), hold };
+            let _ = UpdateLayeredWindow(
                 hwnd,
-                dc,
-                bitmap,
-                old,
-                pos: POINT { x, y },
-                size: SIZE { cx: w, cy: h },
-                started: Instant::now(),
-                hold,
-            };
-            overlay.update(255);
+                None,
+                Some(&POINT { x, y }),
+                Some(&SIZE { cx: w, cy: h }),
+                Some(dc),
+                Some(&POINT { x: 0, y: 0 }),
+                COLORREF(0),
+                Some(&blend(255)),
+                ULW_ALPHA,
+            );
+            // Windows keeps its own copy of the picture.
+            SelectObject(dc, old);
+            let _ = DeleteObject(bitmap.into());
+            let _ = DeleteDC(dc);
             let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
             Some(overlay)
         }
@@ -339,31 +336,37 @@ impl Overlay {
             return true;
         }
         let eased = 1.0 - (1.0 - f) * (1.0 - f);
-        self.update(((1.0 - eased) * 255.0) as u8);
+        self.set_alpha(((1.0 - eased) * 255.0) as u8);
         false
     }
 
-    fn update(&self, alpha: u8) {
-        let blend = BLENDFUNCTION {
-            BlendOp: AC_SRC_OVER as u8,
-            BlendFlags: 0,
-            SourceConstantAlpha: alpha,
-            AlphaFormat: AC_SRC_ALPHA as u8,
-        };
-        let src = POINT { x: 0, y: 0 };
+    /// Change only how strongly the picture shows. Handing it over again on
+    /// every step would copy the whole window's worth of pixels.
+    fn set_alpha(&self, alpha: u8) {
         unsafe {
+            // Microsoft's page asks for no flags without a source, but then the
+            // call reports success and the alpha stays as it was.
             let _ = UpdateLayeredWindow(
                 self.hwnd,
                 None,
-                Some(&self.pos),
-                Some(&self.size),
-                Some(self.dc),
-                Some(&src),
+                None,
+                None,
+                None,
+                None,
                 COLORREF(0),
-                Some(&blend),
+                Some(&blend(alpha)),
                 ULW_ALPHA,
             );
         }
+    }
+}
+
+fn blend(alpha: u8) -> BLENDFUNCTION {
+    BLENDFUNCTION {
+        BlendOp: AC_SRC_OVER as u8,
+        BlendFlags: 0,
+        SourceConstantAlpha: alpha,
+        AlphaFormat: AC_SRC_ALPHA as u8,
     }
 }
 
