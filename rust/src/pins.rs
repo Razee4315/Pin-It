@@ -439,7 +439,7 @@ impl Pins {
     /// At startup: re-pin saved windows that are open; the rest wait for
     /// their window (PinIt usually starts before the apps after a reboot).
     pub fn restore(&mut self, saved: Vec<SavedPin>) {
-        self.pending = saved;
+        self.pending.extend(saved);
         if !self.pending.is_empty() {
             self.pin_waiting(&win::titled_windows());
         }

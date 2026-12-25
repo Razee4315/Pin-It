@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - One unreadable value in a saved pin deleted that pin without a word. Now only
   that value falls back to its default, and the original file is kept as
   `pinned.json.corrupt`.
+- If another program kept `pinned.json` open for more than a second while PinIt
+  started, all pins and settings were replaced with an empty list and the
+  defaults. PinIt now saves nothing until it can read the file, and then goes on
+  with the pins and settings in it.
 
 ## [3.1.0]
 
