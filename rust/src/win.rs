@@ -16,6 +16,7 @@ use windows::Win32::Graphics::Gdi::{
     MONITOR_DEFAULTTONULL,
 };
 use windows::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
+use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
 use windows::Win32::System::Threading::{
     GetCurrentProcessId, GetProcessTimes, OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
     PROCESS_QUERY_LIMITED_INFORMATION,
@@ -458,8 +459,21 @@ pub fn is_in_front(ours: Hwnd) -> bool {
         == Some(&ours)
 }
 
+/// Run `work` with COM set up on this thread. The shell needs it to look up an
+/// exe's icon.
+pub fn with_com(work: impl FnOnce()) {
+    unsafe {
+        let ready = CoInitializeEx(None, COINIT_APARTMENTTHREADED).is_ok();
+        work();
+        if ready {
+            CoUninitialize();
+        }
+    }
+}
+
 /// The icon a window shows in its title bar / the taskbar, as premultiplied
-/// RGBA pixels, `size` x `size`. None if the window has no icon.
+/// RGBA pixels, `size` x `size`. None if the window has no icon. Not for the
+/// UI thread: a busy app takes a while to answer, and so can the shell.
 pub fn window_icon_rgba(hwnd: Hwnd, size: u32) -> Option<Vec<u8>> {
     const TIMEOUT_MS: u32 = 100;
     unsafe {
@@ -507,6 +521,9 @@ fn file_icon_rgba(path: &str, size: u32) -> Option<Vec<u8>> {
     if path.is_empty() {
         return None;
     }
+    // The shell finds no icon at times when two threads ask at once.
+    static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
     let mut info = SHFILEINFOW::default();
     unsafe {
         let found = SHGetFileInfoW(

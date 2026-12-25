@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - At logoff or shutdown, a pinned app that Windows closed before PinIt lost its
   pin. PinIt now asks Windows to be closed first.
 - **Quit** in the tray menu didn't say that it also forgets the waiting pins.
+- PinIt started slowly with many pins, and the window picker opened slowly with
+  many windows, most of all while an app was busy. Both now show at once, and the
+  app icons follow.
 
 ## [3.1.0]
 
