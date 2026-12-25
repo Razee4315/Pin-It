@@ -107,7 +107,7 @@ const TEXT={
   lost:['And the lesson is gone.','Press','to pin it. Here, '+(touch?'tap the keys.':'T is enough.')],
   type:['Now it stays.',touch?'Keep tapping your code. Watch the button.':'Press any keys to copy the lesson. Watch the button.',''],
   end:['Keep it where you can see it.','Press','and any window stays on top.']};
-let step,n=0,chars=0,guess=0,pinned=false,front='video',run=0,idle,playing=true,t0=.3,grace=0;
+let step,n=0,chars=0,guess=0,pinned=false,front='video',run=0,idle,playing=true,grace=0;
 
 const roll=()=>{if(!still&&title.textContent!=TEXT[step][0])title.animate([{transform:'translateY(.45em)',opacity:0,clipPath:'inset(0 0 100% 0)'},{transform:'none',opacity:1,clipPath:'inset(-10% -5% -20% -5%)'}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'})};
 const go=s=>{step=hero.dataset.step=s;roll();[title.textContent,before.textContent,after.textContent]=TEXT[s];again.hidden=s!='end'};
@@ -115,13 +115,12 @@ const say=t=>{clearTimeout(badge.t);badge.textContent=t;badge.classList.toggle('
 const stack=()=>{code.style.zIndex=front=='code'?2:1;video.style.zIndex=pinned?3:front=='code'?1:2;video.inert=!pinned&&front=='code'};
 const pin=v=>{pinned=v;keys.setAttribute('aria-pressed',v);video.classList.toggle('pinned',v);stack();say(v?'Pinned':'Unpinned')};
 const seek=()=>{const x=.3+n*.16;bar.getAnimations().forEach(a=>a.cancel());bar.style.transform=`scaleX(${x})`;if(!still){const a=bar.animate([{transform:`scaleX(${x})`},{transform:`scaleX(${x+.14})`}],{duration:60000,fill:'forwards'});if(!playing)a.pause()}};
-const draw=()=>{const out=['.download {','  border: 1px solid;'];for(let i=0;i<LESSON.length;i++){if(i<n)out.push('  '+LESSON[i].code);else if(i==n&&step!='end')out.push(guess?'  '+GUESS.slice(0,guess):'  '+LESSON[i].code.slice(0,chars))}out.push('}');
+const draw=()=>{const out=['.download {','  border: 1px solid;'];for(let i=0;i<LESSON.length;i++){if(i<n)out.push('  '+LESSON[i].code);else if(i==n)out.push(guess?'  '+GUESS.slice(0,guess):'  '+LESSON[i].code.slice(0,chars))}out.push('}');
   lines.replaceChildren(...out.map((t,i)=>{const li=document.createElement('li');if(i==n+2&&n<LESSON.length){if(step!='start')li.className='now';if(guess){li.classList.add('guess');const s=document.createElement('span');s.textContent=t.trim();li.append('  ',s);return li}}li.textContent=t;return li}));
   for(let i=0;i<LESSON.length;i++)get.classList.toggle('s'+(i+1),i<n)};
 const bounce=()=>{if(!still)get.animate([{scale:1},{scale:1.09,offset:.35},{scale:.98,offset:.7},{scale:1}],{duration:480,easing:'ease-out'})};
 const teach=()=>{const l=LESSON[n];shown.textContent=l?l.show:LESSON[2].show;shown.style.whiteSpace='pre-line';said.textContent=l?l.say:'\u201cAnd that\u2019s a button.\u201d';seek()};
 const reset=()=>{n=chars=guess=0;pinned=false;front='video';keys.setAttribute('aria-pressed',false);video.classList.remove('pinned');video.style.translate='';pos=[0,0];go('start');stack();draw();teach()};
-/* Types k letters of the current line. */
 const type=k=>{if(step!='type')return;chars+=k;if(chars>=LESSON[n].code.length){n++;chars=0;bounce();if(n==LESSON.length)go('end');teach()}draw()};
 const bury=()=>{front='code';stack();if(step=='start'){go(pinned?'type':'lost');draw()}};
 const keep=()=>{pin(true);if(step=='lost'){guess=chars=0;go('type');draw()}};
@@ -131,7 +130,7 @@ const dip=async()=>{keys.classList.add('down');await wait(170);keys.classList.re
 const mine=()=>{run++;clearTimeout(idle);cur.style.opacity=0;line.setAttribute('aria-live','polite')};
 code.addEventListener('blur',()=>code.classList.remove('clicked'));
 hero.addEventListener('focusin',mine,{once:true});
-code.addEventListener('click',()=>{const was=step;mine();code.classList.add('clicked');if(step=='start'||(!pinned&&front=='video'))bury();else if(step=='lost'&&was=='lost'){if(touch&&guess>=GUESS.length){dip();keep();return}guess=Math.min(GUESS.length,guess+4);draw()}else if(step=='type')finish()});
+code.addEventListener('click',()=>{mine();code.classList.add('clicked');if(step=='start'||(!pinned&&front=='video'))bury();else if(step=='lost'){if(touch&&guess>=GUESS.length){dip();keep();return}guess=Math.min(GUESS.length,guess+4);draw()}else if(step=='type')finish()});
 /* One tap types the rest of the line. */
 const finish=async()=>{const me=run;const at=n;while(run==me&&step=='type'&&n==at){type(2);await wait(still?0:28)}};
 /* T, or the real Win + Ctrl + T if the browser passes it on. */

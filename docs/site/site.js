@@ -8,7 +8,6 @@ async function press(k){k.classList.add('down');await wait(170);k.classList.remo
 /* The big keys pin and unpin the window next to them. */
 {const k=$('#bigkeys'),w=$('#target'),b=$('.badge',w);k.onclick=()=>{const on=k.getAttribute('aria-pressed')!='true';press(k);k.setAttribute('aria-pressed',on);w.classList.toggle('pinned',on);w.classList.remove('under');if(b)badge(b,on?'Pinned':'Unpinned');clearTimeout(k.t);if(!on)k.t=setTimeout(()=>w.classList.add('under'),700)}}
 
-/* The warning link opens its answer. */
 $('#why').onclick=()=>$('#warning').open=true;
 {const f=()=>{if(location.hash=='#warning')$('#warning').open=true};f();addEventListener('hashchange',f)}
 
@@ -49,7 +48,6 @@ once(t,async()=>{await wait(700);for(const x of [...L.slice(1),L[0]]){const a=t.
 /* Two downloads. One is already done. */
 {const r=$('.race'),b=$('[data-to]',r);b.textContent='0 MB';r.classList.add('drift');once(r,()=>{r.parentNode.classList.add('in');r.classList.add('in');const t0=performance.now();requestAnimationFrame(function f(t){const k=Math.max(0,Math.min(1,(t-t0-200)/2600)),e=k<.5?2*k*k:1-(2-2*k)**2/2;b.textContent=Math.round(316*e)+' MB';if(k<1)requestAnimationFrame(f)})},'-20% 0px')}
 
-/* Smooth scrolling, for a mouse wheel only. */
 if(matchMedia('(pointer:fine)').matches){const s=document.createElement('script');s.src='site/vendor/lenis.min.js';s.onload=()=>{window.lenis=new Lenis({lerp:.11,anchors:true,autoRaf:true})};document.head.append(s)}
 
 /* The pinned window stays on top of the page itself: it leaves one scene, rides along the edge and lands in the next. */
@@ -75,7 +73,7 @@ const ask=()=>{if(!want){want=true;requestAnimationFrame(frame)}};addEventListen
 const TITLES=['Inbox (214)','Untitled','Chat','Another tab','Budget_final_v7','New folder','Music','Updates','Downloads','Calendar','Meeting notes','Settings','Copy of copy','Are you sure?','Untitled 2'];
 const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
 /* Draws one window centred on 0,0. k: what is inside. */
-const paint=(c,w,h,k,C,title,bar=1)=>{const x=-w/2,y=-h/2,u=Math.min(w,h*1.5)/200;rr(c,x,y,w,h,8);c.fillStyle=C.bg;c.fill();c.lineWidth=1;c.strokeStyle=C.line;c.stroke();const t=bar?26:0;
+const paint=(c,w,h,k,C,title,bar=1)=>{const x=-w/2,y=-h/2;rr(c,x,y,w,h,8);c.fillStyle=C.bg;c.fill();c.lineWidth=1;c.strokeStyle=C.line;c.stroke();const t=bar?26:0;
 if(bar){c.strokeStyle=c.fillStyle=C.dim;c.font='500 11px F,"Segoe UI",sans-serif';c.textBaseline='middle';c.fillText(title,x+12,y+14,w-44);c.beginPath();c.moveTo(x+w-20,y+10);c.lineTo(x+w-12,y+18);c.moveTo(x+w-12,y+10);c.lineTo(x+w-20,y+18);c.stroke()}
 const l=x+14,T=y+t+12,W=w-28,H=h-t-26;if(H<24)return;c.save();rr(c,x,y,w,h,8);c.clip();c.fillStyle=C.dim;c.strokeStyle=C.dim;c.lineWidth=1.5;const box=(a,b,d,e,r=2)=>{rr(c,a,b,Math.max(1,d),Math.max(1,e),r);c.fill()};
 if(k==0)for(let i=0;i*13<H-4;i++)box(l,T+i*13,W*[1,.86,.94,.5,.9,.7,.8][i%7],4);
@@ -93,14 +91,14 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 /* Slow machines get a coarser picture, not a slower one. */
 let fine=1;const pace=()=>{let a=0,n=0,slow=0;return(t,refit)=>{const d=t-a;a=t;if(d>400||d<=0)return;n++;slow=slow*.8+d*.2;if(n>4&&slow>26&&fine>.45){fine*=.7;n=0;slow=16;refit()}return slow}};
 const fit=(cv,w,h,q=1)=>{const d=Math.min(devicePixelRatio||1,1.5)*q;cv.width=w*d;cv.height=h*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return c};
-const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),out=t=>1-(1-t)**3,inn=t=>t*t*t,back=t=>1+2.7*(t-1)**3+1.7*(t-1)**2;
+const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),out=t=>1-(1-t)**3,back=t=>1+2.7*(t-1)**3+1.7*(t-1)**2;
 const rnd=s=>{let a=s;return()=>{a=a*16807%2147483647;return(a-1)/2147483646}};
 
 /* ---------- The opening ---------- */
 {const root=document.documentElement;if(root.classList.contains('intro')){
 const cv=document.createElement('canvas');cv.id='opening';cv.ariaHidden='true';document.body.append(cv);let W=innerWidth,H=innerHeight,c=fit(cv,W,H);const R=rnd(41),N=W<700?44:112,big=Math.min(1,W/1100+.25);
 const wins=[...Array(N)].map((_,i)=>{const a=R()*6.283,d=Math.sqrt(R())*.62;return{t:.62+1.2*(i/N)**.62,x:Math.cos(a)*d*W*1.02,y:Math.sin(a)*d*H*1.1,w:(200+R()*210)*big,h:(130+R()*145)*big,r:(R()-.5)*.24,k:i%7,tone:i%6==0?2:i%2,s:.8+R()*.5,sp:(R()-.5)*3}});
-wins.slice(-10).forEach((q,i)=>{q.x=(R()-.5)*W*.22;q.y=(R()-.5)*H*.2});
+wins.slice(-10).forEach(q=>{q.x=(R()-.5)*W*.22;q.y=(R()-.5)*H*.2});
 const CW=Math.min(420,W*.78),CH=CW*.6;let t0,stop=false,done=false,baked=0,g2;const bk=document.createElement('canvas');const KEYS=['Win','Ctrl','T'];
 const end=()=>{if(done)return;done=true;for(const e of EV)removeEventListener(e,skip,true);cv.remove();root.classList.remove('intro','landed');dispatchEvent(new Event('introdone'))};
 const skip=()=>{if(!stop&&now()<2.75){t0-=(2.75-now())*1000;stop=true}};const EV=['pointerdown','wheel','keydown','touchstart'];for(const e of EV)addEventListener(e,skip,{capture:true,passive:true});
@@ -136,7 +134,7 @@ const L=[...Array(N)].map((_,i)=>{const a=i*2.399+R()*.5,d=.34+R()*.62;return{a:
 const size=()=>{W=T.clientWidth;H=cv.parentNode.clientHeight;c=fit(cv,W,H,fine);ask()};
 const tick=pace(),draw=()=>{c.fillStyle='#0F0E0D';c.fillRect(0,0,W,H);const trip=(p<.8?p:.8+(p-.8)*.5)*26,gone=clamp((p-.8)/.16);
 c.strokeStyle='#ffffff14';c.lineWidth=1;for(let i=0;i<9;i++){const z=((i-trip)%9+9)%9+.12,s=1/z;c.globalAlpha=clamp(1.2-z/8)*(1-gone);c.strokeRect(W/2-W*.62*s,H/2-H*.62*s,W*1.24*s,H*1.24*s)}
-const V=L.map(o=>({o,z:((o.z-trip*(1+gone*0))%D+D)%D+.16})).sort((a,b)=>b.z-a.z);
+const V=L.map(o=>({o,z:((o.z-trip)%D+D)%D+.16})).sort((a,b)=>b.z-a.z);
 for(const {o,z} of V){const s=1/z,f=clamp(1.25-z/D)*clamp((z-.16)*7)*(1-gone);if(f<=.01)continue;const X=o.a*W*.62*s,Y=o.b*H*.72*s;if(Math.abs(X)>W*1.1||Math.abs(Y)>H*1.2)continue;c.save();c.translate(W/2+X*(1+gone*1.5),H/2+Y*(1+gone*1.5));c.rotate(o.r+o.sp*(1-z/D));c.scale(s*.92,s*.92);c.globalAlpha=f;stamp(c,o.w,o.h,o.k,o.t);c.restore()}c.globalAlpha=1;
 num.textContent=(7+Math.round(p<.8?p/.8*207:207))+' windows open';const n=p<.26?0:p<.52?1:p<.8?2:3;if(n!=cur){const first=cur<0;cur=n;say.textContent=LINES[n];if(!first){say.animate([{transform:'translateY(60%)',opacity:0},{transform:'none',opacity:1}],{duration:340,easing:ease});core.animate([{scale:1},{scale:n==3?1.12:1.04,offset:.4},{scale:1}],{duration:n==3?620:300,easing:ease})}}};
 const step=()=>{const r=T.getBoundingClientRect();q=clamp(-r.top/(r.height-innerHeight));p+=(q-p)*.16;tick(performance.now(),()=>{c=fit(cv,W,H,fine)});draw();if(on&&Math.abs(q-p)>.0004)requestAnimationFrame(step);else run=false},ask=()=>{if(on&&!run){run=true;requestAnimationFrame(step)}};
