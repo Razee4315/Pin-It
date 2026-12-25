@@ -6,7 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Upgrade notes
+- Setup now offers to close a running PinIt, and your pins are kept. Closing 3.0.0
+  or 3.1.0 takes half a minute. Don't use **Quit** in the tray menu for it: that
+  forgets the pins, as before.
+
 ### Fixed
+- Upgrading while PinIt was running cost you your pins: Setup asked you to close
+  PinIt, and the only way to do that, **Quit** in the tray menu, forgets them.
 - One unreadable value in a saved pin deleted that pin without a word. Now only
   that value falls back to its default, and the original file is kept as
   `pinned.json.corrupt`.

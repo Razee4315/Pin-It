@@ -134,7 +134,7 @@ fn class_name() -> HSTRING {
 pub fn hand_off_to_running_instance() -> bool {
     let name = HSTRING::from(format!("PinIt_SingleInstance_v2{}", crate::instance_suffix()));
     unsafe {
-        // Kept for the life of the process; the installer uses it as AppMutex.
+        // Kept for the life of the process; the uninstaller looks for it too.
         let mutex: windows::core::Result<HANDLE> = CreateMutexW(None, false, &name);
         if mutex.is_ok() && GetLastError() != ERROR_ALREADY_EXISTS {
             std::mem::forget(mutex);
