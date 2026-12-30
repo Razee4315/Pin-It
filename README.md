@@ -1,9 +1,9 @@
 <p align="center">
   <a href="https://razee4315.github.io/Pin-It/"><strong>Live website</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">Windows installer</a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-portable-x64.zip">Portable ZIP</a>
+  ·
+  <a href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">Installer</a>
+  ·
+  <a href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-portable-x64.zip">Portable&nbsp;ZIP</a>
 </p>
 
 <p align="center">
