@@ -1,75 +1,209 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to keep a window always on top in Windows 11 and 10</title>
 <meta name="description" content="Most windows have no button for staying on top. Five ways to do it, from built-in options to one shortcut.">
 <link rel="canonical" href="https://razee4315.github.io/Pin-It/always-on-top-windows-11/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#FFFFFF"><meta name="color-scheme" content="light dark">
-<meta property="og:type" content="article"><meta property="og:site_name" content="PinIt">
-<meta property="og:title" content="How to keep a window always on top in Windows 11 and 10"><meta property="og:description" content="Most windows have no button for staying on top. Five ways to do it, from built-in options to one shortcut.">
-<meta property="og:url" content="https://razee4315.github.io/Pin-It/always-on-top-windows-11/"><meta property="og:image" content="https://razee4315.github.io/Pin-It/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A video lesson pinned on top of a code window">
+<meta name="theme-color" content="#b9e3ff">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="PinIt">
+<meta property="og:title" content="How to keep a window always on top in Windows 11 and 10">
+<meta property="og:description" content="Most windows have no button for staying on top. Five ways to do it, from built-in options to one shortcut.">
+<meta property="og:url" content="https://razee4315.github.io/Pin-It/always-on-top-windows-11/">
+<meta property="og:image" content="https://razee4315.github.io/Pin-It/assets/og-desktop.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PinIt keeps a camper van photo above a road trip checklist">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" sizes="64x64" href="../site/icon-64.png"><link rel="apple-touch-icon" href="../site/icon-180.png">
-<link rel="preload" href="../site/fonts/font.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../site/site.css">
+<link rel="icon" type="image/png" sizes="64x64" href="../site/icon-64.png">
+<link rel="apple-touch-icon" href="../site/icon-180.png">
+<link rel="preload" href="../site/fonts/schibsted-740.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../site/fonts/schibsted-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../site/fonts/schibsted-600.woff2" as="font" type="font/woff2" crossorigin>
+<script src="../site/theme.js"></script>
+<link rel="stylesheet" href="../site/site.css">
+<link rel="stylesheet" href="../site/motion.css">
+<script src="../site/motion.js" defer></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[
-{"@type":"TechArticle","headline":"Keep a window always on top in Windows 11","description":"Most windows have no button for staying on top. Five ways to do it, from built-in options to one shortcut.","url":"https://razee4315.github.io/Pin-It/always-on-top-windows-11/","image":"https://razee4315.github.io/Pin-It/assets/og-image.png","datePublished":"2026-12-25","dateModified":"2026-12-25","inLanguage":"en","author":{"@type":"Person","name":"Saqlain Abbas","url":"https://github.com/Razee4315"},"about":{"@type":"SoftwareApplication","name":"PinIt","@id":"https://razee4315.github.io/Pin-It/#app"}},
-{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PinIt","item":"https://razee4315.github.io/Pin-It/"},{"@type":"ListItem","position":2,"name":"Keep a window always on top in Windows 11","item":"https://razee4315.github.io/Pin-It/always-on-top-windows-11/"}]}
-]}
-</script>
-<script>
-/* Light or dark: follows the system until the visitor chooses. */
-{const h=document.documentElement,m=matchMedia('(prefers-color-scheme: dark)');let own=null;try{own=localStorage.getItem('pinit-theme')}catch{}if(own!='dark'&&own!='light')own=null;
-const set=t=>{h.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t=='dark'?'#171615':'#FFFFFF';const b=document.getElementById('theme');if(b)b.setAttribute('aria-pressed',t=='dark');dispatchEvent(new Event('themechange'))};
-set(own||(m.matches?'dark':'light'));m.addEventListener('change',()=>{if(!own)set(m.matches?'dark':'light')});
-addEventListener('storage',e=>{if(e.key=='pinit-theme'&&/^(dark|light)$/.test(e.newValue))set(own=e.newValue)});
-document.addEventListener('DOMContentLoaded',()=>set(h.dataset.theme));
-document.addEventListener('click',e=>{if(e.target.closest('#theme')){own=h.dataset.theme=='dark'?'light':'dark';try{localStorage.setItem('pinit-theme',own)}catch{}set(own)}})}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How to keep a window always on top in Windows 11 and 10",
+      "description": "Most windows have no button for staying on top. Five ways to do it, from built-in options to one shortcut.",
+      "url": "https://razee4315.github.io/Pin-It/always-on-top-windows-11/",
+      "image": "https://razee4315.github.io/Pin-It/assets/og-desktop.jpg",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-29",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Saqlain Abbas",
+        "url": "https://github.com/Razee4315"
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "name": "PinIt",
+        "@id": "https://razee4315.github.io/Pin-It/#app"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "PinIt",
+          "item": "https://razee4315.github.io/Pin-It/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "How to keep a window always on top in Windows 11 and 10",
+          "item": "https://razee4315.github.io/Pin-It/always-on-top-windows-11/"
+        }
+      ]
+    }
+  ]
+}
 </script>
 </head>
-<body class="guide">
+<body id="top" class="guide">
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav"><a class="mark" href="../"><img src="../site/icon-64.png" width="28" height="28" alt="">PinIt</a><nav aria-label="Main"><a href="https://github.com/Razee4315/Pin-It">GitHub</a><button type="button" id="theme" aria-label="Dark theme"><i></i></button></nav></header>
-<main id="main"><article>
-<h1>Keep a window always on top in Windows 11</h1>
-<p class="lead">Most windows have no button for this. A few apps have their own switch, and small tools cover the rest. Here are five ways, simplest first.</p>
+<div class="page">
+<header class="site-header">
+    <div class="wrap nav">
+        <a class="mark" href="../" aria-label="PinIt home"><img src="../site/icon-180.png" width="42" height="42" alt="">PinIt</a>
+        <nav class="sections" id="sections" aria-label="Main">
+            <a href="../#features">Features</a>
+            <a href="../#shortcuts">Shortcuts</a>
+            <a href="../#questions">FAQ</a>
+        </nav>
+        <div class="utilities">
+            <a class="github" href="https://github.com/Razee4315/Pin-It" aria-label="GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.8-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.2-3.1 0 0 1-.4 3.2 1.2a11.4 11.4 0 0 1 5.9 0c2.2-1.6 3.2-1.2 3.2-1.2.7 1.6.3 2.8.1 3.1.8.9 1.3 1.9 1.3 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg>
+                <span>GitHub</span>
+            </a>
+            <button class="icon-button" id="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+                <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35a9 9 0 1 1-10.25-10.2 7.3 7.3 0 0 0 10.25 10.2Z"/></svg>
+                <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.75 1.75m11.3 11.3 1.75 1.75m0-14.8-1.75 1.75m-11.3 11.3L4.6 19.4"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<main id="main">
+    <article>
+        <div class="article-cover">
+            <h1 class="wrap">How to keep a window always on top in Windows 11 and 10</h1>
+        </div>
+        <div class="reading">
+            <p class="lead">Some apps already have a pin button. If yours doesn’t, try one of the tools or shortcuts below.</p>
 
-<h2>1. Look for the app&rsquo;s own switch</h2>
-<p>Some apps can already do it:</p>
-<ul>
-<li><b>Task Manager:</b> Settings, then Always on top. On Windows 10 it is in the Options menu.</li>
-<li><b>Calculator:</b> in Standard mode, the &ldquo;Keep on top&rdquo; button near the word Standard.</li>
-<li><b>Videos in Chrome, Edge and Firefox:</b> picture-in-picture puts the video in its own window on top.</li>
-</ul>
+            <h2>1. Check the app’s own controls</h2>
+            <ul>
+                <li>In <strong>Task Manager</strong>, look for <strong>Always on top</strong> in Settings. On Windows 10, look in the Options menu.</li>
+                <li>In <strong>Calculator</strong>, switch to Standard mode and select the <strong>Keep on top</strong> button beside the mode name.</li>
+                <li>For a video in <strong>Chrome, Edge or Firefox</strong>, use picture-in-picture to put the video in a separate floating window.</li>
+            </ul>
 
-<h2>2. PinIt: one shortcut for any window</h2>
-<ol>
-<li><a href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">Download PinIt</a> and install it. It is free and about 6&nbsp;MB.</li>
-<li>Click the window you want to keep in view.</li>
-<li>Press <kbd>Win</kbd> <kbd>Ctrl</kbd> <kbd>T</kbd>. Press it again to let go.</li>
-</ol>
-<p><kbd>Win</kbd> <kbd>Ctrl</kbd> <kbd>-</kbd> fades the window so you can see behind it. With &ldquo;Start PinIt with Windows&rdquo; on, PinIt pins your windows again after a restart, once you reopen them with the same title.</p>
+            <h2>2. Pin a window with PinIt</h2>
+            <ol>
+                <li><a href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">Download PinIt</a> and install it, or unzip the <a href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-portable-x64.zip">portable version</a>.</li>
+                <li>Open PinIt, then select the window you want to keep in view.</li>
+                <li>Press <span class="keys"><kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>T</kbd></span>. A copper border marks the pinned window. Press the same keys again to unpin it.</li>
+            </ol>
+            <p>To see what’s behind a pinned window, press <span class="keys"><kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>-</kbd></span> to lower its opacity. Open PinIt to turn on click-through, or <a href="../#shortcuts">see all the shortcuts</a>.</p>
+            <p>Turn on <strong>Start PinIt with Windows</strong> to restore pins after a restart. Reopen the same app with the same window title and PinIt will apply your saved settings.</p>
 
-<h2>3. PowerToys</h2>
-<p>Microsoft&rsquo;s free set of tools includes <a href="https://learn.microsoft.com/en-us/windows/powertoys/always-on-top">Always On Top</a>. It uses the same shortcut, and it can fade windows too. A good choice if you want its other tools as well. <a href="../pinit-vs-powertoys/">How the two compare</a></p>
+            <h2>3. Use PowerToys</h2>
+            <p>Microsoft’s free set of utilities includes <a href="https://learn.microsoft.com/en-us/windows/powertoys/always-on-top">Always On Top</a>. It uses the same shortcut as PinIt and <a href="https://github.com/microsoft/PowerToys/releases/tag/v0.98.0">can adjust opacity</a> too. If you already use PowerToys, try its built-in tool first.</p>
+            <p><a href="../pinit-vs-powertoys/">Compare PinIt, PowerToys and DeskPins</a></p>
 
-<h2>4. DeskPins</h2>
-<p><a href="https://efotinis.neocities.org/deskpins/">DeskPins</a> is a small classic: you click a pin onto a window. Its latest version is from 2015, and its page lists Windows 10 and older, not Windows 11.</p>
+            <h2>4. Put a pin on a window with DeskPins</h2>
+            <p>Pick up a pin from the <a href="https://efotinis.neocities.org/deskpins/">DeskPins</a> tray icon, then click the window. The developer lists Windows 10 and earlier releases. Windows 11 compatibility is unconfirmed.</p>
 
-<h2>5. A one-line script</h2>
-<p>If you already use AutoHotkey 2, this makes <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Space</kbd> switch it on and off for the current window:</p>
-<p><code>^!Space::WinSetAlwaysOnTop -1, "A"</code></p>
+            <h2>5. Add an AutoHotkey shortcut</h2>
+            <p>If you use AutoHotkey v2, add this line to your script. It makes <span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd></span> toggle the active window’s always-on-top setting.</p>
+            <p><code>^!Space::WinSetAlwaysOnTop -1, "A"</code></p>
 
-<h2>When it doesn&rsquo;t work</h2>
-<ul>
-<li><b>The window runs as administrator.</b> Windows protects it. The tool must run as administrator too.</li>
-<li><b>The shortcut does nothing.</b> Another app may already use it. Pick other keys in PinIt: click the shortcut and press them.</li>
-<li><b>A full-screen game covers it.</b> Try the game&rsquo;s borderless window mode.</li>
-</ul>
-<p><a class="btn" href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">Download for Windows</a><small>Free, 6 MB, for Windows 10 and 11</small></p>
-</article></main>
-<footer class="links"><a href="../">PinIt home</a><a href="../pinit-vs-powertoys/">PinIt or PowerToys?</a><a href="https://github.com/Razee4315/Pin-It">Source code</a></footer>
+            <h2>If your window won’t stay on top</h2>
+            <ul>
+                <li><strong>The app runs as administrator.</strong> PinIt needs the same privileges to pin that window.</li>
+                <li><strong>The shortcut does nothing.</strong> Another app may use those keys. Click the shortcut in PinIt and press a different combination.</li>
+                <li><strong>A full-screen game covers the window.</strong> Try the game’s borderless window mode.</li>
+            </ul>
+        </div>
+    </article>
+</main>
+</div>
+<footer class="site-footer">
+    <section class="download" id="download" aria-labelledby="download-title">
+        <div class="wrap download-panel">
+            <div>
+                <h2 id="download-title">Get PinIt for Windows</h2>
+                <p>Use the 6 MB installer for Windows 10 or 11 (x64), or unzip the portable version and run PinIt.exe.</p>
+                <p class="small"><a href="../#warning">About the Windows warning</a></p>
+            </div>
+            <div class="actions">
+                <a class="btn primary" href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M0 0h9.2v9.2H0zm10.8 0H20v9.2h-9.2zM0 10.8h9.2V20H0zm10.8 0H20V20h-9.2z"/></svg>
+                    Download for Windows
+                </a>
+                <a class="btn secondary" href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-portable-x64.zip">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+                    Portable ZIP
+                </a>
+            </div>
+        </div>
+    </section>
+    <div class="wrap footer-grid" id="campsite">
+        <div class="signature">
+            <a class="mark" href="../" aria-label="PinIt home"><img src="../site/icon-180.png" width="42" height="42" alt="">PinIt</a>
+            <button class="camp-theme" type="button" hidden>
+                <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35a9 9 0 1 1-10.25-10.2 7.3 7.3 0 0 0 10.25 10.2Z"/></svg>
+                <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.75 1.75m11.3 11.3 1.75 1.75m0-14.8-1.75 1.75m-11.3 11.3L4.6 19.4"/></svg>
+                <span class="moon">Switch to night</span><span class="sun">Switch to day</span>
+            </button>
+        </div>
+        <nav aria-label="Product">
+            <h2>Product</h2>
+            <a href="../#features">Features</a>
+            <a href="../#shortcuts">Shortcuts</a>
+            <a href="#download">Download</a>
+        </nav>
+        <nav aria-label="Resources">
+            <h2>Resources</h2>
+            <a href="../always-on-top-windows-11/" aria-current="page">Windows guide</a>
+            <a href="../pinit-vs-powertoys/">PinIt vs PowerToys</a>
+            <a href="../#questions">FAQ</a>
+        </nav>
+        <nav aria-label="Project">
+            <h2>Project</h2>
+            <a href="https://github.com/Razee4315/Pin-It">Source code</a>
+            <a href="https://github.com/Razee4315/Pin-It/blob/main/CHANGELOG.md">Release notes</a>
+            <a href="https://github.com/Razee4315/Pin-It/issues">Report an issue</a>
+        </nav>
+    </div>
+    <div class="camp" aria-hidden="true">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../site/camp-night.webp">
+            <img src="../site/camp.webp" width="1860" height="846" loading="lazy" decoding="async" alt="">
+        </picture>
+    </div>
+    <div class="wrap colophon">
+        <div>
+            <span>© 2026 Saqlain Abbas</span>
+            <a href="https://github.com/Razee4315/Pin-It/blob/main/LICENSE">Apache 2.0 license</a>
+        </div>
+        <a href="#top" class="back-top">Back to top
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+        </a>
+    </div>
+</footer>
 </body>
 </html>
