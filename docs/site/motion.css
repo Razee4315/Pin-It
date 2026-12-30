@@ -6,7 +6,7 @@
 .has-dock { scroll-padding-top: calc(var(--header) + 10px); }
 .has-dock .site-header {
     position: sticky;
-    top: min(0px, 42px - var(--header) / 2);
+    top: min(0px, 37px - var(--header) / 2);
     pointer-events: none;
 }
 .nav { position: relative; }
@@ -15,7 +15,7 @@
     content: "";
     position: absolute;
     z-index: -1;
-    inset: max(5px, var(--header) / 2 - 35px) -21px;
+    inset: max(5px, var(--header) / 2 - 30px) -18px;
     border-radius: 18px;
     background: var(--page);
     border: 1px solid var(--line);
