@@ -1,152 +1,139 @@
 <p align="center">
+  <a href="https://razee4315.github.io/Pin-It/"><strong>Live website</strong></a>
+  ·
+  <a href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">Installer</a>
+  ·
+  <a href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-portable-x64.zip">Portable&nbsp;ZIP</a>
+</p>
+
+<p align="center">
+  <a href="https://razee4315.github.io/Pin-It/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/meadow-dark.webp">
+      <img src=".github/readme/meadow-light.webp" width="100%" alt="PinIt — Keep any window always on top with Win + Ctrl + T on Windows 10 and 11.">
+    </picture>
+  </a>
+</p>
+
+**PinIt** keeps any window on top while you work in another app. Watch a tutorial above your editor, or pin a reference photo over your canvas, fade it, and draw right through it.
+
+[Try the interactive demo](https://razee4315.github.io/Pin-It/#demo) in your browser. Turn on **Click through** and check off an item behind the camper photo.
+
+## Pin your first window
+
+1. [Install PinIt](https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe) on Windows 10 or 11 (x64), or unzip the [portable version](https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-portable-x64.zip) and run `PinIt.exe`.
+2. Open PinIt and select the window you want to keep visible.
+3. Press <kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>T</kbd>. A thin border marks the pinned window. Press the same keys to unpin it.
+
+Prefer a mouse? Choose **Pin a window…** from the tray menu and search by title. If you unpin the wrong window, select **Undo**.
+
+## Keyboard shortcuts
+
+| Action | Default shortcut |
+| --- | --- |
+| Pin or unpin the active window | <kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>T</kbd> |
+| Decrease opacity | <kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>-</kbd> |
+| Increase opacity | <kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>=</kbd> |
+| Show or hide PinIt | <kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>P</kbd> |
+
+To change a shortcut, click it in PinIt and press the new keys. PinIt tells you if another app already uses them.
+
+## Working with pinned windows
+
+- **Adjust opacity.** Each window has its own slider, from 20% to 100%. Keep a call fully visible while you fade your notes.
+- **Click through a window.** Use the pointer button beside a slider to send clicks to the app underneath. Toggle it again to interact with the pinned window.
+- **Restore pins on restart.** Turn on **Start PinIt with Windows**. When you reopen a matching window, PinIt restores its pin, opacity and click-through setting.
+
+<details>
+<summary>See the PinIt controls</summary>
+
+<p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark-dark.png">
-    <img src="docs/assets/wordmark-light.png" width="360" alt="PinIt — pin any window always on top">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/site/app-dark.webp">
+    <img src="docs/site/app.webp" width="420" alt="PinIt showing a video at 50% opacity and Notes at 100%, with a separate click-through button for each.">
   </picture>
 </p>
 
-<p align="center">
-  <b>Keep any window always on top on Windows 11 & 10 — instantly, with a global hotkey.</b>
-</p>
+You can turn off the border in **Settings**. Closing the panel leaves PinIt running in the system tray. Choosing **Quit** from the tray clears both active and waiting pins.
 
-<p align="center">
-  <a href="https://github.com/Razee4315/Pin-It/releases/latest"><img src="https://img.shields.io/github/v/release/Razee4315/Pin-It?style=flat-square" alt="Latest release"></a>
-  <a href="https://github.com/Razee4315/Pin-It/releases"><img src="https://img.shields.io/github/downloads/Razee4315/Pin-It/total?style=flat-square" alt="Downloads"></a>
-  <a href="https://github.com/Razee4315/Pin-It/releases/latest"><img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?style=flat-square" alt="Platform"></a>
-  <a href="https://slint.dev"><img src="https://img.shields.io/badge/built%20with-Rust%20%26%20Slint-DEA584?style=flat-square" alt="Built with Rust and Slint"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green?style=flat-square" alt="License: Apache 2.0"></a>
-</p>
+</details>
 
-Press `Win+Ctrl+T` and the focused window stays on top of everything else. Slide its opacity down to see through it. Let PinIt start with Windows and your pins come back after a restart. A single-purpose alternative to installing a whole utility suite, written in Rust with a [Slint](https://slint.dev) interface and talking directly to the Windows API.
+## Common questions
 
-<p align="center">
-  <img src="docs/assets/pin-it-demo.gif" width="720" alt="PinIt in action: pinning a Notepad window always on top with Win+Ctrl+T, then fading its opacity to see through it">
-  <br>
-  <em>Pin a window, fade it, and keep working — all from one hotkey</em>
-</p>
+<details>
+<summary>Why does Windows show a warning?</summary>
 
-## Download
+The installer is not yet code-signed, so Windows SmartScreen may show “Windows protected your PC.” The [latest release](https://github.com/Razee4315/Pin-It/releases/latest) includes [SHA-256 checksums](https://github.com/Razee4315/Pin-It/releases/latest/download/SHA256SUMS.txt) for checking your download.
 
-**[⬇ Download the latest release](https://github.com/Razee4315/Pin-It/releases/latest)** — Windows 10 & 11, free.
+</details>
 
-| File | What it is |
-|------|------------|
-| `PinIt_x.y.z_x64-setup.exe` | Installer (recommended) — Start Menu shortcut + uninstaller |
-| `PinIt-portable-x64.zip` | Portable — unzip and run, no installation |
+<details>
+<summary>Why is a pin listed as waiting?</summary>
 
-> **Note:** The installers are not yet code-signed, so Windows SmartScreen may show "Windows protected your PC". Click **More info → Run anyway**. PinIt is fully open source (Apache 2.0) — audit the code or build it yourself from this repository.
+PinIt matches the app and window title. If the title changed or several windows match, use the magnifying glass beside the waiting pin to choose the right one. PinIt stores your settings and pins in `%LOCALAPPDATA%\PinIt\pinned.json`.
 
-## Features
+</details>
 
-- **Global hotkey pinning** — `Win+Ctrl+T` pins/unpins the focused window and says so right on it. No clicking through menus.
-- **See what's pinned** — a thin border marks every pinned window for as long as it is pinned. Prefer without? Switch it off in Settings.
-- **Per-window transparency** — make any pinned window see-through with `Win+Ctrl+=` / `Win+Ctrl+-` or a slider. Great for reference docs, video calls, or notes over your work.
-- **Pins survive restarts** — PinIt remembers what you pinned (and its opacity). Let it start with Windows (it asks with your first pin) and it pins each window again as soon as that window is open.
-- **Windows 11 topmost re-enforcement** — Win11's compositor sometimes strips the always-on-top flag; PinIt re-applies it automatically.
-- **Your keys** — click a shortcut and press the keys you want. PinIt tells you when another app already has them.
-- **Undo** — unpinned the wrong window, or all of them? One click brings them back as they were.
-- **Click-through** — let mouse clicks pass through a faded window to whatever is behind it.
-- **System tray app** — closes to the tray and stays out of your way; the tray menu lists your pinned windows. Optional start-with-Windows.
-- **Light and dark** — follows your Windows colour mode.
-- **Speaks your language**: English, 简体中文, Español, Français, Português (Brasil), Русский, हिन्दी, বাংলা, العربية and اردو, picked from your Windows display language. Arabic and Urdu are laid out right to left.
-- **Tiny and fast** — a single 9.5 MB exe in Rust, talking directly to the Windows API. About 6 MB of private memory, instant response.
+<details>
+<summary>Can I pin a window running as administrator?</summary>
 
-## Keyboard Shortcuts
+PinIt needs the same privileges as the window you want to pin. Some apps also manage their own transparency.
 
-| Action | Default shortcut |
-|--------|------------------|
-| Pin / unpin focused window | `Win` + `Ctrl` + `T` |
-| Increase opacity | `Win` + `Ctrl` + `=` |
-| Decrease opacity | `Win` + `Ctrl` + `-` |
-| Show / hide PinIt | `Win` + `Ctrl` + `P` |
+</details>
 
-## How PinIt compares
+<details>
+<summary>How does PinIt work alongside PowerToys?</summary>
 
-All three are free and pin a window with a shortcut. This is where they differ:
+Both use <kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>T</kbd> by default. If you run both, change the shortcut in one of them.
 
-| Feature | **PinIt** | PowerToys <sub>Always On Top module</sub> | DeskPins <sub>classic freeware</sub> |
-|---|:---:|:---:|:---:|
-| What you install | One small app that only pins | A suite of many utilities | One small app that only pins |
-| Brings your pinned windows back after a restart | ✅ **Yes, with their opacity** ¹ | Not documented | Automatic pinning by wildcard rules you write |
-| Fade a pinned window | ✅ 20 to 100%, keys or slider | ✅ Keys, since 0.98 ² | Not documented |
-| Let clicks go through a pinned window | ✅ **Yes** | Not documented | Not documented |
-| Latest version | Actively maintained | Actively maintained | 1.32, from 2015 |
+[Compare PinIt, PowerToys and DeskPins](https://razee4315.github.io/Pin-It/pinit-vs-powertoys/) or [explore five ways to keep a window on top](https://razee4315.github.io/Pin-It/always-on-top-windows-11/).
 
-> **The short version:** PowerToys is great when you want its other utilities too. PinIt is for when you only want pinning, and want your windows, their opacity and click-through to come back after a restart.
+</details>
 
-¹ With "Start PinIt with Windows" on, which PinIt offers with your first pin.<br>
-² [PowerToys 0.98 release notes](https://github.com/microsoft/PowerToys/releases/tag/v0.98.0). "Not documented" means the tool's own pages don't mention it ([PowerToys](https://learn.microsoft.com/en-us/windows/powertoys/always-on-top), [DeskPins](https://efotinis.neocities.org/deskpins/)), checked in December 2026. PowerToys uses `Win+Ctrl+T` for pinning too; if both run, PinIt tells you and lets you pick other keys.
+<details>
+<summary>Which languages and themes are available?</summary>
 
-## FAQ
+PinIt follows your Windows light or dark theme and display language. You can also choose a language in **Settings**.
 
-### How do I keep a window always on top in Windows 11?
+English · 简体中文 · Español · Français · Português (Brasil) · Русский · हिन्दी · বাংলা · العربية · اردو
 
-Windows has no built-in always-on-top button. Install PinIt, click the window you want to keep visible, and press `Win+Ctrl+T` — it stays on top of every other window until you unpin it.
+Arabic and Urdu use a right-to-left layout.
 
-### What is the keyboard shortcut to pin a window on top?
+</details>
 
-PinIt's default is `Win+Ctrl+T` to toggle pinning.
+## Build from source
 
-### Can I make a window transparent / see-through on Windows?
+PinIt uses Rust, [Slint](https://slint.dev/) and the Windows API. On Windows, install [Rust](https://rustup.rs/) 1.88 or newer with the MSVC toolchain, then run these commands.
 
-Yes — pin a window with PinIt, then press `Win+Ctrl+-` to fade it (down to 20% opacity) or `Win+Ctrl+=` to make it solid again. Each pinned window keeps its own opacity level.
-
-### Do my pinned windows stay on top after I restart?
-
-Yes, if PinIt starts with Windows: it offers that with your first pin, and the switch is in Settings. PinIt saves your pins (app, window title and opacity) to `%LOCALAPPDATA%\PinIt`. After a restart, each saved window is pinned again as soon as it is open with the same title (marks like the `*` for unsaved changes don't matter). Windows that aren't open yet are listed as "Waiting" in PinIt. If a title has changed, or several windows have the same one, PinIt doesn't guess: use the magnifier on that row to choose the window yourself. Quitting PinIt yourself (tray → Quit) unpins everything and clears the list.
-
-### Does it work with apps running as administrator?
-
-Windows security (UIPI) prevents normal apps from modifying elevated windows. To pin a window that's running as administrator, run PinIt as administrator too.
-
-### Is PinIt free and open source?
-
-Yes — PinIt is completely free and open source under the [Apache 2.0 license](LICENSE). Use it, modify it, and redistribute it, including commercially.
-
-## Building from source
-
-### Prerequisites
-
-- [Rust](https://rustup.rs/) 1.88 or newer with the MSVC toolchain (the default on Windows)
-
-### Build
-
-```bash
-# Clone the repository
+```powershell
 git clone https://github.com/Razee4315/Pin-It.git
-cd Pin-It
-
-# Test and build
-cd rust
-cargo test
-cargo build --release
+Set-Location Pin-It/rust
+cargo test --locked
+cargo build --release --locked
 ```
 
-The executable is `rust/target/release/pinit.exe`; it needs no other files. To produce the installer, copy it to `dist/PinIt/PinIt.exe` and run the [Inno Setup](https://jrsoftware.org/isinfo.php) script at `installer/PinIt.iss` (the exact steps are in `.github/workflows/build.yml`). More detail is in [`rust/README.md`](rust/README.md).
+The standalone executable is `rust/target/release/pinit.exe`. See the [Rust project guide](rust/README.md) for the code layout and the [build workflow](.github/workflows/build.yml) for packaging with [Inno Setup](installer/PinIt.iss).
 
-> Every push is built automatically by GitHub Actions (`.github/workflows/build.yml`), which produces the installer and a portable ZIP. Pushing a `v*` tag publishes them to a GitHub Release.
+<details>
+<summary>Why I built PinIt</summary>
 
-## Why PinIt?
+When I moved between Linux and Windows, I missed being able to keep a window above the others. I wanted a small Windows app that let me do that with one shortcut.
 
-As a developer moving between Linux and Windows, I always missed the native ability to keep any window on top. While Linux desktop environments often have this built-in, Windows options were limited.
+The first version used [Rust and Tauri](https://github.com/Razee4315/Pin-It/tree/legacy-tauri). The 2.x C++ and Qt sources remain in [src](src/) and [tests](tests/) for reference. Current development happens in [rust](rust/).
 
-The most common solution, Microsoft PowerToys, comes bundled with dozens of other utilities I didn't need. I wanted a lightweight, singular-purpose tool that does one thing and does it well — without the bloat. PinIt was born from the desire for a clean, simple, and resource-efficient alternative that feels like a native part of the system.
+</details>
 
-## Tech Stack
+[Contribute](CONTRIBUTING.md) · [Report an issue](https://github.com/Razee4315/Pin-It/issues) · [Release notes](CHANGELOG.md) · [Contact](mailto:saqlainrazee@gmail.com)
 
-- **Language**: Rust
-- **UI**: [Slint](https://slint.dev) (software renderer), direct Windows API through the `windows` crate
-- **Build**: Cargo + Inno Setup
+<p align="center">
+  <a href="https://razee4315.github.io/Pin-It/#campsite">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/campsite-dark.webp">
+      <img src=".github/readme/campsite-light.webp" width="100%" alt="The orange camper parked by the lake. Visit the PinIt campsite.">
+    </picture>
+  </a>
+</p>
 
-> Versions 2.x were C++ with Qt 6; those sources stay in `src/` and `tests/` for reference. The first version (1.x) was Rust + Tauri and is preserved on the [`legacy-tauri`](https://github.com/Razee4315/Pin-It/tree/legacy-tauri) branch.
-
-## License
-
-PinIt is open source under the **[Apache License 2.0](LICENSE)** — free to use, modify, and redistribute, including for commercial purposes.
-
-## Author
-
-**Saqlain Abbas**
-Email: saqlainrazee@gmail.com
-
-GitHub: [@Razee4315](https://github.com/Razee4315)
+<p align="center">
+  Free and open source under the <a href="LICENSE">Apache 2.0 license</a> · Made by <a href="https://github.com/Razee4315">Saqlain Abbas</a>
+</p>
