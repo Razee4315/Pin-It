@@ -1,26 +1,34 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PinIt: keep any window always on top in Windows 11 and 10</title>
-<meta name="description" content="Free, tiny app that keeps any window always on top in Windows 11 and 10. Press Win+Ctrl+T to pin, fade it to see behind, and get your pins back after a restart.">
+<meta name="description" content="Keep a window always on top with Win+Ctrl+T. Adjust opacity, click through pinned windows and restore pins at startup. Free and open source for Windows 10 and 11.">
 <link rel="canonical" href="https://razee4315.github.io/Pin-It/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#FFFFFF"><meta name="color-scheme" content="light dark">
-<meta property="og:type" content="website"><meta property="og:site_name" content="PinIt">
-<meta property="og:title" content="PinIt: keep any window on top"><meta property="og:description" content="One shortcut and your window stays on top. Free, 6 MB, for Windows 11 and 10.">
-<meta property="og:url" content="https://razee4315.github.io/Pin-It/"><meta property="og:image" content="https://razee4315.github.io/Pin-It/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A video lesson pinned on top of a code window">
+<meta name="theme-color" content="#b9e3ff">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PinIt">
+<meta property="og:title" content="PinIt: keep any window on top">
+<meta property="og:description" content="Pin notes, videos and more with one shortcut. Free and open source for Windows 10 and 11.">
+<meta property="og:url" content="https://razee4315.github.io/Pin-It/">
+<meta property="og:image" content="https://razee4315.github.io/Pin-It/assets/og-desktop.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PinIt keeps a camper van photo above a road trip checklist">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" sizes="64x64" href="site/icon-64.png"><link rel="apple-touch-icon" href="site/icon-180.png">
-<link rel="preload" href="site/fonts/font.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site/site.css">
-<script>
-/* Without scripts, or with reduced motion, the page is complete and still. */
-{const h=document.documentElement;h.classList.add('js');if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&!location.search.includes('still'))h.classList.add('play');}
-/* The opening plays on a fresh visit or a reload, not when coming back from a guide. */
-{const h=document.documentElement;let old=0;try{old=sessionStorage.getItem('pinit-seen');sessionStorage.setItem('pinit-seen',1)}catch{}const k=performance.getEntriesByType('navigation')[0];if(h.classList.contains('play')&&!location.hash&&(!old||k&&k.type=='reload'))h.classList.add('intro')}
-function calm(){document.documentElement.classList.remove('js','play','intro')}
-</script>
-<script src="site/site.js" defer onerror="calm()"></script>
+<link rel="icon" type="image/png" sizes="64x64" href="site/icon-64.png">
+<link rel="apple-touch-icon" href="site/icon-180.png">
+<link rel="preload" href="site/fonts/schibsted-740.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/fonts/schibsted-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/fonts/schibsted-600.woff2" as="font" type="font/woff2" crossorigin>
+<script src="site/theme.js"></script>
+<link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/motion.css">
+<script src="site/motion.js" defer></script>
+<script src="site/site.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -35,16 +43,35 @@ function calm(){document.documentElement.classList.remove('js','play','intro')}
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 11, Windows 10",
       "softwareVersion": "3.1.0",
-      "fileSize": "6 MB",
-      "downloadUrl": "https://github.com/Razee4315/Pin-It/releases/latest",
+      "fileSize": "6.4 MB",
+      "downloadUrl": "https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe",
       "releaseNotes": "https://github.com/Razee4315/Pin-It/releases/tag/v3.1.0",
       "screenshot": "https://razee4315.github.io/Pin-It/assets/screenshot.png",
-      "image": "https://razee4315.github.io/Pin-It/assets/og-image.png",
+      "image": "https://razee4315.github.io/Pin-It/assets/og-desktop.jpg",
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "isAccessibleForFree": true,
-      "inLanguage": ["en", "zh-Hans", "es", "fr", "pt-BR", "ru", "hi", "bn", "ar", "ur"],
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "author": { "@type": "Person", "name": "Saqlain Abbas", "url": "https://github.com/Razee4315" }
+      "inLanguage": [
+        "en",
+        "zh-Hans",
+        "es",
+        "fr",
+        "pt-BR",
+        "ru",
+        "hi",
+        "bn",
+        "ar",
+        "ur"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Saqlain Abbas",
+        "url": "https://github.com/Razee4315"
+      }
     },
     {
       "@type": "WebSite",
@@ -54,170 +81,271 @@ function calm(){document.documentElement.classList.remove('js','play','intro')}
   ]
 }
 </script>
-<script>
-/* Light or dark: follows the system until the visitor chooses. */
-{const h=document.documentElement,m=matchMedia('(prefers-color-scheme: dark)');let own=null;try{own=localStorage.getItem('pinit-theme')}catch{}if(own!='dark'&&own!='light')own=null;
-const set=t=>{h.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t=='dark'?'#171615':'#FFFFFF';const b=document.getElementById('theme');if(b)b.setAttribute('aria-pressed',t=='dark');dispatchEvent(new Event('themechange'))};
-set(own||(m.matches?'dark':'light'));m.addEventListener('change',()=>{if(!own)set(m.matches?'dark':'light')});
-addEventListener('storage',e=>{if(e.key=='pinit-theme'&&/^(dark|light)$/.test(e.newValue))set(own=e.newValue)});
-document.addEventListener('DOMContentLoaded',()=>set(h.dataset.theme));
-document.addEventListener('click',e=>{if(e.target.closest('#theme')){own=h.dataset.theme=='dark'?'light':'dark';try{localStorage.setItem('pinit-theme',own)}catch{}set(own)}})}
-</script>
 </head>
-<body>
+<body id="top" class="home">
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav"><a class="mark" href="./"><img src="site/icon-64.png" width="28" height="28" alt="">PinIt</a><nav aria-label="Main"><a href="https://github.com/Razee4315/Pin-It">GitHub</a><button type="button" id="theme" aria-label="Dark theme"><i></i></button></nav></header>
+<div class="page">
+<header class="site-header">
+    <div class="wrap nav">
+        <a class="mark" href="./" aria-label="PinIt home"><img src="site/icon-180.png" width="42" height="42" alt="">PinIt</a>
+        <nav class="sections" id="sections" aria-label="Main">
+            <a href="#features">Features</a>
+            <a href="#shortcuts">Shortcuts</a>
+            <a href="#questions">FAQ</a>
+        </nav>
+        <div class="utilities">
+            <a class="github" href="https://github.com/Razee4315/Pin-It" aria-label="GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.8-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.2-3.1 0 0 1-.4 3.2 1.2a11.4 11.4 0 0 1 5.9 0c2.2-1.6 3.2-1.2 3.2-1.2.7 1.6.3 2.8.1 3.1.8.9 1.3 1.9 1.3 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg>
+                <span>GitHub</span>
+            </a>
+            <button class="icon-button" id="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+                <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35a9 9 0 1 1-10.25-10.2 7.3 7.3 0 0 0 10.25 10.2Z"/></svg>
+                <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.75 1.75m11.3 11.3 1.75 1.75m0-14.8-1.75 1.75m-11.3 11.3L4.6 19.4"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
 <main id="main">
-<div class="hero" id="hero" data-step="end">
-<div class="say">
-<h1 id="title">Keep it where you can see it.</h1>
-<p class="press" id="line"><span id="before">Press</span><button type="button" class="keys" id="keys" aria-label="Pin the lesson: Win, Ctrl and T" aria-pressed="true"><kbd>Win</kbd><kbd>Ctrl</kbd><kbd>T</kbd></button><span id="after">and any window stays on top.</span></p>
-<div class="made"><a class="btn s1 s2 s3" id="get" href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">Download for Windows</a></div>
-<small>Keeps any window on top. Free, 6 MB, for Windows 10 and 11</small>
-</div>
-<div class="stage" id="stage">
-<div class="win" id="code" tabindex="0" role="group" aria-label="Your code. Press any keys to type the next line of the lesson.">
-<div class="bar" aria-hidden="true"><span>button.css</span><svg viewBox="0 0 108 32" aria-hidden="true"><path d="M13 16.500h10M49.500 11.500h9v9h-9zM85 11.500l10 10m0-10l-10 10"/></svg></div>
-<ol id="lines" aria-hidden="true"><li>.download {</li><li>  border: 1px solid;</li><li>  border-radius: 8px;</li><li>  padding: 14px 24px;</li><li class="day">  background: black; color: white;</li><li class="night">  background: white; color: black;</li><li>}</li></ol>
-</div>
-<div class="win pinned" id="video"><div class="bar" id="grip"><span>Lesson 4: a better button</span><svg viewBox="0 0 108 32" aria-hidden="true"><path d="M13 16.500h10M49.500 11.500h9v9h-9zM85 11.500l10 10m0-10l-10 10"/></svg></div>
-<div class="film"><p class="shown" id="shown"><span class="day">background: black;<br>color: white;</span><span class="night">background: white;<br>color: black;</span></p><p class="said" id="said">&ldquo;And that&rsquo;s a button.&rdquo;</p>
-<div class="track"><button type="button" id="pause" aria-label="Pause the lesson"><i></i></button><span><i id="bar"></i></span></div></div>
-<span class="badge" aria-hidden="true">Pinned</span></div>
-<button type="button" class="again" id="retry" hidden>Try it yourself</button>
-<svg id="cur" viewBox="0 0 20 28" aria-hidden="true"><path d="M1 1v19l4.600-4.200 3 7 3-1.300-3-6.800h6.200z" fill="#1B1B1A" stroke="#fff" stroke-width="1.300"/></svg>
-</div>
-</div>
-<script>
-'use strict';
-{
-const $=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const hero=$('#hero'),title=$('#title'),before=$('#before'),after=$('#after'),line=$('#line'),keys=$('#keys'),get=$('#get'),stage=$('#stage'),code=$('#code'),lines=$('#lines'),video=$('#video'),badge=$('.badge'),shown=$('#shown'),said=$('#said'),bar=$('#bar'),pause=$('#pause'),again=$('#retry'),cur=$('#cur');
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches||location.search.includes('still');
-const touch=matchMedia('(pointer: coarse)').matches;
-/* Three lines to learn. Each one, once typed, really styles the Download button. */
-const night=()=>document.documentElement.dataset.theme=='dark';
-const LESSON=[
-  {code:'border-radius: 8px;',show:'border-radius: 8px;',say:'\u201cFirst, round the corners.\u201d'},
-  {code:'padding: 14px 24px;',show:'padding: 14px 24px;',say:'\u201cNow give it some room.\u201d'},
-  {get code(){return night()?'background: white; color: black;':'background: black; color: white;'},get show(){return night()?'background: white;\ncolor: black;':'background: black;\ncolor: white;'},say:'\u201cAnd make it stand out.\u201d'}];
-const GUESS='corners: round-ish?';
-const TEXT={
-  start:['Watch the lesson. Write the code.',touch?'Tap your code to type the next line.':'Click your code to type the next line.',''],
-  lost:['And the lesson is gone.','Press','to pin it. Here, '+(touch?'tap the keys.':'T is enough.')],
-  type:['Now it stays.',touch?'Keep tapping your code. Watch the button.':'Press any keys to copy the lesson. Watch the button.',''],
-  end:['Keep it where you can see it.','Press','and any window stays on top.']};
-let step,n=0,chars=0,guess=0,pinned=false,front='video',run=0,idle,playing=true,t0=.3,grace=0;
+    <section class="hero" id="hero" aria-labelledby="title">
+        <div class="wrap intro">
+            <div class="pitch">
+                <h1 id="title">Keep any window<br>always on top.</h1>
+                <p>Press <button class="keys demo-keys" type="button" aria-controls="demo" aria-pressed="true" aria-label="Win + Ctrl + T, pin the demo photo" disabled><kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>T</kbd></button> to pin your notes, a video, or a call above other apps. Press again to unpin.</p>
+                <div class="actions" id="get">
+                    <a class="btn primary" href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">
+                        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M0 0h9.2v9.2H0zm10.8 0H20v9.2h-9.2zM0 10.8h9.2V20H0zm10.8 0H20V20h-9.2z"/></svg>
+                        Download for Windows
+                    </a>
+                    <a class="btn secondary" href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-portable-x64.zip">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+                        Portable ZIP
+                    </a>
+                </div>
+                <p class="compat">Free and open source for Windows 10 and 11 (x64).</p>
+            </div>
+            <div class="desktop" id="demo" role="group" aria-label="Try PinIt with a photo and a trip checklist" data-pinned="true">
+                <div class="window notes">
+                    <div class="titlebar" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="20" rx="3" fill="#188fdc"/><rect x="4.5" y="4" width="15" height="17" rx="1.5" fill="#caeeff"/><path d="M7 2v4m5-4v4m5-4v4" stroke="#546677" stroke-width="2" stroke-linecap="round"/><path d="M7 10h10m-10 3h10m-10 3h7" stroke="#1680b4" stroke-width="1.4"/></svg>
+                        Notes
+                        <svg class="window-glyphs" viewBox="0 0 100 20" aria-hidden="true"><path d="M9 10h10M46 6h9v9h-9zM82 6l9 9m0-9-9 9"/></svg>
+                    </div>
+                    <div class="paper">
+                        <p>Weekend road trip</p>
+                        <span class="check-hint">Try the boxes below</span>
+                        <div class="tasks">
+                            <label><input type="checkbox" checked><span>Book van</span></label>
+                            <label><input type="checkbox" checked><span>Plan route</span></label>
+                            <label><input type="checkbox"><span>Pack camera</span></label>
+                            <label><input type="checkbox"><span>Get snacks</span></label>
+                            <label><input type="checkbox"><span>Save maps</span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="photo">
+                    <div class="window viewer">
+                        <div class="titlebar" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><rect x="1" y="2" width="22" height="20" rx="4" fill="#44bfff"/><circle cx="17" cy="8" r="2.6" fill="#ffda56"/><path d="M1 15.5 7.5 9l13 13H5a4 4 0 0 1-4-4Z" fill="#1165d2"/><path d="m7 22 10-10 6 6a4 4 0 0 1-4 4Z" fill="#26359e"/></svg>
+                            Dolomites.jpg
+                            <svg class="window-glyphs" viewBox="0 0 100 20" aria-hidden="true"><path d="M9 10h10M46 6h9v9h-9zM82 6l9 9m0-9-9 9"/></svg>
+                        </div>
+                        <img src="site/road-trip.webp" alt="An orange camper van by a mountain lake in the Dolomites" width="864" height="576" draggable="false" fetchpriority="high">
+                    </div>
+                    <button type="button" class="pin" disabled>
+                        <img src="site/pin.webp" width="80" height="80" alt="" draggable="false">
+                        <span class="annotation"><span class="mouse">Click</span><span class="touch">Tap</span> to <span class="un">un</span>pin<span class="sr"> photo</span>
+                            <svg aria-hidden="true" viewBox="0 0 65 50"><path d="M6 4c32-3 55 12 47 41m-9-12 9 12 10-12"/></svg>
+                        </span>
+                        <span class="sr static-pin">Pinned photo</span>
+                    </button>
+                    <div class="demo-controls" hidden>
+                        <label for="opacity">Opacity</label>
+                        <input id="opacity" type="range" min="20" max="100" step="5" value="100">
+                        <output for="opacity">100%</output>
+                        <button type="button" id="through" role="switch" aria-checked="false">Click through<span></span></button>
+                    </div>
+                </div>
+                <p class="sr" role="status" id="status"></p>
+            </div>
+        </div>
+    </section>
 
-const roll=()=>{if(!still&&title.textContent!=TEXT[step][0])title.animate([{transform:'translateY(.45em)',opacity:0,clipPath:'inset(0 0 100% 0)'},{transform:'none',opacity:1,clipPath:'inset(-10% -5% -20% -5%)'}],{duration:480,easing:'cubic-bezier(.2,.8,.2,1)'})};
-const go=s=>{step=hero.dataset.step=s;roll();[title.textContent,before.textContent,after.textContent]=TEXT[s];again.hidden=s!='end'};
-const say=t=>{clearTimeout(badge.t);badge.textContent=t;badge.classList.toggle('off',t!='Pinned');badge.classList.add('on');badge.t=setTimeout(()=>badge.classList.remove('on'),850+40*t.length)};
-const stack=()=>{code.style.zIndex=front=='code'?2:1;video.style.zIndex=pinned?3:front=='code'?1:2;video.inert=!pinned&&front=='code'};
-const pin=v=>{pinned=v;keys.setAttribute('aria-pressed',v);video.classList.toggle('pinned',v);stack();say(v?'Pinned':'Unpinned')};
-const seek=()=>{const x=.3+n*.16;bar.getAnimations().forEach(a=>a.cancel());bar.style.transform=`scaleX(${x})`;if(!still){const a=bar.animate([{transform:`scaleX(${x})`},{transform:`scaleX(${x+.14})`}],{duration:60000,fill:'forwards'});if(!playing)a.pause()}};
-const draw=()=>{const out=['.download {','  border: 1px solid;'];for(let i=0;i<LESSON.length;i++){if(i<n)out.push('  '+LESSON[i].code);else if(i==n&&step!='end')out.push(guess?'  '+GUESS.slice(0,guess):'  '+LESSON[i].code.slice(0,chars))}out.push('}');
-  lines.replaceChildren(...out.map((t,i)=>{const li=document.createElement('li');if(i==n+2&&n<LESSON.length){if(step!='start')li.className='now';if(guess){li.classList.add('guess');const s=document.createElement('span');s.textContent=t.trim();li.append('  ',s);return li}}li.textContent=t;return li}));
-  for(let i=0;i<LESSON.length;i++)get.classList.toggle('s'+(i+1),i<n)};
-const bounce=()=>{if(!still)get.animate([{scale:1},{scale:1.09,offset:.35},{scale:.98,offset:.7},{scale:1}],{duration:480,easing:'ease-out'})};
-const teach=()=>{const l=LESSON[n];shown.textContent=l?l.show:LESSON[2].show;shown.style.whiteSpace='pre-line';said.textContent=l?l.say:'\u201cAnd that\u2019s a button.\u201d';seek()};
-const reset=()=>{n=chars=guess=0;pinned=false;front='video';keys.setAttribute('aria-pressed',false);video.classList.remove('pinned');video.style.translate='';pos=[0,0];go('start');stack();draw();teach()};
-/* Types k letters of the current line. */
-const type=k=>{if(step!='type')return;chars+=k;if(chars>=LESSON[n].code.length){n++;chars=0;bounce();if(n==LESSON.length)go('end');teach()}draw()};
-const bury=()=>{front='code';stack();if(step=='start'){go(pinned?'type':'lost');draw()}};
-const keep=()=>{pin(true);if(step=='lost'){guess=chars=0;go('type');draw()}};
-const dip=async()=>{keys.classList.add('down');await wait(170);keys.classList.remove('down')};
+    <section class="wrap features" id="features" aria-label="Features">
+        <div>
+            <svg class="illustration layers" viewBox="0 0 48 48" aria-hidden="true">
+                <rect x="3" y="7" width="33" height="26" rx="5" fill="currentColor" opacity=".15"/>
+                <rect x="3" y="7" width="33" height="26" rx="5"/>
+                <rect class="pane" x="13" y="15" width="32" height="26" rx="5" fill="currentColor" fill-opacity=".32"/>
+                <path class="pane" d="M13 23h32M19 19h2"/>
+            </svg>
+            <svg class="pathway" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 24C66 48 92 6 152 17S235 42 298 14"/>
+            </svg>
+            <h2>Adjust the opacity</h2>
+            <p>Fade a reference photo while you draw. Each pinned window has its own slider, from 20% to 100%.</p>
+        </div>
+        <div>
+            <svg class="illustration pointer" viewBox="0 0 48 48" aria-hidden="true">
+                <rect x="4" y="6" width="33" height="26" rx="5" fill="currentColor" fill-opacity=".12" stroke-dasharray="4 4"/>
+                <path class="pointer-tip" d="m19 17 23 10-10 3 7 10-5 3-7-10-5 8Z" fill="currentColor" fill-opacity=".33"/>
+                <path class="click-rays" d="m14 13-3-3m9 1 1-4m-9 12-4 1"/>
+            </svg>
+            <svg class="pathway" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 15C76 40 104 37 150 20S246 6 298 24"/>
+            </svg>
+            <h2>Click through a window</h2>
+            <p>Turn on click-through to use the app underneath. Your pinned window stays right where you put it.</p>
+        </div>
+        <div>
+            <svg class="illustration restore" viewBox="0 0 48 48" aria-hidden="true">
+                <path class="rewind" d="M8 16a18 18 0 1 1-1.5 12M8 6v10h10"/>
+                <path d="M24 6a18 18 0 0 1 12.7 30.7L24 24Z" stroke="none" fill="currentColor" fill-opacity=".2"/>
+                <path class="hands" d="M24 13v11l8 5"/>
+            </svg>
+            <h2>Restore pins on restart</h2>
+            <p>Start PinIt with Windows. Reopen the same app with the same window title to restore its pin and opacity.</p>
+        </div>
+        <svg class="camper" viewBox="0 0 64 42" aria-hidden="true">
+            <path d="M11 11V8h28v3M14 8V4h12v4" stroke="#23354b" fill="#a65a29" stroke-width="2"/>
+            <rect x="27" y="2" width="10" height="6" rx="3" fill="#d47129" stroke="#763f2b" stroke-width="1.4"/>
+            <path d="M4 33V15q0-5 5-5h34q6 0 8 4l6 9q2 2 2 8v3H5Z" fill="#fff1d7" stroke="#293c56" stroke-width="2"/>
+            <path d="M4 23h53q3 2 3 9v2H4Z" fill="#f67721" stroke="#9f4115" stroke-width="1.4"/>
+            <path d="M2 32h60v3H2z" fill="#b8c7d9" stroke="#30415a" stroke-width="1.3"/>
+            <g fill="#235477">
+                <rect x="8" y="13" width="10" height="8" rx="1.5"/>
+                <rect x="20" y="13" width="10" height="8" rx="1.5"/>
+                <rect x="32" y="13" width="10" height="8" rx="1.5"/>
+                <path d="M45 13h2q2 0 4 3l3 5h-9Z"/>
+            </g>
+            <path d="M14 14l-4 6m16-6-4 6m16-6-4 6" stroke="#73b6d7" stroke-width="2"/>
+            <path d="M58 26v3" stroke="#fff8b8" stroke-linecap="round" stroke-width="3"/>
+            <circle cx="15" cy="34" r="6" fill="#202e43"/><circle cx="48" cy="34" r="6" fill="#202e43"/>
+            <circle cx="15" cy="34" r="2.5" fill="#fff1d7"/><circle cx="48" cy="34" r="2.5" fill="#fff1d7"/>
+        </svg>
+    </section>
 
-/* The visitor takes over from the demo at any moment. */
-const mine=()=>{run++;clearTimeout(idle);cur.style.opacity=0;line.setAttribute('aria-live','polite')};
-code.addEventListener('blur',()=>code.classList.remove('clicked'));
-hero.addEventListener('focusin',mine,{once:true});
-code.addEventListener('click',()=>{const was=step;mine();code.classList.add('clicked');if(step=='start'||(!pinned&&front=='video'))bury();else if(step=='lost'&&was=='lost'){if(touch&&guess>=GUESS.length){dip();keep();return}guess=Math.min(GUESS.length,guess+4);draw()}else if(step=='type')finish()});
-/* One tap types the rest of the line. */
-const finish=async()=>{const me=run;const at=n;while(run==me&&step=='type'&&n==at){type(2);await wait(still?0:28)}};
-/* T, or the real Win + Ctrl + T if the browser passes it on. */
-const isPin=e=>e.key.toLowerCase()=='t'&&!e.altKey&&!e.repeat&&e.ctrlKey==e.metaKey;
-document.addEventListener('keydown',e=>{if(isPin(e)&&step=='lost'&&(e.target==document.body||e.target==code)){e.preventDefault();e.stopImmediatePropagation();mine();dip();keep();code.classList.add('clicked');code.focus({preventScroll:true})}},true);
-stage.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.target!=code||!(e.key.length==1||e.key=='Enter'))return;e.preventDefault();mine();
-  if(step=='start')bury();else if(step=='lost'){guess=Math.min(GUESS.length,guess+2);draw()}else if(step=='end'&&!pinned&&isPin(e)){dip();keep()}else type(2)});
-keys.onclick=()=>{const auto=Date.now()<grace;mine();dip();if(auto)return;if(!pinned)keep();else{pin(false);const me=run;setTimeout(()=>{if(run==me&&!pinned){front='code';stack()}},700)}if(!still||pinned)code.focus({preventScroll:true})};
-video.addEventListener('pointerdown',()=>{if(!pinned){front='video';stack()}});
-again.onclick=()=>{mine();reset();code.focus({preventScroll:true})};
-pause.onclick=()=>{mine();playing=!playing;pause.classList.toggle('off',!playing);pause.setAttribute('aria-label',playing?'Pause the lesson':'Play the lesson');bar.getAnimations().forEach(a=>playing?a.play():a.pause())};
+    <section class="shortcuts" id="shortcuts" aria-labelledby="shortcut-title">
+        <div class="wrap split">
+            <div class="app-shot">
+                <picture>
+                    <source media="(prefers-color-scheme: dark)" srcset="site/app-dark.webp">
+                    <img src="site/app.webp" width="1260" height="1092" fetchpriority="low" alt="PinIt showing two pinned windows, each with an opacity slider, click-through toggle and unpin button.">
+                </picture>
+            </div>
+            <div class="key-guide">
+                <h2 id="shortcut-title">Keyboard shortcuts</h2>
+                <p>Select a window and press the keys together. To change a shortcut, click it in PinIt and press the new keys.</p>
+                <dl>
+                    <div><dt>Pin or unpin a window</dt><dd><span class="keys"><kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>T</kbd></span></dd></div>
+                    <div><dt>Decrease opacity</dt><dd><span class="keys"><kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>-</kbd></span></dd></div>
+                    <div><dt>Increase opacity</dt><dd><span class="keys"><kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>=</kbd></span></dd></div>
+                    <div><dt>Show or hide PinIt</dt><dd><span class="keys"><kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>P</kbd></span></dd></div>
+                </dl>
+                <p class="small">Prefer a mouse? Choose <strong>Pin a window…</strong> in PinIt to search your open windows.</p>
+            </div>
+        </div>
+    </section>
 
-/* Drag the lesson by its title bar, inside the stage. */
-let pos=[0,0],g,wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!=wide||!touch){wide=innerWidth;g=null;pos=[0,0];video.style.translate=''}});const grip=$('#grip');
-grip.onpointerdown=e=>{if(e.button)return;mine();const v=video.getBoundingClientRect(),s=stage.getBoundingClientRect();g=[e.clientX-pos[0],e.clientY-pos[1],pos[0]+s.left-v.left,pos[0]+s.right-v.right,pos[1]+s.top-v.top,pos[1]+s.bottom-v.bottom];grip.setPointerCapture(e.pointerId)};
-grip.onpointermove=e=>{if(!g)return;pos=[Math.max(g[2],Math.min(g[3],e.clientX-g[0])),Math.max(g[4],Math.min(g[5],e.clientY-g[1]))];video.style.translate=pos[0]+'px '+pos[1]+'px'};
-grip.onpointerup=grip.onpointercancel=()=>g=null;
-
-/* Scrolling on takes the lesson along, so it has to be pinned. */
-addEventListener('carry',()=>{if(pinned)return;mine();pin(true);if(step=='start'||step=='lost'){guess=chars=0;go('type');draw()}});
-addEventListener('themechange',()=>{draw();teach()});
-
-/* Left alone, the page plays the story by itself, once. */
-const demo=async()=>{const me=++run,ok=async ms=>{await wait(ms);if(run!=me)throw 0};
-  try{const s=stage.getBoundingClientRect(),to=[s.width*(touch?.5:.27),touch?150:s.height*.42],from=[s.width*.5,s.height*.92],p=a=>`translate(${a[0]}px,${a[1]}px)`;
-  cur.style.opacity=touch?0:1;cur.style.transform=p(to);cur.animate([{transform:p(from)},{transform:p(to)}],{duration:700,easing:'ease-in-out'});await ok(850);bury();cur.style.opacity=0;await ok(650);
-  while(guess<GUESS.length){guess++;draw();await ok(55)}await ok(1000);
-  dip();await ok(110);keep();grace=Date.now()+900;await ok(1300);
-  while(step=='type'){const at=n;while(n==at&&step=='type'){type(1);await ok(48)}await ok(650)}}catch(e){if(e!==0)throw e}};
-if(still){n=3;step='end';pinned=true;again.hidden=false;if(night()){draw();teach()}}
-else{reset();const intro=document.documentElement.classList.contains('intro'),enter=()=>{if(intro)return;code.animate([{opacity:0,transform:'translateY(40px) scale(.96)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'});video.animate([{opacity:0,transform:'translateY(60px) scale(.8)'},{opacity:0,transform:'translateY(60px) scale(.8)',offset:.3},{opacity:1,transform:'translateY(-6px) scale(1.02)',offset:.8},{opacity:1,transform:'none'}],{duration:1100,easing:'cubic-bezier(.2,.8,.2,1)'})};if(!intro)enter();const arm=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(run==0)demo()},1800)};if(intro)addEventListener('introdone',()=>{enter();arm()},{once:true});else arm();stage.addEventListener('pointermove',()=>{if(run==0&&!document.documentElement.classList.contains('intro'))arm()})}
-}
-</script>
-<div class="tunnel" id="tunnel"><div class="hold"><canvas aria-hidden="true"></canvas><div class="win pinned" id="core"><div class="bar"><span id="opened">214 windows open</span></div><h2 id="line2">This one stays.</h2></div></div></div>
-
-<section class="wrap"><div class="say"><h2>Three keys, and it stays.</h2><p>Click a window and press them. A thin copper border shows it&rsquo;s pinned. Press again to let go.</p></div>
-<div class="fig kd"><div class="win big"><div class="bar" aria-hidden="true"><span>order.js</span><svg viewBox="0 0 108 32" aria-hidden="true"><path d="M13 16.5h10M49.500 11.500h9v9h-9zM85 11.500l10 10m0-10l-10 10"/></svg></div><pre>const res = await fetch(url, {
-  method: 'POST',
-  body: JSON.stringify(order)
-});</pre></div><div class="win pinned" id="target"><div class="bar" aria-hidden="true"><span>Docs</span><svg viewBox="0 0 108 32" aria-hidden="true"><path d="M13 16.5h10M49.500 11.500h9v9h-9zM85 11.500l10 10m0-10l-10 10"/></svg></div><pre><b>fetch(url, options)</b>
-
-method   'GET', 'POST'
-headers  an object
-body     a string</pre><span class="badge" aria-hidden="true">Pinned</span></div></div><div class="mid tight"><button type="button" class="keys big" id="bigkeys" aria-label="Pin the docs above: Win, Ctrl and T" aria-pressed="true"><kbd>Win</kbd><kbd>Ctrl</kbd><kbd>T</kbd></button></div></section>
-
-<section class="wrap"><div class="say"><h2>See through it. Click through it.</h2><p>Fade a pinned window, or let your clicks pass to whatever is behind.</p></div>
-<div class="fig" id="demo"><div class="win big"><div class="bar" aria-hidden="true"><span>My course</span><svg viewBox="0 0 108 32" aria-hidden="true"><path d="M13 16.5h10M49.500 11.500h9v9h-9zM85 11.500l10 10m0-10l-10 10"/></svg></div><div class="sheet ticks"><div class="row"><span></span><span>Lesson</span><span>Length</span><span>Done</span></div><div class="row"><span>1</span><span>Links</span><span>4:10</span><label><input type="checkbox" checked><span class="sr">Links done</span></label></div><div class="row"><span>2</span><span>Colours</span><span>6:45</span><label><input type="checkbox" checked><span class="sr">Colours done</span></label></div><div class="row"><span>3</span><span>Text</span><span>5:30</span><label><input type="checkbox"><span class="sr">Text done</span></label></div><div class="row"><span>4</span><span>Buttons</span><span>6:20</span><label><input type="checkbox"><span class="sr">Buttons done</span></label></div><div class="row"><span>5</span><span>Forms</span><span>8:05</span><label><input type="checkbox"><span class="sr">Forms done</span></label></div><div class="row"><span>6</span><span></span><span></span><span></span></div><div class="row"><span>7</span><span></span><span></span><span></span></div></div></div>
-<div class="win pinned" id="over"><div class="fade"><div class="bar" aria-hidden="true"><span></span><svg viewBox="0 0 108 32" aria-hidden="true"><path d="M13 16.5h10M49.500 11.500h9v9h-9zM85 11.500l10 10m0-10l-10 10"/></svg></div><div class="film"><p class="shown">border-radius: 8px;</p><p class="said">&ldquo;First, round the corners.&rdquo;</p><div class="track"><b></b><span><i></i></span></div></div></div></div></div>
-<div class="controls"><label class="slider"><span>Opacity</span><input type="range" id="fade" min="20" max="100" step="5" value="65"><output for="fade" id="faded">65%</output></label>
-<button type="button" class="switch" id="through" role="switch" aria-checked="true"><span>Click through</span><i></i></button><p class="hint" id="hint" aria-live="polite">Tick a box behind the lesson.</p></div></section>
-
-<section class="wrap"><div class="say"><h2>Restart. It comes back.</h2><p>Let PinIt start with Windows. Reopen a window with the same title and it&rsquo;s pinned again, as faded as you left it.</p></div>
-<div class="fig rs" id="restart"><div class="win big"><div class="bar" aria-hidden="true"><span>button.css</span><svg viewBox="0 0 108 32" aria-hidden="true"><path d="M13 16.5h10M49.500 11.500h9v9h-9zM85 11.500l10 10m0-10l-10 10"/></svg></div><pre>.download {
-  border: 1px solid;
-  border-radius: 8px;
-  padding: 14px 24px;
-}</pre></div><div class="win pinned" id="back"><div class="fade"><div class="bar" aria-hidden="true"><span></span><svg viewBox="0 0 108 32" aria-hidden="true"><path d="M13 16.5h10M49.500 11.500h9v9h-9zM85 11.500l10 10m0-10l-10 10"/></svg></div><div class="film"><p class="shown">padding: 14px 24px;</p><p class="said">&ldquo;Now give it some room.&rdquo;</p><div class="track"><b></b><span><i></i></span></div></div></div><span class="badge" aria-hidden="true">Pinned</span></div></div>
-<div class="mid tight"><button type="button" class="ghost need" id="again">Restart</button></div></section>
-
-<section class="wrap"><div class="say"><h2>This is the whole app.</h2><p>Ten languages. No account. No tracking.</p></div>
-<div class="mid app"><span class="tongues" id="tongues" aria-hidden="true"><i>Pinned</i></span><img class="day" src="site/app.webp" width="1260" height="1092" loading="lazy" alt="The PinIt window with two pinned windows. Each has an opacity slider, a click-through button and an unpin button."><img class="night" src="site/app-dark.webp" width="1260" height="1092" loading="lazy" alt="The PinIt window in dark mode with two pinned windows. Each has an opacity slider, a click-through button and an unpin button."></div></section>
-
-<section class="wrap" id="compare"><div class="say"><h2>Why not PowerToys?</h2><p>It&rsquo;s good, and it does far more. PinIt only pins, and remembers what you pinned.</p></div>
-<div class="race" role="img" aria-label="Download size: PinIt is 6 MB, PowerToys is 316 MB. The circles are drawn to scale."><div class="ball tiny"><i></i><b>6 MB</b><span>PinIt</span></div><div class="ball huge"><i></i><b data-to="316">316 MB</b><span>PowerToys, 30+ tools</span></div></div><div class="table"><table role="table"><caption class="sr">PinIt compared with PowerToys Always On Top and DeskPins</caption>
-<thead role="rowgroup"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">PinIt</th><th role="columnheader" scope="col">PowerToys</th><th role="columnheader" scope="col">DeskPins</th></tr></thead><tbody role="rowgroup">
-<tr role="row"><th role="rowheader" scope="row">Download</th><td role="cell">6 MB</td><td role="cell">316 MB</td><td role="cell">0.1 MB</td></tr>
-<tr role="row"><th role="rowheader" scope="row">Pins return after a restart</th><td role="cell">Yes</td><td role="cell" class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not documented</span></td><td role="cell">By rules you write</td></tr>
-<tr role="row"><th role="rowheader" scope="row">Fade a window</th><td role="cell">Yes</td><td role="cell">Yes</td><td role="cell" class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not documented</span></td></tr>
-<tr role="row"><th role="rowheader" scope="row">Click through it</th><td role="cell">Yes</td><td role="cell" class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not documented</span></td><td role="cell" class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not documented</span></td></tr>
-<tr role="row"><th role="rowheader" scope="row">Border colour, app exceptions</th><td role="cell" class="no">No</td><td role="cell">Yes</td><td role="cell" class="no"><span aria-hidden="true">&ndash;</span><span class="sr">Not documented</span></td></tr>
-</tbody></table><p class="small">A dash means the tool&rsquo;s own pages don&rsquo;t mention it. Checked in December 2026. <a href="pinit-vs-powertoys/">Sources and details</a></p></div></section>
-
-<section class="wrap" id="questions"><div class="say"><h2>Fair questions</h2></div><div class="faq">
-<details><summary>How do I keep a window on top in Windows 11?</summary><p>Install PinIt, click the window, then press Win + Ctrl + T. Press the same keys again to let go. There are <a href="always-on-top-windows-11/">other ways too</a>.</p></details>
-<details id="warning"><summary>Will Windows warn me about it?</summary><p>Probably. PinIt isn&rsquo;t code-signed yet, so Windows may show &ldquo;Windows protected your PC&rdquo;. Choose <b>More info</b>, then <b>Run anyway</b>. The code and checksums are public, so you can check before you trust it.</p></details>
-<details><summary>Does it work with every window?</summary><p>Nearly. To pin an app that runs as administrator, PinIt must run as administrator too. A few apps that draw their own transparency can&rsquo;t be faded.</p></details>
-<details><summary>Do pins always come back?</summary><p>If PinIt starts with Windows and the window opens again with the same title. When several windows match, PinIt lets you choose. Quitting PinIt from the tray lets go of every pin.</p></details>
-<details><summary>Can I change the keys?</summary><p>Yes. Click a shortcut in PinIt and press the keys you want. PinIt tells you when Windows reports them as taken.</p></details>
-</div></section>
-
-<section class="wrap" id="download"><div class="say last"><h2>Keep it in sight.</h2><a class="btn" href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">Download for Windows</a><small>Free, 6 MB, for Windows 10 and 11</small><p class="small">Prefer no installer? <a href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-portable-x64.zip">Get the ZIP</a>. Windows may <a href="#warning" id="why">warn you</a>.</p></div></section>
+    <section class="wrap questions" id="questions" aria-labelledby="faq-heading">
+        <div>
+            <h2 id="faq-heading">Common questions</h2>
+            <p>Need a hand? <a href="https://github.com/Razee4315/Pin-It/issues">Ask on GitHub</a>.</p>
+        </div>
+        <div class="answers">
+            <details>
+                <summary>How do I pin my first window?</summary>
+                <p>Open PinIt, select a window, then press <span class="keys"><kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>T</kbd></span>. A thin copper border shows which window is pinned. Press the same shortcut again to unpin it.</p>
+                <p>Some Windows apps have their own options. See <a href="always-on-top-windows-11/">five ways to keep a window on top</a>.</p>
+            </details>
+            <details id="warning">
+                <summary>Why does Windows show a warning?</summary>
+                <p>The installer isn’t code-signed yet, so Windows SmartScreen may show “Windows protected your PC.” The <a href="https://github.com/Razee4315/Pin-It/releases/latest">official release</a> includes <a href="https://github.com/Razee4315/Pin-It/releases/latest/download/SHA256SUMS.txt">SHA-256 checksums</a> so you can check your download before opening it.</p>
+            </details>
+            <details>
+                <summary>Does PinIt work with every app?</summary>
+                <p>Most apps work. If a window runs as administrator, PinIt needs the same privileges to pin it. Some apps manage their own transparency and can’t be faded.</p>
+            </details>
+            <details>
+                <summary>What happens to my pins when I restart?</summary>
+                <p>Enable <strong>Start PinIt with Windows</strong>. When you reopen the same app with the same window title, PinIt restores the pin, opacity and click-through setting.</p>
+                <p>If several windows match, use the magnifying glass in PinIt to choose one. Selecting <strong>Quit</strong> from the system tray clears all pins, including waiting ones.</p>
+            </details>
+            <details id="compare">
+                <summary>How is PinIt different from PowerToys?</summary>
+                <p>Both can pin and fade windows. PinIt focuses on pinning, with click-through and automatic restore after a restart. PowerToys includes many other utilities and more border settings.</p>
+                <p>Both use <span class="keys"><kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>T</kbd></span> by default. If you run both, change the shortcut in one of them. <a href="pinit-vs-powertoys/">Compare PinIt, PowerToys and DeskPins</a>.</p>
+            </details>
+            <details>
+                <summary>Is PinIt free and open source?</summary>
+                <p>Yes. PinIt is free under the <a href="https://github.com/Razee4315/Pin-It/blob/main/LICENSE">Apache 2.0 license</a>. No account or tracking. It runs locally and supports ten languages.</p>
+            </details>
+        </div>
+    </section>
 </main>
-<footer><div class="yard" id="yard"><div id="pile" aria-hidden="true"></div><p class="tip" aria-hidden="true">Hold anywhere. Let go.</p>
-<p class="gone" id="gone"><span>Nothing is on top now.</span><button type="button" id="recall">Pin it back</button></p>
-<div class="win pinned" id="imp"><div class="bar"><span>One last window</span><button type="button" id="shut" aria-label="Close this window"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 11l10 10m0-10l-10 10"/></svg></button></div>
-<p id="quip" aria-live="polite">Try to close me.</p><button type="button" class="keys" id="free" aria-label="Unpin the window: Win, Ctrl and T"><kbd>Win</kbd><kbd>Ctrl</kbd><kbd>T</kbd></button></div></div>
-<div class="wrap floor"><nav class="links" aria-label="More"><a href="https://github.com/Razee4315/Pin-It">Source code</a><a href="https://github.com/Razee4315/Pin-It/blob/main/CHANGELOG.md">What&rsquo;s new</a><a href="https://github.com/Razee4315/Pin-It/issues">Report a problem</a><a href="always-on-top-windows-11/">Five ways to pin a window</a></nav><div class="play-only"><button type="button" class="more" id="tidy">Tidy up</button><button type="button" class="more" id="more">Open more windows</button></div></div></footer>
+</div>
+<footer class="site-footer">
+    <section class="download" id="download" aria-labelledby="download-title">
+        <div class="wrap download-panel">
+            <div>
+                <h2 id="download-title">Get PinIt for Windows</h2>
+                <p>Use the 6 MB installer for Windows 10 or 11 (x64), or unzip the portable version and run PinIt.exe.</p>
+                <p class="small"><a href="#warning">About the Windows warning</a></p>
+            </div>
+            <div class="actions">
+                <a class="btn primary" href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-setup-x64.exe">
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M0 0h9.2v9.2H0zm10.8 0H20v9.2h-9.2zM0 10.8h9.2V20H0zm10.8 0H20V20h-9.2z"/></svg>
+                    Download for Windows
+                </a>
+                <a class="btn secondary" href="https://github.com/Razee4315/Pin-It/releases/latest/download/PinIt-portable-x64.zip">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+                    Portable ZIP
+                </a>
+            </div>
+        </div>
+    </section>
+    <div class="wrap footer-grid" id="campsite">
+        <div class="signature">
+            <a class="mark" href="./" aria-label="PinIt home"><img src="site/icon-180.png" width="42" height="42" alt="">PinIt</a>
+            <button class="camp-theme" type="button" hidden>
+                <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.35a9 9 0 1 1-10.25-10.2 7.3 7.3 0 0 0 10.25 10.2Z"/></svg>
+                <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.75 1.75m11.3 11.3 1.75 1.75m0-14.8-1.75 1.75m-11.3 11.3L4.6 19.4"/></svg>
+                <span class="moon">Switch to night</span><span class="sun">Switch to day</span>
+            </button>
+        </div>
+        <nav aria-label="Product">
+            <h2>Product</h2>
+            <a href="#features">Features</a>
+            <a href="#shortcuts">Shortcuts</a>
+            <a href="#download">Download</a>
+        </nav>
+        <nav aria-label="Resources">
+            <h2>Resources</h2>
+            <a href="always-on-top-windows-11/">Windows guide</a>
+            <a href="pinit-vs-powertoys/">PinIt vs PowerToys</a>
+            <a href="#questions">FAQ</a>
+        </nav>
+        <nav aria-label="Project">
+            <h2>Project</h2>
+            <a href="https://github.com/Razee4315/Pin-It">Source code</a>
+            <a href="https://github.com/Razee4315/Pin-It/blob/main/CHANGELOG.md">Release notes</a>
+            <a href="https://github.com/Razee4315/Pin-It/issues">Report an issue</a>
+        </nav>
+    </div>
+    <div class="camp" aria-hidden="true">
+        <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="site/camp-night.webp">
+            <img src="site/camp.webp" width="1860" height="846" loading="lazy" decoding="async" alt="">
+        </picture>
+    </div>
+    <div class="wrap colophon">
+        <div>
+            <span>© 2026 Saqlain Abbas</span>
+            <a href="https://github.com/Razee4315/Pin-It/blob/main/LICENSE">Apache 2.0 license</a>
+        </div>
+        <a href="#top" class="back-top">Back to top
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+        </a>
+    </div>
+</footer>
 </body>
 </html>
